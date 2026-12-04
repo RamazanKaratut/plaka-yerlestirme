@@ -114,3 +114,15 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   toplam süresi (makespan). Süre yalnız E8'in amacında; ana problemin amacı değişmez. Plaka süreleri slicer tahmininden.
   Gerçek setlerden (R4) sonra, E1–E4 bitince.
 - **R4 dönemi:** 14–26 Kasım 2026 siparişleri ("Örnek" klasörleri hariç; ~34 sipariş).
+
+## 2026-12-05 — Ayar sonucu, zincir duraklatıldı
+
+- **Ayar bitti** (3 ayar örneği × 5 ayar tohumu × 20 000 FE, 12'şer yapılandırma). Seçilenler: GA `k=8, SP=100,
+  pm=1/n` (üç örnekte de birinci), HC `swap, p_rot=0.1`, SA `t0=0.003, t_end=1e-5`. Yapılandırmalar arası Friedman
+  p < 1e-9 (üç ailede de). Ayrıntı `results/ayar/AYAR.md`, seçim `experiments/tuned_params.json`.
+- **Sınırlılık (raporda yazılacak):** üç seçim de ızgara kenarında (GA'da en büyük k, SA'da en küçük t0 ve t_end, HC'de
+  en küçük p_rot). En iyi değer ızgaranın dışında olabilir. İsteğe bağlı ek ayar (ör. k=12, t0=0.001) zincir bittikten
+  sonra, ayrı ve yine yalnız ayar örnekleri/tohumlarıyla.
+- **Zincir duraklatıldı** (öğrenci isteği, gece bilgisayar kapanacak): E1'in 368/1500 koşusu hazır (n200-buyuk 150,
+  n200-kucuk 150, n200-karisik 68). Bozuk/yarım ham dosya yok (hepsi okunup doğrulandı). Devam komutu README'de; ayar
+  yeniden koşulmaz.

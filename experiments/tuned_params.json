@@ -1,0 +1,54 @@
+{
+ "GA": {
+  "algo": "ga",
+  "label": "GA_k8_sp100_pm1n",
+  "params": {
+   "pc": 0.9,
+   "elites": 2,
+   "crossover": "ox",
+   "mutation": "swap",
+   "pm": null,
+   "k": 8,
+   "pop_size": 100,
+   "pm_per_n": 1.0
+  },
+  "ortalama_sira": 1.0,
+  "friedman_chi2": 105.90256410256416,
+  "friedman_p": 1.202021752977711e-17
+ },
+ "HC": {
+  "algo": "hill_climbing",
+  "label": "HC_swap_r0.1",
+  "params": {
+   "move": "swap",
+   "p_rot": 0.1
+  },
+  "ortalama_sira": 1.3333333333333333,
+  "friedman_chi2": 67.36923076923074,
+  "friedman_p": 3.852056450839424e-10
+ },
+ "SA": {
+  "algo": "simulated_annealing",
+  "label": "SA_t0-0.003_te-1e-05",
+  "params": {
+   "t0": 0.003,
+   "t_end": 1e-05,
+   "move": "mixed",
+   "p_rot": 0.2
+  },
+  "ortalama_sira": 1.3333333333333333,
+  "friedman_chi2": 107.93333333333328,
+  "friedman_p": 4.7351178294848765e-18
+ },
+ "_meta": {
+  "kaynak": "results/ayar",
+  "secim": "örnekler üzerinden ortalama sıra (ortalama f)",
+  "ayar_ornekleri": [
+   "instances/tuning/S-T-n050-buyuk.json",
+   "instances/tuning/S-T-n100-karisik.json",
+   "instances/tuning/S-T-n100-kucuk.json"
+  ],
+  "ayar_tohum_sayisi": 5,
+  "max_fes": 20000
+ }
+}

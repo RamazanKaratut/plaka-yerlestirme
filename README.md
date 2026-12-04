@@ -69,11 +69,24 @@ Repoda STL/3MF yoktur: indirilen modellerin lisansları yeniden dağıtıma izin
 dosyaları müşteri verisidir. Gerçek örnekler yalnızca anonimleştirilmiş, sadeleştirilmiş ayak izi
 çokgenleri ve yükseklikler olarak tutulur.
 
+## Zinciri sürdürme
+
+Koşucu biten koşuları (`results/<deney>/raw/*.json`) atlar, kaldığı yerden devam eder; durdurulunca yalnız o anda
+yarım kalan koşular yeniden koşulur (sonuçlar tohumla belirlendiği için aynı çıkar):
+
+```bash
+P=.venv/Scripts/python
+$P -m experiments.run experiments/configs/e1.json --workers 15 > results/e1.log 2>&1 < /dev/null && $P -m experiments.run experiments/configs/e4_secim_baskisi.json --workers 15 > results/e4_secim_baskisi.log 2>&1 < /dev/null && $P -m experiments.run experiments/configs/uzun_n200.json --workers 15 > results/uzun_n200.log 2>&1 < /dev/null
+```
+
+Ayar yeniden koşulmaz (`experiments/tuned_params.json` hazır). Kalan süre tahmini (15 işçi): E1 ~3 sa, E4 ~2,5 sa, bütçe eğilimi ~3 sa.
+
 ## Durum
 
 - [x] 1. adım: iskelet, sentetik örnekler, seviye 1 decoder, FEs sayaçlı problem, RS + GA, testler, uçtan uca demo
 - [x] 2. adım: tepe tırmanma, tavlama benzetimi, tohumlu GA, fenotip çeşitliliği, Friedman + Holm, ayar altyapısı
-- [ ] Ayar → E1 → E4 → bütçe eğilimi koşuları (arka planda)
+- [x] Parametre ayarı (2026-12-04): GA k8/SP100/pm 1/n, HC swap r0.1, SA t0 0.003 → 1e-5 (`results/ayar/AYAR.md`)
+- [ ] E1 (368/1500 koşu hazır, 2026-12-05 durduruldu) → E4 → bütçe eğilimi. Devam: aşağıdaki "Zinciri sürdürme".
 - [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli), E8 çok yazıcılı atama
 - [ ] 3. adım: gerçek ürün setleri (ayak izi çıkarma), çokgen decoder
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum
