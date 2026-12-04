@@ -4,6 +4,8 @@ Algoritmalar sonsuz döngüdür; ``problem.evaluate`` bütçe dolunca ``BudgetEx
 ``log`` sözlüğüne yazılanlar (ör. çeşitlilik) koşu kaydına eklenir.
 """
 from .ga import ga
+from .local_search import hill_climbing, simulated_annealing
 from .random_search import random_search
 
-ALGORITHMS = {"random_search": random_search, "ga": ga}
+ALGORITHMS = {"random_search": random_search, "hill_climbing": hill_climbing,
+              "simulated_annealing": simulated_annealing, "ga": ga}

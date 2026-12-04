@@ -20,7 +20,11 @@ Python 3.12 ile denendi.
 Her deney bir yapılandırma dosyasıdır; tek komutla koşar, sonuçları toplar, tablo ve grafikleri üretir:
 
 ```bash
-python -m experiments.run experiments/configs/adim1_demo.json      # 1. adım: RS ve GA, 30 tohum
+python -m experiments.tune                                         # parametre ayarı -> experiments/tuned_params.json
+python -m experiments.run experiments/configs/e1.json              # E1: RS, HC, SA, GA, GA-T (ayarlı), 30 tohum
+python -m experiments.run experiments/configs/e4_secim_baskisi.json # E4: turnuva k = 2 / 4 / 8
+python -m experiments.run experiments/configs/uzun_n200.json       # bütçe eğilimi, n=200, 100 000 FE
+python -m experiments.run experiments/configs/adim1_demo.json      # 1. adım demosu: RS ve GA
 python -m experiments.run experiments/configs/pilot_maxfes.json    # MaxFEs pilotu
 python -m experiments.run <config> --analyze-only                  # yalnız analiz (ham sonuçlar varsa)
 ```
@@ -28,16 +32,18 @@ python -m experiments.run <config> --analyze-only                  # yalnız ana
 Çıktılar `results/<deney>/` altında: `OZET.md` (özet + testler), `tables/`, `figures/` (PNG + PDF),
 `runs.csv` (koşu başına son değerler), `convergence.csv.gz`, `diversity.csv.gz`.
 Koşu başına ham JSON'lar (`raw/`) repoya girmez; yarıda kalan deney kaldığı yerden devam eder.
-Sentetik örnekler `python -m problem.synthetic` ile aynen yeniden üretilir.
+Sentetik test (`instances/synthetic`, S-R-*) ve ayar (`instances/tuning`, S-T-*) örnekleri `python -m problem.synthetic`
+ile aynen yeniden üretilir. Ayar yalnız ayar örnekleri ve ayar tohumlarıyla (`experiments/seeds_tuning.txt`) yapılır.
 
 ## Yapı
 
 ```
 problem/      instance (plaka, örnek, JSON), decoder_rect (seviye 1: first-fit + BLF), problem (evaluate + FEs),
               validate (shapely ile bağımsız geçerlilik), heuristics (referans sezgisel), synthetic (örnek üreteci)
-algos/        random_search, ga, operators (OX, PMX, tek biçimli, swap, ters çevirme, dönme)
-experiments/  seeds.txt (30 ortak tohum), configs/, run (koşucu), analyze (tablo + grafik), stats (Wilcoxon, A12)
-instances/    synthetic/ (10 sentetik dikdörtgen örnek); gerçek setler 3. adımda (anonim ayak izleri)
+algos/        random_search, local_search (HC, SA, ortak komşuluk), ga (+ tohumlu GA), operators, diversity
+experiments/  seeds.txt (30 test tohumu), seeds_tuning.txt (ayar tohumları), configs/, run (koşucu), tune (ayar),
+              analyze (tablo + grafik), stats (Wilcoxon, A12, Friedman, Holm)
+instances/    synthetic/ (10 test örneği), tuning/ (3 ayar örneği); gerçek setler 3. adımda (anonim ayak izleri)
 results/      deney çıktıları
 report/       makale (LaTeX, 4. adım)
 docs/         KARARLAR.md: tasarım ve protokol kararları (raporun yöntem bölümünün kaynağı)
@@ -52,8 +58,8 @@ tests/        pytest
 - **Boşluk:** parçalar arası `gap`, plaka kenarına ve yasak bölgeye `margin` (varsayılan 3 / 3 mm).
 - **Amaç (küçük iyi):** `f = N + (1 − Σuᵢ²/N)`; N plaka sayısı, uᵢ plaka doluluğu. Plaka sayısı her zaman önce gelir.
 - **Bütçe:** yalnız MaxFEs. Sayaç `Problem.evaluate` içinde; elitler FE harcamaz.
-- **İstatistik:** t-testi yok. İki algoritma: Wilcoxon (eşleşmiş tohumlar) + Vargha–Delaney A12;
-  çok algoritma / çok örnek: Friedman + Holm (2. adım).
+- **İstatistik:** t-testi yok. İki algoritma: Wilcoxon (eşleşmiş tohumlar) + Vargha–Delaney A12, örnek içinde Holm;
+  çok algoritma: örnek başına Friedman; örnekler üzerinden Friedman + kontrole karşı Holm düzeltmeli post-hoc.
 
 Ayrıntılar ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md).
 
@@ -66,6 +72,7 @@ dosyaları müşteri verisidir. Gerçek örnekler yalnızca anonimleştirilmiş,
 ## Durum
 
 - [x] 1. adım: iskelet, sentetik örnekler, seviye 1 decoder, FEs sayaçlı problem, RS + GA, testler, uçtan uca demo
-- [ ] 2. adım: tepe tırmanma, tavlama benzetimi, Friedman + Holm, ayar (eşit ayar bütçesi)
+- [x] 2. adım: tepe tırmanma, tavlama benzetimi, tohumlu GA, fenotip çeşitliliği, Friedman + Holm, ayar altyapısı
+- [ ] Ayar → E1 → E4 → bütçe eğilimi koşuları
 - [ ] 3. adım: gerçek ürün setleri (ayak izi çıkarma), çokgen decoder
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum

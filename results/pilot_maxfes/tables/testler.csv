@@ -1,5 +1,5 @@
-instance,A,B,wilcoxon_W,p,A12(A<B),etki,sonuc
-S-R-n050-buyuk,GA,GA-k8,0.0,0.001953125,0.01,büyük,GA-k8 daha iyi
-S-R-n100-buyuk,GA,GA-k8,0.0,0.001953125,0.06,büyük,GA-k8 daha iyi
-S-R-n100-karisik,GA,GA-k8,0.0,0.001953125,0.1,büyük,GA-k8 daha iyi
-S-R-n200-karisik,GA,GA-k8,2.0,0.005859375,0.02,büyük,GA-k8 daha iyi
+instance,A,B,wilcoxon_W,p,A12(A<B),etki,p_holm,sonuc
+S-R-n050-buyuk,GA,GA-k8,0.0,0.001953125,0.01,büyük,0.001953125,GA-k8 daha iyi
+S-R-n100-buyuk,GA,GA-k8,0.0,0.001953125,0.06,büyük,0.001953125,GA-k8 daha iyi
+S-R-n100-karisik,GA,GA-k8,0.0,0.001953125,0.1,büyük,0.001953125,GA-k8 daha iyi
+S-R-n200-karisik,GA,GA-k8,2.0,0.005859375,0.02,büyük,0.005859375,GA-k8 daha iyi

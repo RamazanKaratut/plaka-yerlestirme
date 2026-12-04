@@ -47,6 +47,7 @@ class Problem:
         self.best_f = float("inf")
         self.best: Chromosome | None = None
         self.trace: list[tuple[int, float]] = []      # (FEs, en iyi f) — yalnız iyileşmelerde
+        self.last_layout: Layout | None = None        # son evaluate'in yerleşimi (aynı FE; fenotip ölçümü için)
 
     @property
     def fes(self) -> int:
@@ -64,7 +65,9 @@ class Problem:
         if self._fes >= self.max_fes:
             raise BudgetExhausted
         self._fes += 1
-        f = self.decoder.decode(x.perm, x.rot).objective
+        lay = self.decoder.decode(x.perm, x.rot)
+        self.last_layout = lay
+        f = lay.objective
         if f < self.best_f:
             self.best_f = f
             self.best = x.copy()

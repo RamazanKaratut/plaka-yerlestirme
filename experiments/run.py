@@ -35,6 +35,7 @@ from problem.problem import BudgetExhausted, Problem
 from problem.validate import check_layout
 
 KOK = Path(__file__).resolve().parent.parent
+DIV_KOLONLAR = ("div_perm", "div_rot", "div_tip", "fen_benzersiz", "fen_doluluk", "fit_std")
 
 
 def load_seeds(path: Path) -> list[int]:
@@ -83,12 +84,27 @@ def run_one(job: dict) -> dict:
     }
 
 
+def resolve_params(cfg: dict, a: dict) -> dict:
+    """Algoritma girdisinin parametreleri. "tuned": "GA" verilmişse ayar sonucundan (tuned_params.json) alınır,
+    "params" bunların üzerine yazılır (ör. tohumlu GA için seed_heuristic, E4 için k)."""
+    params = {}
+    if "tuned" in a:
+        yol = KOK / cfg.get("tuned_file", "experiments/tuned_params.json")
+        if not yol.exists():
+            raise FileNotFoundError(f"{yol} yok: önce ayar deneyi (python -m experiments.tune) koşmalı")
+        ayar = json.loads(yol.read_text(encoding="utf-8"))
+        params = dict(ayar[a["tuned"]]["params"])
+    params.update(a.get("params", {}))
+    return params
+
+
 def build_jobs(cfg: dict, seeds: list[int]) -> list[dict]:
     jobs = []
     for inst_path in cfg["instances"]:
         for label, a in cfg["algorithms"].items():
+            params = resolve_params(cfg, a)
             for si in range(cfg["n_runs"]):
-                jobs.append({"instance": inst_path, "label": label, "algo": a["algo"], "params": a.get("params", {}),
+                jobs.append({"instance": inst_path, "label": label, "algo": a["algo"], "params": params,
                              "seed_index": si, "seed": seeds[si], "max_fes": cfg["max_fes"],
                              "level": cfg.get("level", "rect"), "plate": cfg.get("plate"),
                              "gap": cfg.get("gap"), "margin": cfg.get("margin")})
@@ -106,20 +122,26 @@ def main() -> None:
     ap.add_argument("--analyze-only", action="store_true")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    execute(cfg, args.workers, args.analyze_only)
+
+
+def execute(cfg: dict, workers: int, analyze_only: bool = False) -> Path:
     out = KOK / "results" / cfg["name"]
     seeds = load_seeds(KOK / cfg.get("seeds_file", "experiments/seeds.txt"))
     if len(seeds) < cfg["n_runs"]:
         raise ValueError("tohum listesi n_runs'tan kısa")
 
-    if not args.analyze_only:
+    if not analyze_only:
         jobs = build_jobs(cfg, seeds)
         bekleyen = [j for j in jobs if not raw_path(out, j).exists()]
         print(f"{cfg['name']}: {len(jobs)} koşu, {len(jobs) - len(bekleyen)} hazır, {len(bekleyen)} koşulacak "
-              f"({args.workers} işçi)", flush=True)
+              f"({workers} işçi)", flush=True)
         t0 = time.perf_counter()
-        with ProcessPoolExecutor(max_workers=args.workers) as ex:
+        # uzun koşular önce: havuzun sonunda tek bir uzun iş kalıp çekirdekler boşta beklemesin
+        boy = {i: load_instance(KOK / i).n for i in cfg["instances"]}
+        bekleyen.sort(key=lambda j: -j["max_fes"] * boy[j["instance"]])
+        with ProcessPoolExecutor(max_workers=workers) as ex:
             futs = {ex.submit(run_one, j): j for j in bekleyen}
             for k, fut in enumerate(as_completed(futs), 1):
                 j, r = futs[fut], fut.result()
@@ -131,25 +153,34 @@ def main() -> None:
         collect(cfg, out, jobs)
         (out / "config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
 
-    from .analyze import analyze
-    analyze(out)
+    if cfg.get("analysis", "full") == "tuning":
+        from .tune import select
+        select(out)
+    else:
+        from .analyze import analyze
+        analyze(out)
+    return out
 
 
 def collect(cfg: dict, out: Path, jobs: list[dict]) -> None:
     satir, conv, div = [], [], []
     for j in jobs:
         r = json.loads(raw_path(out, j).read_text(encoding="utf-8"))
+        if r["params"] != j["params"] or r["max_fes"] != j["max_fes"]:
+            raise ValueError(f"{raw_path(out, j)}: kayıtlı koşu bu yapılandırmayla koşulmamış (parametre/bütçe farklı); "
+                             "eski ham sonucu silin")
+        skaler = {f"log_{k}": v for k, v in r["log"].items() if isinstance(v, (int, float))}
         satir.append({k: r[k] for k in ("instance", "label", "algo", "seed_index", "seed", "max_fes", "fes", "n",
                                         "lower_bound", "lower_bound_area", "heuristic_f", "heuristic_N",
                                         "best_f", "n_plates", "last_fill", "min_fill", "empty_area_mm2",
-                                        "capacity_mm2", "runtime_s")} | {"params": json.dumps(r["params"])})
+                                        "capacity_mm2", "runtime_s")} | {"params": json.dumps(r["params"])} | skaler)
         g, b = convergence_grid(r["trace"], r["max_fes"], cfg.get("trace_points", 200))
         conv.append(pd.DataFrame({"instance": r["instance"], "label": r["label"], "seed_index": r["seed_index"],
                                   "fes": g, "best_f": b, "lower_bound": r["lower_bound"]}))
-        if "div_fes" in r["log"]:
+        if "div_fes" in r["log"] and cfg.get("analysis", "full") != "tuning":
             div.append(pd.DataFrame({"instance": r["instance"], "label": r["label"], "seed_index": r["seed_index"],
-                                     "fes": r["log"]["div_fes"], "div_perm": r["log"]["div_perm"],
-                                     "div_rot": r["log"]["div_rot"], "fit_std": r["log"]["fit_std"]}))
+                                     "fes": r["log"]["div_fes"]} |
+                                    {k: r["log"][k] for k in DIV_KOLONLAR if k in r["log"]}))
     pd.DataFrame(satir).to_csv(out / "runs.csv", index=False)
     pd.concat(conv).to_csv(out / "convergence.csv.gz", index=False)
     if div:

@@ -1,0 +1,38 @@
+{
+ "name": "e4_secim_baskisi",
+ "description": "E4 seçim baskısı: ayarlı GA, turnuva k = 2 / 4 / 8 (diğer parametreler ayardaki gibi); genotip ve fenotip çeşitliliği; 30 test tohumu, MaxFEs 20 000.",
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/synthetic/S-R-n050-buyuk.json",
+  "instances/synthetic/S-R-n100-buyuk.json",
+  "instances/synthetic/S-R-n100-karisik.json",
+  "instances/synthetic/S-R-n200-karisik.json"
+ ],
+ "algorithms": {
+  "GA-k2": {
+   "algo": "ga",
+   "tuned": "GA",
+   "params": {
+    "k": 2
+   }
+  },
+  "GA-k4": {
+   "algo": "ga",
+   "tuned": "GA",
+   "params": {
+    "k": 4
+   }
+  },
+  "GA-k8": {
+   "algo": "ga",
+   "tuned": "GA",
+   "params": {
+    "k": 8
+   }
+  }
+ },
+ "trace_points": 200
+}

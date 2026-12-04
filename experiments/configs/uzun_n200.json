@@ -1,0 +1,24 @@
+{
+ "name": "uzun_n200",
+ "description": "Bütçe eğilimi (resmi karşılaştırma değil): n=200 örneklerinde ayarlı GA ve SA, 5 test tohumu, 100 000 FE. 20 000 FE'den sonra ne kadar iyileşme kaldığını gösterir.",
+ "level": "rect",
+ "max_fes": 100000,
+ "n_runs": 5,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/synthetic/S-R-n200-kucuk.json",
+  "instances/synthetic/S-R-n200-buyuk.json",
+  "instances/synthetic/S-R-n200-karisik.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  }
+ },
+ "trace_points": 400
+}

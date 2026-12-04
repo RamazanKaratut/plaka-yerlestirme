@@ -3,6 +3,9 @@
 * describe   : ortalama ± std, medyan, en iyi (min), en kötü (max)
 * wilcoxon   : iki algoritma, aynı tohumlarla eşleşmiş koşular -> Wilcoxon işaretli sıralar testi
 * a12        : Vargha-Delaney A12 = P(A < B) + 0.5 P(A = B); > 0.5 ise A daha iyi
+* friedman   : ≥3 algoritma, bloklar (tohumlar ya da örnekler) üzerinde sıralar -> Friedman χ² testi
+* holm       : Holm (1979) adım adım aşağı düzeltme (çoklu karşılaştırma, aile bazlı hata)
+* posthoc_vs_control : Friedman ortalama sıraları ile kontrol algoritmasına karşı z testi (Demšar 2006), Holm ile
 """
 from __future__ import annotations
 
@@ -44,3 +47,50 @@ def a12_magnitude(v: float) -> str:
     if d < 0.21:
         return "orta"
     return "büyük"
+
+
+def ranks_min(M) -> np.ndarray:
+    """M: (blok, algoritma). Her blokta küçük değer 1. sıra; eşitlikte ortalama sıra."""
+    return sps.rankdata(np.asarray(M, float), axis=1, method="average")
+
+
+def friedman(M) -> tuple[float, float]:
+    """M: (blok, algoritma), k ≥ 3. Bütün bloklarda bütün algoritmalar eşitse istatistik tanımsız -> (nan, 1)."""
+    M = np.asarray(M, float)
+    if M.ndim != 2 or M.shape[1] < 3 or M.shape[0] < 2:
+        raise ValueError("Friedman için en az 2 blok ve 3 algoritma gerekir")
+    if np.all(np.isclose(M, M[:, :1], atol=1e-12, rtol=0.0)):
+        return float("nan"), 1.0
+    r = sps.friedmanchisquare(*M.T)
+    return float(r.statistic), float(r.pvalue)
+
+
+def holm(p) -> np.ndarray:
+    """Holm düzeltmeli p değerleri (girdiyle aynı sırada)."""
+    p = np.asarray(p, float)
+    m = p.size
+    if m == 0:
+        return p
+    sira = np.argsort(p, kind="stable")
+    adj = np.empty(m)
+    enb = 0.0
+    for k, i in enumerate(sira):
+        enb = max(enb, (m - k) * p[i])
+        adj[i] = min(1.0, enb)
+    return adj
+
+
+def posthoc_vs_control(avg_ranks, n_blocks: int, control: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Kontrole karşı z = (R_i - R_c) / sqrt(k(k+1) / (6N)); iki yönlü p ve Holm düzeltmesi (kontrol hariç).
+    Döner: z, p, p_holm (kontrolün kendisi için nan)."""
+    R = np.asarray(avg_ranks, float)
+    k = R.size
+    se = np.sqrt(k * (k + 1) / (6.0 * n_blocks))
+    z = (R - R[control]) / se
+    p = 2 * sps.norm.sf(np.abs(z))
+    diger = np.arange(k) != control
+    p_holm = np.full(k, np.nan)
+    p_holm[diger] = holm(p[diger])
+    z[control] = np.nan
+    p[control] = np.nan
+    return z, p, p_holm

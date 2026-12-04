@@ -52,6 +52,13 @@ class Instance:
     def n(self) -> int:
         return len(self.w)
 
+    @property
+    def type_ids(self) -> np.ndarray:
+        """Özdeş parçaların (aynı w, d, h, alan) ortak tip numarası. Aynı modelin kopyaları birbirinin yerine
+        geçebildiğinden permütasyonda simetri doğurur: tipleri aynı, sırası farklı iki genotip aynı yerleşimi verir."""
+        _, inv = np.unique(np.c_[self.w, self.d, self.h, self.area], axis=0, return_inverse=True)
+        return inv.reshape(-1).astype(np.int32)
+
     # --- kullanılabilir alan -------------------------------------------------
     def usable_region(self):
         """Parça malzemesinin bulunabileceği bölge: kenardan margin içeride, yasak bölgelerden margin uzakta."""

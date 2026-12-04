@@ -1,0 +1,12 @@
+# Ayar (tuning) tohumlari: numpy SeedSequence(20761204).generate_state(10)
+# Yalniz parametre ayarinda kullanilir; test tohumlari (seeds.txt) ile kesismez.
+3435065902
+1635161795
+4248760658
+1588712960
+3558391672
+3936794483
+1955197045
+521087230
+2016917255
+1539830834

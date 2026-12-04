@@ -1,13 +1,14 @@
 {
  "name": "S-R-n050-karisik",
- "description": "Sentetik dikdörtgen, n=50, dağılım=karisik",
+ "description": "Sentetik dikdörtgen (test), n=50, dağılım=karisik",
  "plate": "CC2",
  "gap": 3.0,
  "margin": 3.0,
  "meta": {
   "generator": "problem.synthetic",
   "seed": 20263254,
-  "dagilim": "karisik"
+  "dagilim": "karisik",
+  "amac": "test"
  },
  "parts": [
   {

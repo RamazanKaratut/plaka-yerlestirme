@@ -13,11 +13,13 @@ f = N + (1 − Σu²/N); küçük iyi. N = plaka sayısı, LB = boşluklu alan a
 | S-R-n200-karisik | GA | 10.37 | 0.34 | 10.26 | 10.26 | 11.33 | 10.1 | 10 | 11 | 10 | 10.25 | 10 | 0.7144 | 694.5 |
 | S-R-n200-karisik | GA-k8 | 10.25 | 0.001647 | 10.26 | 10.25 | 10.26 | 10 | 10 | 10 | 10 | 10.25 | 10 | 0.6953 | 695.9 |
 
-## Eşleşmiş testler (Wilcoxon, aynı tohumlar) ve Vargha–Delaney A12
+## Eşleşmiş testler (Wilcoxon, aynı tohumlar), Holm düzeltmesi ve Vargha–Delaney A12
 
-| instance | A | B | wilcoxon_W | p | A12(A<B) | etki | sonuc |
-|---|---|---|---|---|---|---|---|
-| S-R-n050-buyuk | GA | GA-k8 | 0 | 0.001953 | 0.01 | büyük | GA-k8 daha iyi |
-| S-R-n100-buyuk | GA | GA-k8 | 0 | 0.001953 | 0.06 | büyük | GA-k8 daha iyi |
-| S-R-n100-karisik | GA | GA-k8 | 0 | 0.001953 | 0.1 | büyük | GA-k8 daha iyi |
-| S-R-n200-karisik | GA | GA-k8 | 2 | 0.005859 | 0.02 | büyük | GA-k8 daha iyi |
+p_holm: aynı örnekteki bütün ikili karşılaştırmalar üzerinden Holm düzeltmeli p.
+
+| instance | A | B | wilcoxon_W | p | A12(A<B) | etki | p_holm | sonuc |
+|---|---|---|---|---|---|---|---|---|
+| S-R-n050-buyuk | GA | GA-k8 | 0 | 0.001953 | 0.01 | büyük | 0.001953 | GA-k8 daha iyi |
+| S-R-n100-buyuk | GA | GA-k8 | 0 | 0.001953 | 0.06 | büyük | 0.001953 | GA-k8 daha iyi |
+| S-R-n100-karisik | GA | GA-k8 | 0 | 0.001953 | 0.1 | büyük | 0.001953 | GA-k8 daha iyi |
+| S-R-n200-karisik | GA | GA-k8 | 2 | 0.005859 | 0.02 | büyük | 0.005859 | GA-k8 daha iyi |

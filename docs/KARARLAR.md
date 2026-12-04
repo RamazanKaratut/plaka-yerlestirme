@@ -53,3 +53,43 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - Plaka sayısı: n=100 büyükte GA 13 (sezgisel 14, LB 11); karışık örneklerde GA, sezgiselin plaka sayısını geçemedi.
 - Öneri: MaxFEs = 20 000 (bütün örnekler ve algoritmalar için eşit). Öğrenci onayı bekleniyor.
 - Decoder 1,4× hızlandırıldı (np.unique yerine sıralama); 140 kayıtlı en iyi çözüm birebir aynı değere çözüldü.
+
+## 2026-12-04 — öğrenci onayı (pilot sonrası)
+
+- **MaxFEs = 20 000** (E1 ve E4; bütün örnek ve algoritmalar için eşit).
+- **Bütçe eğilimi:** n=200 örneklerinde ayarlı GA ve SA, 5 test tohumu, 100 000 FE (`configs/uzun_n200.json`).
+  Resmi karşılaştırma değil; 20 000 FE'den sonra ne kadar iyileşme kaldığını göstermek için.
+- **Ayar ızgarasına k=4 eklendi** (k ∈ {2, 4, 8}).
+- **Gerçek set adetleri (onaylı):** R1 çakmaklık 8 kılıf × 5 = 40; R2 anahtarlık 12 model × 5 = 60;
+  R3 gazoz açacağı 6 model × 4 = 24; R5 büyük kafalı figür 2 kişilik set (kafa+gövde+bacak+stand) × 2 sipariş = 16 parça.
+  **R4 dönemi henüz verilmedi** (onay mesajında tarih aralığı yeri boş kaldı) — 3. adımdan önce sorulacak.
+- **Kopya simetrisi:** aynı modelin kopyaları permütasyonda yer değiştirince yerleşim değişmez (aynı fenotip, farklı
+  genotip). Raporda not edilir; çeşitlilik genotip ve fenotip olarak ayrı raporlanır (aşağıda).
+- **Atık gramı (maliyet metriği b):** slicer komut satırıyla ölçülecek; düşük öncelik, deneyleri bekletmez.
+- **Snapmaker U1:** deneylere girmez (onay mesajında var/yok yeri boş; plaka zaten parametre).
+- **Tohumlu GA (GA-T):** ilk popülasyonun bir bireyi sezgisel kromozom (alan azalan sıra, uzun kenar x); ayrı algoritma
+  olarak raporlanır. Ayrı ayarlanmaz, GA'nın seçilen parametrelerini kullanır (fark yalnız başlangıç popülasyonu).
+
+## 2026-12-04 — 2. adım: rakipler, ayar, istatistik
+
+- **Komşuluk (HC ve SA ortak):** p_rot olasılıkla tek parçanın dönme geni değişir; aksi halde permütasyona swap /
+  insert / inversion (ya da her adımda üçünden rastgele biri = mixed).
+- **HC:** rastgele başlangıç, komşu eşit ya da daha iyiyse kabul (plato üzerinde yürür), yeniden başlatma yok.
+- **SA:** aynı başlangıç ve komşuluk; Metropolis; bütçeye bağlı geometrik soğutma T = t0·(t_end/t0)^(FEs/MaxFEs).
+- **Ayar (eşit ayar bütçesi):** GA, HC, SA 12'şer yapılandırma; her biri 3 ayar örneğinde (S-T-n050-buyuk,
+  S-T-n100-karisik, S-T-n100-kucuk; test örnekleriyle aynı üreteç, ayrı tohum, ortak parça yok — testte denetlenir)
+  × 5 ayar tohumu (`seeds_tuning.txt`, test tohumlarıyla kesişmez) × 20 000 FE.
+  - GA: k ∈ {2,4,8} × SP ∈ {50,100} × pm ∈ {1/n, 3/n}; pc 0,9, e 2, OX + swap sabit.
+  - HC: hamle ∈ {swap, insert, inversion, mixed} × p_rot ∈ {0,1; 0,2; 0,4}.
+  - SA: t0 ∈ {0,1; 0,03; 0,01; 0,003} × t_end ∈ {1e-3; 1e-4; 1e-5}; hamle mixed, p_rot 0,2.
+  - Seçim kuralı (önceden sabit): her ayar örneğinde ortalama f'ye göre sıra, örnekler üzerinden ortalama sıra en küçük
+    olan; eşitlikte ızgaradaki ilk. Sonuç `experiments/tuned_params.json`, tablo `results/ayar/AYAR.md`.
+  - Test örnekleri ve test tohumları ayarda hiç kullanılmaz.
+- **Çeşitlilik ölçüleri:** genotip = permütasyon Hamming, dönme Hamming, tip dizisi Hamming (kopya simetrisinden
+  arındırılmış); fenotip = farklı yerleşim oranı (anahtar: plaka başına (tip, dönme, x, y) çokluğu, plakalar sırasız),
+  doluluk profili L1 uzaklığı, uygunluk std. Fenotip aynı FE'nin yerleşiminden alınır (ek FE yok).
+- **İstatistik:** örnek içinde ikili Wilcoxon + A12, çiftler üzerinden Holm; ≥3 algoritmada örnek başına Friedman
+  (bloklar = tohumlar); örnekler üzerinden Friedman (bloklar = örnekler, değer = ortalama f) + en iyi ortalama sıraya
+  (kontrol) karşı z testi, Holm düzeltmeli (Demšar 2006; García & Herrera 2008).
+- **Koşucu:** kayıtlı ham sonucun parametresi/bütçesi yapılandırmayla uyuşmazsa toplama durur (eski sonuç karışmaz);
+  işler uzun olan önce dağıtılır.

@@ -1,0 +1,45 @@
+{
+ "name": "e1",
+ "description": "E1 ana karşılaştırma: RS, HC, SA, GA, tohumlu GA (GA-T); ayarlı parametreler (experiments/tuned_params.json); 30 test tohumu; MaxFEs 20 000 (pilot sonrası onaylandı). Gerçek setler 3. adımda eklenir.",
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/synthetic/S-R-n100-kucuk.json",
+  "instances/synthetic/S-R-n200-kucuk.json",
+  "instances/synthetic/S-R-n025-buyuk.json",
+  "instances/synthetic/S-R-n050-buyuk.json",
+  "instances/synthetic/S-R-n100-buyuk.json",
+  "instances/synthetic/S-R-n200-buyuk.json",
+  "instances/synthetic/S-R-n025-karisik.json",
+  "instances/synthetic/S-R-n050-karisik.json",
+  "instances/synthetic/S-R-n100-karisik.json",
+  "instances/synthetic/S-R-n200-karisik.json"
+ ],
+ "algorithms": {
+  "RS": {
+   "algo": "random_search"
+  },
+  "HC": {
+   "algo": "hill_climbing",
+   "tuned": "HC"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  },
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "GA-T": {
+   "algo": "ga",
+   "tuned": "GA",
+   "params": {
+    "seed_heuristic": true
+   }
+  }
+ },
+ "trace_points": 200
+}
