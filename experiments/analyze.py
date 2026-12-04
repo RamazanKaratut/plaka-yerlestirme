@@ -56,14 +56,24 @@ def plot_convergence(conv: pd.DataFrame, inst: str, labels: list[str], out: Path
     c = conv[conv.instance == inst].copy()
     c["gap"] = c.best_f - c.lower_bound
     renk = renkler(labels)
+    n_kosu = c.seed_index.nunique()
     fig, ax = plt.subplots(figsize=(6.0, 3.6))
+    sonlar = []
     for l in labels:
         g = c[c.label == l].groupby("fes")["gap"]
         m, q1, q3 = g.mean(), g.quantile(0.25), g.quantile(0.75)
         ax.fill_between(m.index, q1.values, q3.values, color=renk[l], alpha=0.18, linewidth=0)
         ax.plot(m.index, m.values, color=renk[l], linewidth=2, label=l)
-        ax.annotate(l, (m.index[-1], m.values[-1]), xytext=(4, 0), textcoords="offset points",
-                    va="center", fontsize=8, color=METIN)
+        sonlar.append((float(m.values[-1]), l, m.index[-1]))
+    # satır sonu etiketleri: log eksende birbirine çok yakınsa dikeyde aç (üst üste binmesin)
+    sonlar.sort()
+    onceki = None
+    for k, (v, l, x) in enumerate(sonlar):
+        kay = 0
+        if onceki is not None and abs(np.log10(v) - np.log10(onceki[0])) < 0.03:
+            kay = onceki[1] + 9
+        ax.annotate(l, (x, v), xytext=(4, kay), textcoords="offset points", va="center", fontsize=8, color=METIN)
+        onceki = (v, kay)
     if sezgisel is not None:
         lb = c.lower_bound.iloc[0]
         ax.axhline(sezgisel - lb, color=REF, linewidth=1.2, linestyle="--")
@@ -72,7 +82,7 @@ def plot_convergence(conv: pd.DataFrame, inst: str, labels: list[str], out: Path
     ax.set_yscale("log")
     ax.set_xlabel("FEs (uygunluk değerlendirmesi)")
     ax.set_ylabel("f − alt sınır (log)")
-    ax.set_title(f"{inst}: yakınsama (30 koşu ortalaması, gölge = çeyrekler arası)", fontsize=9, color=METIN, loc="left")
+    ax.set_title(f"{inst}: yakınsama ({n_kosu} koşu ortalaması, gölge = çeyrekler arası)", fontsize=9, color=METIN, loc="left")
     _stil(ax)
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     _kaydet(fig, out / "figures" / f"yakinsama_{inst}")
@@ -96,7 +106,7 @@ def plot_box(runs: pd.DataFrame, inst: str, labels: list[str], out: Path) -> Non
     ax.annotate("sezgisel", (0.55, sezgisel), xytext=(0, 3), textcoords="offset points", fontsize=7, color=METIN2)
     ax.set_xticks(range(1, len(labels) + 1), labels)
     ax.set_ylabel("son en iyi f (küçük iyi)")
-    ax.set_title(f"{inst}: 30 koşunun dağılımı", fontsize=9, color=METIN, loc="left")
+    ax.set_title(f"{inst}: {r.seed_index.nunique()} koşunun dağılımı", fontsize=9, color=METIN, loc="left")
     _stil(ax)
     _kaydet(fig, out / "figures" / f"kutu_{inst}")
 

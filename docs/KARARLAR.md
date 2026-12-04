@@ -42,3 +42,14 @@ Rapordaki "yöntem" bölümünün kaynağı. Tarihli; değişen karar silinmez, 
   küçük dağılımda n=25 ve n=50 tek plakaya sığdığı (bütün çözümler eşit) için çıkarıldı → 10 örnek.
 - **Tohumlar:** `experiments/seeds.txt`, SeedSequence(20261204) ile üretilmiş 30 tohum; her algoritma aynı tohumları kullanır.
 - **Paralellik:** koşular süreç havuzunda; her süreç tek iş parçacıklı BLAS (süre ölçümü tutarlı).
+
+## 2026-12-04 — MaxFEs pilotu (resmi deney değil; `results/pilot_maxfes`)
+
+GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
+- k=2: popülasyon yakınsamıyor (permütasyon çeşitliliği ~0,95'te kalıyor). n=200 karışıkta 30 bin FE'de bile
+  ortalama sezgiselin gerisinde; bir koşu 11 plakada kaldı (sezgisel 10).
+- k=8: ~2 bin FE içinde çeşitlilik ~0,15'e iniyor (hızlı yakınsama — erken duruş riski izlenecek), ama 4 örneğin
+  hepsinde k=2'den iyi (Wilcoxon p ≤ 0,006, A12 büyük).
+- Plaka sayısı: n=100 büyükte GA 13 (sezgisel 14, LB 11); karışık örneklerde GA, sezgiselin plaka sayısını geçemedi.
+- Öneri: MaxFEs = 20 000 (bütün örnekler ve algoritmalar için eşit). Öğrenci onayı bekleniyor.
+- Decoder 1,4× hızlandırıldı (np.unique yerine sıralama); 140 kayıtlı en iyi çözüm birebir aynı değere çözüldü.

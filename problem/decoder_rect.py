@@ -73,19 +73,19 @@ class _PlateState:
 def _bl_position(st: _PlateState, w: float, d: float, Wc: float, Dc: float):
     """En alttaki, eşitlikte en soldaki çakışmasız konum; yoksa None."""
     k = st.k
-    xs = np.concatenate(([0.0], st.x1[:k]))
-    ys = np.concatenate(([0.0], st.y1[:k]))
-    xs = np.unique(xs[xs + w <= Wc + EPS])
-    ys = np.unique(ys[ys + d <= Dc + EPS])
+    xs = np.empty(k + 1); xs[0] = 0.0; xs[1:] = st.x1[:k]
+    ys = np.empty(k + 1); ys[0] = 0.0; ys[1:] = st.y1[:k]
+    xs = xs[xs + w <= Wc + EPS]
+    ys = ys[ys + d <= Dc + EPS]
     if xs.size == 0 or ys.size == 0:
         return None
+    xs.sort(); ys.sort()                      # tekrarlar zararsız: argmax ilk geçerli adayı seçer
     if k == 0:
         return float(xs[0]), float(ys[0])
     X0, X1, Y0, Y1 = st.x0[:k], st.x1[:k], st.y0[:k], st.y1[:k]
-    A = (xs[:, None] < X1 - EPS) & (xs[:, None] + w > X0 + EPS)          # (nx, k) x'te örtüşme
-    B = (ys[:, None] < Y1 - EPS) & (ys[:, None] + d > Y0 + EPS)          # (ny, k) y'de örtüşme
-    conflict = B.astype(np.float32) @ A.T.astype(np.float32)             # (ny, nx) çakışan dikdörtgen sayısı
-    free = conflict < 0.5
+    A = ((xs[:, None] < X1 - EPS) & (xs[:, None] + w > X0 + EPS)).astype(np.float32)   # (nx, k) x'te örtüşme
+    B = ((ys[:, None] < Y1 - EPS) & (ys[:, None] + d > Y0 + EPS)).astype(np.float32)   # (ny, k) y'de örtüşme
+    free = (B @ A.T) < 0.5                    # (ny, nx): çakışan dikdörtgen sayısı 0 olan adaylar
     rows = free.any(axis=1)
     if not rows.any():
         return None
