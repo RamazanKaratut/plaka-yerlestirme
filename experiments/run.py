@@ -1,0 +1,160 @@
+"""Deney koşucusu: bir yapılandırma dosyasındaki her (örnek, algoritma, tohum) üçlüsünü koşar, sonra analiz eder.
+
+Kullanım:
+    python -m experiments.run experiments/configs/adim1_demo.json [--workers 15] [--analyze-only]
+
+Kurallar (değişmez protokol):
+  * her algoritma/ayar için n_runs (30) bağımsız koşu, ortak tohum listesi experiments/seeds.txt,
+  * bütçe yalnız MaxFEs (FEs sayacı problem.evaluate içinde), durdurma yalnız MaxFEs,
+  * her koşunun en iyi yerleşimi bağımsız geçerlilik denetiminden geçer; geçmezse deney durur.
+
+Çıktı: results/<ad>/raw/... (koşu başına JSON, repoya girmez), runs.csv, convergence.csv.gz, diversity.csv.gz,
+ardından experiments.analyze ile tablolar ve grafikler.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+
+# Her işçi süreci tek iş parçacıklı BLAS kullansın (paralel koşular birbirinin çekirdeğini kapmasın, süre ölçümü tutarlı).
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from algos import ALGORITHMS
+from problem.heuristics import decreasing_area
+from problem.instance import load_instance
+from problem.problem import BudgetExhausted, Problem
+from problem.validate import check_layout
+
+KOK = Path(__file__).resolve().parent.parent
+
+
+def load_seeds(path: Path) -> list[int]:
+    return [int(s) for s in path.read_text(encoding="utf-8").split() if not s.startswith("#") and s.strip().isdigit()]
+
+
+def convergence_grid(trace: list[tuple[int, float]], max_fes: int, points: int) -> tuple[np.ndarray, np.ndarray]:
+    """En iyi-şimdiye-kadar basamak fonksiyonunu ortak FEs ızgarasında örnekler."""
+    grid = np.unique(np.linspace(1, max_fes, points).round().astype(int))
+    fes = np.array([t[0] for t in trace]); f = np.array([t[1] for t in trace])
+    idx = np.searchsorted(fes, grid, side="right") - 1
+    return grid, f[np.clip(idx, 0, None)]
+
+
+def run_one(job: dict) -> dict:
+    inst = load_instance(KOK / job["instance"], job.get("plate"), job.get("gap"), job.get("margin"))
+    problem = Problem(inst, job["max_fes"], job["level"])
+    rng = np.random.default_rng(job["seed"])
+    log: dict = {}
+    t0 = time.perf_counter()
+    try:
+        ALGORITHMS[job["algo"]](problem, rng, log, **job["params"])
+    except BudgetExhausted:
+        pass
+    sure = time.perf_counter() - t0
+    if problem.fes != problem.max_fes:
+        raise RuntimeError(f"{job['label']}: bütçe tamamen kullanılmadan durdu ({problem.fes}/{problem.max_fes})")
+    lay = problem.decode(problem.best)
+    hatalar = check_layout(inst, lay)
+    if hatalar:
+        raise RuntimeError(f"{job['label']} tohum {job['seed']}: geçersiz yerleşim: {hatalar[:3]}")
+    if abs(lay.objective - problem.best_f) > 1e-9:
+        raise RuntimeError("yeniden çözümleme farklı değer verdi (decoder deterministik değil)")
+    cap = inst.capacity
+    sez = problem.decode(decreasing_area(inst))           # referans (FE saymaz, bütçeye girmez)
+    return {
+        "instance": inst.name, "label": job["label"], "algo": job["algo"], "params": job["params"],
+        "seed_index": job["seed_index"], "seed": job["seed"], "max_fes": problem.max_fes, "fes": problem.fes,
+        "level": job["level"], "plate": inst.plate.name, "n": inst.n, "lower_bound": problem.lower_bound,
+        "lower_bound_area": problem.lower_bound_area, "heuristic_f": sez.objective, "heuristic_N": sez.n_plates,
+        "best_f": problem.best_f, "n_plates": lay.n_plates, "fill": lay.fill.tolist(),
+        "last_fill": float(lay.fill[-1]), "min_fill": float(lay.fill.min()),
+        "empty_area_mm2": float(lay.n_plates * cap - inst.area.sum()),
+        "capacity_mm2": cap, "runtime_s": sure, "trace": problem.trace, "log": log,
+        "best_perm": problem.best.perm.tolist(), "best_rot": problem.best.rot.tolist(),
+    }
+
+
+def build_jobs(cfg: dict, seeds: list[int]) -> list[dict]:
+    jobs = []
+    for inst_path in cfg["instances"]:
+        for label, a in cfg["algorithms"].items():
+            for si in range(cfg["n_runs"]):
+                jobs.append({"instance": inst_path, "label": label, "algo": a["algo"], "params": a.get("params", {}),
+                             "seed_index": si, "seed": seeds[si], "max_fes": cfg["max_fes"],
+                             "level": cfg.get("level", "rect"), "plate": cfg.get("plate"),
+                             "gap": cfg.get("gap"), "margin": cfg.get("margin")})
+    return jobs
+
+
+def raw_path(out: Path, job: dict) -> Path:
+    return out / "raw" / Path(job["instance"]).stem / job["label"] / f"seed_{job['seed_index']:02d}.json"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("config")
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--analyze-only", action="store_true")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    out = KOK / "results" / cfg["name"]
+    seeds = load_seeds(KOK / cfg.get("seeds_file", "experiments/seeds.txt"))
+    if len(seeds) < cfg["n_runs"]:
+        raise ValueError("tohum listesi n_runs'tan kısa")
+
+    if not args.analyze_only:
+        jobs = build_jobs(cfg, seeds)
+        bekleyen = [j for j in jobs if not raw_path(out, j).exists()]
+        print(f"{cfg['name']}: {len(jobs)} koşu, {len(jobs) - len(bekleyen)} hazır, {len(bekleyen)} koşulacak "
+              f"({args.workers} işçi)", flush=True)
+        t0 = time.perf_counter()
+        with ProcessPoolExecutor(max_workers=args.workers) as ex:
+            futs = {ex.submit(run_one, j): j for j in bekleyen}
+            for k, fut in enumerate(as_completed(futs), 1):
+                j, r = futs[fut], fut.result()
+                p = raw_path(out, j)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(json.dumps(r), encoding="utf-8")
+                if k % 10 == 0 or k == len(bekleyen):
+                    print(f"  {k}/{len(bekleyen)}  {time.perf_counter() - t0:.0f} s", flush=True)
+        collect(cfg, out, jobs)
+        (out / "config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    from .analyze import analyze
+    analyze(out)
+
+
+def collect(cfg: dict, out: Path, jobs: list[dict]) -> None:
+    satir, conv, div = [], [], []
+    for j in jobs:
+        r = json.loads(raw_path(out, j).read_text(encoding="utf-8"))
+        satir.append({k: r[k] for k in ("instance", "label", "algo", "seed_index", "seed", "max_fes", "fes", "n",
+                                        "lower_bound", "lower_bound_area", "heuristic_f", "heuristic_N",
+                                        "best_f", "n_plates", "last_fill", "min_fill", "empty_area_mm2",
+                                        "capacity_mm2", "runtime_s")} | {"params": json.dumps(r["params"])})
+        g, b = convergence_grid(r["trace"], r["max_fes"], cfg.get("trace_points", 200))
+        conv.append(pd.DataFrame({"instance": r["instance"], "label": r["label"], "seed_index": r["seed_index"],
+                                  "fes": g, "best_f": b, "lower_bound": r["lower_bound"]}))
+        if "div_fes" in r["log"]:
+            div.append(pd.DataFrame({"instance": r["instance"], "label": r["label"], "seed_index": r["seed_index"],
+                                     "fes": r["log"]["div_fes"], "div_perm": r["log"]["div_perm"],
+                                     "div_rot": r["log"]["div_rot"], "fit_std": r["log"]["fit_std"]}))
+    pd.DataFrame(satir).to_csv(out / "runs.csv", index=False)
+    pd.concat(conv).to_csv(out / "convergence.csv.gz", index=False)
+    if div:
+        pd.concat(div).to_csv(out / "diversity.csv.gz", index=False)
+
+
+if __name__ == "__main__":
+    main()

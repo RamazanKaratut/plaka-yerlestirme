@@ -1,0 +1,9 @@
+[project]
+name = "plaka-yerlestirme-ga"
+version = "0.1.0"
+description = "Genetik algoritma ile 3D baskı plakasına parça yerleştirme (ders projesi)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

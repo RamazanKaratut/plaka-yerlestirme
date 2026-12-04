@@ -1,0 +1,105 @@
+"""Plaka ve problem örneği (instance) tanımı, JSON okuma/yazma.
+
+Koordinatlar mm. Orca tabanlı slicer'lardaki gibi orijin plakanın sol ön köşesi, x sağa, y arkaya doğru.
+
+Boşluk kuralları (raporda "sınır/yerleşim işleme" bölümü):
+  * parçalar arası en az ``gap`` mm,
+  * plaka kenarına ve yasak bölgelere en az ``margin`` mm.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from shapely.geometry import box
+from shapely.ops import unary_union
+
+
+@dataclass(frozen=True)
+class Plate:
+    name: str
+    width: float          # x (mm)
+    depth: float          # y (mm)
+    height: float         # z sınırı (mm)
+    forbidden: tuple[tuple[float, float, float, float], ...] = ()   # (x0, y0, x1, y1) yasak dikdörtgenler
+
+
+# Ölçüler üreticilerin slicer sistem profillerinden (printable_area, printable_height, bed_exclude_area).
+PLATES: dict[str, Plate] = {
+    "CC2": Plate("Elegoo Centauri Carbon 2", 256.0, 256.0, 256.0, ((246.0, 0.0, 256.0, 20.0),)),
+    "KOBRA_X": Plate("Anycubic Kobra X", 260.0, 260.0, 260.0, ()),
+}
+
+
+@dataclass
+class Instance:
+    """Genişletilmiş (adet açılmış) parça listesi. i. öğe = tek bir fiziksel parça kopyası."""
+    name: str
+    plate: Plate
+    gap: float
+    margin: float
+    w: np.ndarray          # x ölçüsü (0° dönmede)
+    d: np.ndarray          # y ölçüsü
+    h: np.ndarray          # yükseklik
+    area: np.ndarray       # gerçek ayak izi alanı (dikdörtgen örnekte w*d)
+    part_ids: list[str]
+    description: str = ""
+    meta: dict = field(default_factory=dict)
+
+    @property
+    def n(self) -> int:
+        return len(self.w)
+
+    # --- kullanılabilir alan -------------------------------------------------
+    def usable_region(self):
+        """Parça malzemesinin bulunabileceği bölge: kenardan margin içeride, yasak bölgelerden margin uzakta."""
+        W, D, m = self.plate.width, self.plate.depth, self.margin
+        reg = box(m, m, W - m, D - m)
+        if self.plate.forbidden:
+            yasak = unary_union([box(x0 - m, y0 - m, x1 + m, y1 + m) for x0, y0, x1, y1 in self.plate.forbidden])
+            reg = reg.difference(yasak)
+        return reg
+
+    @property
+    def capacity(self) -> float:
+        """Bir plakanın kullanılabilir alanı (mm²); doluluk oranının paydası."""
+        return float(self.usable_region().area)
+
+    def lower_bound(self, areas: np.ndarray | None = None) -> int:
+        """Sürekli alt sınır: ceil(toplam alan / plaka kapasitesi)."""
+        a = self.area if areas is None else areas
+        return int(np.ceil(a.sum() / self.capacity - 1e-9))
+
+    def with_plate(self, plate: Plate) -> "Instance":
+        return Instance(self.name, plate, self.gap, self.margin, self.w, self.d, self.h, self.area,
+                        self.part_ids, self.description, dict(self.meta))
+
+
+def load_instance(path: str | Path, plate: str | None = None, gap: float | None = None,
+                  margin: float | None = None) -> Instance:
+    """JSON örneğini okur; plate/gap/margin verilirse dosyadakini ezer (parametre deneyi için)."""
+    path = Path(path)
+    veri = json.loads(path.read_text(encoding="utf-8"))
+    pl = PLATES[plate or veri["plate"]]
+    w, d, h, a, ids = [], [], [], [], []
+    for p in veri["parts"]:
+        for _ in range(int(p.get("qty", 1))):
+            w.append(p["w"]); d.append(p["d"]); h.append(p["h"])
+            a.append(p.get("area", p["w"] * p["d"]))
+            ids.append(p["id"])
+    return Instance(
+        name=veri["name"], plate=pl,
+        gap=float(veri.get("gap", 3.0) if gap is None else gap),
+        margin=float(veri.get("margin", 3.0) if margin is None else margin),
+        w=np.asarray(w, float), d=np.asarray(d, float), h=np.asarray(h, float), area=np.asarray(a, float),
+        part_ids=ids, description=veri.get("description", ""), meta=veri.get("meta", {}),
+    )
+
+
+def save_instance(path: str | Path, name: str, plate: str, parts: list[dict], gap: float = 3.0,
+                  margin: float = 3.0, description: str = "", meta: dict | None = None) -> None:
+    veri = {"name": name, "description": description, "plate": plate, "gap": gap, "margin": margin,
+            "meta": meta or {}, "parts": parts}
+    Path(path).write_text(json.dumps(veri, indent=1, ensure_ascii=False), encoding="utf-8")

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# koşu başına ham JSON'lar büyük; özet CSV'ler, tablolar ve grafikler repoya girer
+results/*/raw/
+results/*.log
+# yerel kaynak dosyalar (STL/3MF) ve önbellek: lisans/gizlilik nedeniyle repoya GİRMEZ
+data_local/
+*.stl
+*.STL
+*.3mf
+*.obj
+*.glb

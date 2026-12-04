@@ -1,0 +1,187 @@
+"""Deney analizi: özet tablolar, eşleşmiş testler, yakınsama / kutu / çeşitlilik grafikleri.
+
+Kullanım:  python -m experiments.analyze results/<ad>
+"""
+from __future__ import annotations
+
+import itertools
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from .stats import a12, a12_magnitude, describe, wilcoxon  # noqa: E402
+
+# Renk varlığı izler, sırayı değil: her algoritmanın rengi bütün grafiklerde sabittir (doğrulanmış kategorik palet).
+SABIT_RENK = {"GA": "#257de0", "RS": "#f47230", "HC": "#00b894", "SA": "#f2a600",
+              "GA-k8": "#ee7fac", "GA-PMX": "#008a17", "Sezgisel": "#6a4ce2"}
+YEDEK = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+METIN, METIN2, IZGARA = "#1f1f1f", "#6b6b6b", "#e6e6e6"
+
+
+def renkler(labels: list[str]) -> dict[str, str]:
+    r, bos = {}, [c for c in YEDEK if c not in {SABIT_RENK.get(l) for l in labels}]
+    for l in labels:
+        r[l] = SABIT_RENK.get(l) or bos.pop(0)
+    return r
+
+
+def _stil(ax):
+    ax.grid(True, color=IZGARA, linewidth=0.6)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color(METIN2)
+    ax.tick_params(colors=METIN2, labelsize=8)
+    ax.xaxis.label.set_color(METIN); ax.yaxis.label.set_color(METIN)
+
+
+def _kaydet(fig, yol: Path):
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(yol.with_suffix(".png"), dpi=200, bbox_inches="tight")
+    fig.savefig(yol.with_suffix(".pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
+REF = "#6b6b6b"
+
+
+def plot_convergence(conv: pd.DataFrame, inst: str, labels: list[str], out: Path, sezgisel: float | None = None) -> None:
+    c = conv[conv.instance == inst].copy()
+    c["gap"] = c.best_f - c.lower_bound
+    renk = renkler(labels)
+    fig, ax = plt.subplots(figsize=(6.0, 3.6))
+    for l in labels:
+        g = c[c.label == l].groupby("fes")["gap"]
+        m, q1, q3 = g.mean(), g.quantile(0.25), g.quantile(0.75)
+        ax.fill_between(m.index, q1.values, q3.values, color=renk[l], alpha=0.18, linewidth=0)
+        ax.plot(m.index, m.values, color=renk[l], linewidth=2, label=l)
+        ax.annotate(l, (m.index[-1], m.values[-1]), xytext=(4, 0), textcoords="offset points",
+                    va="center", fontsize=8, color=METIN)
+    if sezgisel is not None:
+        lb = c.lower_bound.iloc[0]
+        ax.axhline(sezgisel - lb, color=REF, linewidth=1.2, linestyle="--")
+        ax.annotate("sezgisel (alan azalan, 1 çözüm)", (0, sezgisel - lb), xytext=(2, 3), textcoords="offset points",
+                    fontsize=7, color=METIN2)
+    ax.set_yscale("log")
+    ax.set_xlabel("FEs (uygunluk değerlendirmesi)")
+    ax.set_ylabel("f − alt sınır (log)")
+    ax.set_title(f"{inst}: yakınsama (30 koşu ortalaması, gölge = çeyrekler arası)", fontsize=9, color=METIN, loc="left")
+    _stil(ax)
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    _kaydet(fig, out / "figures" / f"yakinsama_{inst}")
+
+
+def plot_box(runs: pd.DataFrame, inst: str, labels: list[str], out: Path) -> None:
+    r = runs[runs.instance == inst]
+    sezgisel = float(r.heuristic_f.iloc[0])
+    renk = renkler(labels)
+    fig, ax = plt.subplots(figsize=(1.2 + 1.1 * len(labels), 3.4))
+    veri = [r[r.label == l].best_f.values for l in labels]
+    bp = ax.boxplot(veri, widths=0.5, patch_artist=True, medianprops={"color": METIN, "linewidth": 1.5},
+                    whiskerprops={"color": METIN2}, capprops={"color": METIN2}, showfliers=False)
+    for p, l in zip(bp["boxes"], labels):
+        p.set_facecolor(renk[l]); p.set_alpha(0.35); p.set_edgecolor(renk[l])
+    rng = np.random.default_rng(0)
+    for k, (v, l) in enumerate(zip(veri, labels), 1):
+        ax.scatter(k + rng.uniform(-0.12, 0.12, v.size), v, s=10, color=renk[l], edgecolor="white", linewidth=0.5,
+                   zorder=3)
+    ax.axhline(sezgisel, color=REF, linewidth=1.2, linestyle="--")
+    ax.annotate("sezgisel", (0.55, sezgisel), xytext=(0, 3), textcoords="offset points", fontsize=7, color=METIN2)
+    ax.set_xticks(range(1, len(labels) + 1), labels)
+    ax.set_ylabel("son en iyi f (küçük iyi)")
+    ax.set_title(f"{inst}: 30 koşunun dağılımı", fontsize=9, color=METIN, loc="left")
+    _stil(ax)
+    _kaydet(fig, out / "figures" / f"kutu_{inst}")
+
+
+def plot_diversity(div: pd.DataFrame, inst: str, out: Path) -> None:
+    d = div[div.instance == inst]
+    labels = list(dict.fromkeys(d.label))
+    renk = renkler(labels)
+    fig, axs = plt.subplots(2, 1, figsize=(6.0, 4.6), sharex=True)
+    for ax, kol, baslik in ((axs[0], "div_perm", "genotip çeşitliliği (permütasyon, ort. Hamming)"),
+                            (axs[1], "fit_std", "fenotip çeşitliliği (uygunluk std)")):
+        for l in labels:
+            g = d[d.label == l].groupby("fes")[kol]
+            m, q1, q3 = g.mean(), g.quantile(0.25), g.quantile(0.75)
+            ax.fill_between(m.index, q1.values, q3.values, color=renk[l], alpha=0.18, linewidth=0)
+            ax.plot(m.index, m.values, color=renk[l], linewidth=2, label=l)
+        ax.set_title(baslik, fontsize=9, color=METIN, loc="left")
+        _stil(ax)
+    axs[1].set_xlabel("FEs")
+    axs[0].legend(frameon=False, fontsize=8)
+    _kaydet(fig, out / "figures" / f"cesitlilik_{inst}")
+
+
+def summary_tables(runs: pd.DataFrame, labels: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    ozet, testler = [], []
+    for inst, r in runs.groupby("instance", sort=False):
+        for l in labels:
+            x = r[r.label == l].sort_values("seed_index")
+            if x.empty:
+                continue
+            s = describe(x.best_f)
+            ozet.append({"instance": inst, "algo": l, **{f"f_{k}": v for k, v in s.items()},
+                         "N_mean": x.n_plates.mean(), "N_median": x.n_plates.median(), "N_best": x.n_plates.min(),
+                         "N_worst": x.n_plates.max(), "LB": int(x.lower_bound.iloc[0]),
+                         "sezgisel_f": float(x.heuristic_f.iloc[0]), "sezgisel_N": int(x.heuristic_N.iloc[0]),
+                         "bos_alan_cm2_mean": x.empty_area_mm2.mean() / 100, "son_plaka_doluluk_mean": x.last_fill.mean(),
+                         "sure_s_mean": x.runtime_s.mean()})
+        for a, b in itertools.combinations(labels, 2):
+            xa = r[r.label == a].sort_values("seed_index"); xb = r[r.label == b].sort_values("seed_index")
+            if xa.empty or xb.empty:
+                continue
+            if list(xa.seed) != list(xb.seed):
+                raise ValueError("eşleşmiş test için tohumlar aynı olmalı")
+            stat, p = wilcoxon(xa.best_f.values, xb.best_f.values)
+            e = a12(xa.best_f.values, xb.best_f.values)
+            testler.append({"instance": inst, "A": a, "B": b, "wilcoxon_W": stat, "p": p, "A12(A<B)": e,
+                            "etki": a12_magnitude(e),
+                            "sonuc": "fark yok (p>=0.05)" if p >= 0.05 else (f"{a} daha iyi" if e > 0.5 else f"{b} daha iyi")})
+    return pd.DataFrame(ozet), pd.DataFrame(testler)
+
+
+def _md(df: pd.DataFrame, fmt: str = "{:.4g}") -> str:
+    kol = list(df.columns)
+    satirlar = ["| " + " | ".join(kol) + " |", "|" + "---|" * len(kol)]
+    for _, s in df.iterrows():
+        satirlar.append("| " + " | ".join(fmt.format(v) if isinstance(v, float) else str(v) for v in s) + " |")
+    return "\n".join(satirlar)
+
+
+def analyze(out: Path) -> None:
+    out = Path(out)
+    runs = pd.read_csv(out / "runs.csv")
+    conv = pd.read_csv(out / "convergence.csv.gz")
+    labels = list(dict.fromkeys(runs.label))
+    ozet, testler = summary_tables(runs, labels)
+    (out / "tables").mkdir(exist_ok=True)
+    ozet.to_csv(out / "tables" / "ozet.csv", index=False)
+    testler.to_csv(out / "tables" / "testler.csv", index=False)
+    for inst in dict.fromkeys(runs.instance):
+        plot_convergence(conv, inst, labels, out, float(runs[runs.instance == inst].heuristic_f.iloc[0]))
+        plot_box(runs, inst, labels, out)
+    if (out / "diversity.csv.gz").exists():
+        div = pd.read_csv(out / "diversity.csv.gz")
+        for inst in dict.fromkeys(div.instance):
+            plot_diversity(div, inst, out)
+    goster = ozet[["instance", "algo", "f_mean", "f_std", "f_median", "f_best", "f_worst", "N_mean", "N_best",
+                   "N_worst", "LB", "sezgisel_f", "sezgisel_N", "son_plaka_doluluk_mean", "sure_s_mean"]]
+    md = [f"# {out.name} — özet", "", "f = N + (1 − Σu²/N); küçük iyi. N = plaka sayısı, LB = boşluklu alan alt sınırı, "
+          "sezgisel = alan azalan sıra + BLF (1 çözüm, referans).", "",
+          _md(goster), "", "## Eşleşmiş testler (Wilcoxon, aynı tohumlar) ve Vargha–Delaney A12", "",
+          _md(testler) if len(testler) else "(tek algoritma)", ""]
+    (out / "OZET.md").write_text("\n".join(md), encoding="utf-8")
+    print((out / "OZET.md").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    analyze(Path(sys.argv[1]))

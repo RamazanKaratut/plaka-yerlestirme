@@ -1,0 +1,30 @@
+{
+ "name": "adim1_demo",
+ "description": "1. adım uçtan uca deneme: RS ve GA, tek örnek, 30 tohum. MaxFEs geçici (pilot sonrası kesinleşecek).",
+ "level": "rect",
+ "max_fes": 10000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/synthetic/S-R-n050-buyuk.json"
+ ],
+ "algorithms": {
+  "RS": {
+   "algo": "random_search",
+   "params": {}
+  },
+  "GA": {
+   "algo": "ga",
+   "params": {
+    "pop_size": 50,
+    "pc": 0.9,
+    "pm": null,
+    "k": 2,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap"
+   }
+  }
+ },
+ "trace_points": 200
+}

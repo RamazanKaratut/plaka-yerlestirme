@@ -1,0 +1,15 @@
+{
+ "name": "pilot_maxfes",
+ "description": "MaxFEs seçimi için pilot (resmi deney değil): GA başlangıç ayarı k=2 ve seçim baskısı k=8, 10 tohum, cömert bütçe. Eğrinin düzleştiği FEs ve FE süresi ölçülür.",
+ "level": "rect",
+ "max_fes": 30000,
+ "n_runs": 10,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": ["instances/synthetic/S-R-n050-buyuk.json", "instances/synthetic/S-R-n100-buyuk.json",
+               "instances/synthetic/S-R-n100-karisik.json", "instances/synthetic/S-R-n200-karisik.json"],
+ "algorithms": {
+  "GA": {"algo": "ga", "params": {"pop_size": 50, "pc": 0.9, "pm": null, "k": 2, "elites": 2, "crossover": "ox", "mutation": "swap"}},
+  "GA-k8": {"algo": "ga", "params": {"pop_size": 50, "pc": 0.9, "pm": null, "k": 8, "elites": 2, "crossover": "ox", "mutation": "swap"}}
+ },
+ "trace_points": 300
+}
