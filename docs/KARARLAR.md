@@ -93,3 +93,24 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   (kontrol) karşı z testi, Holm düzeltmeli (Demšar 2006; García & Herrera 2008).
 - **Koşucu:** kayıtlı ham sonucun parametresi/bütçesi yapılandırmayla uyuşmazsa toplama durur (eski sonuç karışmaz);
   işler uzun olan önce dağıtılır.
+
+## 2026-12-04 (akşam) — Snapmaker U1, E7, E8, R4
+
+- ~~Snapmaker U1 temel deneylere girmez.~~ **U1 deneylere dahil** (öğrenci kararı). Zincir (ayar → E1 → E4 → bütçe eğilimi)
+  değiştirilmedi; U1 **E7'de ana deney** olarak yer alır.
+- **U1 plakası:** 270 × 270 × 270 mm (üretici; slicer printable_area ile aynı).
+- **U1 kule (yasak bölge) ölçümü:** Snapmaker Orca 2.4.2 bu bilgisayara kuruldu; Yula-Dekor profili (en büyük
+  prime_volume = 25 mm³; diğer Yula profilleri 20 / 15) sistem profilleriyle birleştirilip komut satırından 4 renkli
+  deneme tablası (4 küp, 40 mm ve 120 mm) dilimlendi. G-code'da "Prime tower" tipindeki ekstrüzyonların ayak izi
+  (her kafa değişiminde nesne başında yapılan kısa prime hareketleri hariç): ilk katman brim dahil 45,5 × 45,1 mm,
+  yükseklikten bağımsız. Konum slicer varsayılanı (wipe_tower_x = 31, wipe_tower_y = 135 → plakanın sol kenar ortası).
+  Model: `U1_KULE` plakası, yasak bölge x 25,5–71,5, y 129–174,5 (plaka koordinatı, dışa yuvarlanmış).
+- **E7 iki koşul:** E7a tek renk (kule yok; CC2'nin bed_exclude_area'sı her zaman var) ve E7b çok renk (her yazıcının
+  kendi kulesi). Aynı E1 örnekleri, 30 test tohumu, 20 000 FE; ayarlı GA ve E1'in en iyi rakibi.
+  CC2 ve Kobra X kuleleri de aynı yöntemle (kendi slicer'larının komut satırı) ölçülecek; yapılandırmalar E1 bittikten
+  sonra (en iyi rakip belli olunca) yazılır.
+- **E8 — çok yazıcılı atama (ek problem):** sipariş → yazıcı ataması + yerleştirme. Her siparişin uygun yazıcı listesi
+  (ör. 4 renk → yalnız U1); kromozoma sipariş başına yazıcı geni. Amaç: önce plaka sayısı, sonra en yoğun yazıcının
+  toplam süresi (makespan). Süre yalnız E8'in amacında; ana problemin amacı değişmez. Plaka süreleri slicer tahmininden.
+  Gerçek setlerden (R4) sonra, E1–E4 bitince.
+- **R4 dönemi:** 14–26 Kasım 2026 siparişleri ("Örnek" klasörleri hariç; ~34 sipariş).

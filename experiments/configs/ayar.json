@@ -1,0 +1,365 @@
+{
+ "name": "ayar",
+ "analysis": "tuning",
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 5,
+ "seeds_file": "experiments/seeds_tuning.txt",
+ "instances": [
+  "instances/tuning/S-T-n050-buyuk.json",
+  "instances/tuning/S-T-n100-karisik.json",
+  "instances/tuning/S-T-n100-kucuk.json"
+ ],
+ "algorithms": {
+  "GA_k2_sp50_pm1n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 2,
+    "pop_size": 50,
+    "pm_per_n": 1.0
+   }
+  },
+  "GA_k2_sp50_pm3n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 2,
+    "pop_size": 50,
+    "pm_per_n": 3.0
+   }
+  },
+  "GA_k2_sp100_pm1n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 2,
+    "pop_size": 100,
+    "pm_per_n": 1.0
+   }
+  },
+  "GA_k2_sp100_pm3n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 2,
+    "pop_size": 100,
+    "pm_per_n": 3.0
+   }
+  },
+  "GA_k4_sp50_pm1n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 4,
+    "pop_size": 50,
+    "pm_per_n": 1.0
+   }
+  },
+  "GA_k4_sp50_pm3n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 4,
+    "pop_size": 50,
+    "pm_per_n": 3.0
+   }
+  },
+  "GA_k4_sp100_pm1n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 4,
+    "pop_size": 100,
+    "pm_per_n": 1.0
+   }
+  },
+  "GA_k4_sp100_pm3n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 4,
+    "pop_size": 100,
+    "pm_per_n": 3.0
+   }
+  },
+  "GA_k8_sp50_pm1n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 8,
+    "pop_size": 50,
+    "pm_per_n": 1.0
+   }
+  },
+  "GA_k8_sp50_pm3n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 8,
+    "pop_size": 50,
+    "pm_per_n": 3.0
+   }
+  },
+  "GA_k8_sp100_pm1n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 8,
+    "pop_size": 100,
+    "pm_per_n": 1.0
+   }
+  },
+  "GA_k8_sp100_pm3n": {
+   "algo": "ga",
+   "params": {
+    "pc": 0.9,
+    "elites": 2,
+    "crossover": "ox",
+    "mutation": "swap",
+    "pm": null,
+    "k": 8,
+    "pop_size": 100,
+    "pm_per_n": 3.0
+   }
+  },
+  "HC_swap_r0.1": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "swap",
+    "p_rot": 0.1
+   }
+  },
+  "HC_swap_r0.2": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "swap",
+    "p_rot": 0.2
+   }
+  },
+  "HC_swap_r0.4": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "swap",
+    "p_rot": 0.4
+   }
+  },
+  "HC_insert_r0.1": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "insert",
+    "p_rot": 0.1
+   }
+  },
+  "HC_insert_r0.2": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "insert",
+    "p_rot": 0.2
+   }
+  },
+  "HC_insert_r0.4": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "insert",
+    "p_rot": 0.4
+   }
+  },
+  "HC_inversion_r0.1": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "inversion",
+    "p_rot": 0.1
+   }
+  },
+  "HC_inversion_r0.2": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "inversion",
+    "p_rot": 0.2
+   }
+  },
+  "HC_inversion_r0.4": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "inversion",
+    "p_rot": 0.4
+   }
+  },
+  "HC_mixed_r0.1": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "mixed",
+    "p_rot": 0.1
+   }
+  },
+  "HC_mixed_r0.2": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "HC_mixed_r0.4": {
+   "algo": "hill_climbing",
+   "params": {
+    "move": "mixed",
+    "p_rot": 0.4
+   }
+  },
+  "SA_t0-0.1_te-0.001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.1,
+    "t_end": 0.001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.1_te-0.0001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.1,
+    "t_end": 0.0001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.1_te-1e-05": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.1,
+    "t_end": 1e-05,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.03_te-0.001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.03,
+    "t_end": 0.001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.03_te-0.0001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.03,
+    "t_end": 0.0001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.03_te-1e-05": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.03,
+    "t_end": 1e-05,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.01_te-0.001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.01,
+    "t_end": 0.001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.01_te-0.0001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.01,
+    "t_end": 0.0001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.01_te-1e-05": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.01,
+    "t_end": 1e-05,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.003_te-0.001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.003,
+    "t_end": 0.001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.003_te-0.0001": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.003,
+    "t_end": 0.0001,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  },
+  "SA_t0-0.003_te-1e-05": {
+   "algo": "simulated_annealing",
+   "params": {
+    "t0": 0.003,
+    "t_end": 1e-05,
+    "move": "mixed",
+    "p_rot": 0.2
+   }
+  }
+ },
+ "trace_points": 100,
+ "description": "Eşit ayar bütçesi: GA, HC, SA için 12'şer yapılandırma × 3 ayar örneği × 5 ayar tohumu."
+}

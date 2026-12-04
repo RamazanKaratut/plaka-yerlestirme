@@ -23,7 +23,7 @@ def make_instance(w, d, h=None, plate="CC2", gap=3.0, margin=3.0) -> Instance:
 
 
 @pytest.mark.parametrize("yol", SENTETIK, ids=lambda p: p.stem)
-@pytest.mark.parametrize("plate", ["CC2", "KOBRA_X"])
+@pytest.mark.parametrize("plate", list(PLATES))
 def test_random_chromosomes_are_valid(yol, plate):
     inst = load_instance(yol, plate=plate)
     p = Problem(inst, 10**9)
@@ -136,3 +136,15 @@ def test_gap_lower_bound_is_tighter_and_respected(yol):
     from problem.heuristics import decreasing_area
     lay = p.decode(decreasing_area(inst))
     assert check_layout(inst, lay) == [] and lay.n_plates >= p.lower_bound
+
+
+def test_u1_tower_blocks_mid_left_edge():
+    """U1 kulesi (sol kenar ortası) dolu: sol kenara dayalı 60 mm parçalar kuleyi atlayarak dizilir."""
+    from problem.decoder_rect import RectDecoder
+    inst = make_instance([60.0] * 6, [60.0] * 6, plate="U1_KULE")
+    lay = RectDecoder(inst).decode(np.arange(6), np.zeros(6, np.int8))
+    assert check_layout(inst, lay) == []
+    kule = PLATES["U1_KULE"].forbidden[0]
+    for x, y, w, d in zip(lay.x, lay.y, lay.w, lay.d):
+        ayrik = x + w + 3 <= kule[0] + 1e-9 or x >= kule[2] + 3 - 1e-9 or y + d + 3 <= kule[1] + 1e-9 or y >= kule[3] + 3 - 1e-9
+        assert ayrik

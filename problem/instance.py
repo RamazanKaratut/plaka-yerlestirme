@@ -30,6 +30,13 @@ class Plate:
 PLATES: dict[str, Plate] = {
     "CC2": Plate("Elegoo Centauri Carbon 2", 256.0, 256.0, 256.0, ((246.0, 0.0, 256.0, 20.0),)),
     "KOBRA_X": Plate("Anycubic Kobra X", 260.0, 260.0, 260.0, ()),
+    # Snapmaker U1: 270 x 270 x 270 (slicer printable_area 0.5..270.5 x 1..271, printable_height 270).
+    "U1": Plate("Snapmaker U1", 270.0, 270.0, 270.0, ()),
+    # Çok renkli baskı: prime (wipe) tower yasak bölgesi. Snapmaker Orca 2.4.2 komut satırıyla ölçüldü (2026-12-04):
+    # Yula-Dekor profili (0.20 mm, prime_volume 25, kule genişliği 30, brim 5, rib duvar), 4 renk, 40 ve 120 mm
+    # yükseklikte aynı ayak izi: G-code x 26.1-71.6, y 130.1-175.2 -> plaka koordinatı (dışa yuvarlanmış)
+    # x 25.5-71.5, y 129-174.5. Konum slicer varsayılanı (wipe_tower_x = 31, y = 135; sol kenar ortası).
+    "U1_KULE": Plate("Snapmaker U1 (çok renk, kule)", 270.0, 270.0, 270.0, ((25.5, 129.0, 71.5, 174.5),)),
 }
 
 

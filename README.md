@@ -73,6 +73,7 @@ dosyaları müşteri verisidir. Gerçek örnekler yalnızca anonimleştirilmiş,
 
 - [x] 1. adım: iskelet, sentetik örnekler, seviye 1 decoder, FEs sayaçlı problem, RS + GA, testler, uçtan uca demo
 - [x] 2. adım: tepe tırmanma, tavlama benzetimi, tohumlu GA, fenotip çeşitliliği, Friedman + Holm, ayar altyapısı
-- [ ] Ayar → E1 → E4 → bütçe eğilimi koşuları
+- [ ] Ayar → E1 → E4 → bütçe eğilimi koşuları (arka planda)
+- [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli), E8 çok yazıcılı atama
 - [ ] 3. adım: gerçek ürün setleri (ayak izi çıkarma), çokgen decoder
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum
