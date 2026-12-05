@@ -146,3 +146,24 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   `KOBRA_X_KULE`. **Raporda sınırlılık:** konum ölçüm için seçildi; gerçek baskıda kullanıcı kuleyi başka yere
   koyabilir, alan aynı kalır.
 - E7 yapılandırmaları (GA + E1'in en iyi rakibi; CC2 / KOBRA_X / U1 ve *_KULE) E1 bitince yazılır.
+
+## 2026-12-05 (akşam) — E1, E4, bütçe eğilimi sonuçları; E7 başlatıldı
+
+- **E1 (10 örnek × 5 algoritma × 30 tohum, CC2, 20 000 FE):** örnekler üzerinden Friedman χ² = 29,0, p = 7,8e-6.
+  Ortalama sıra: GA-T 1,75 (kontrol), SA 2,05, HC 2,65, GA 3,55, RS 5,0. Holm sonrası GA-T ile SA ve HC arasında
+  anlamlı fark yok; GA (p_holm 0,033) ve RS kontrolden kötü.
+  - Tohumlu GA (GA-T) en çok n200-küçük'te ayrışıyor: 30 koşunun hepsi 4 plaka (alt sınır), tohumsuz GA hep 5, SA/HC
+    çoğunlukla 5. n200-büyük'te GA-T en iyi koşuda 24 plaka (alt sınır 22, sezgisel 26).
+  - Tohumsuz GA küçük/orta örneklerde (n025-büyük, n050-büyük, n050-karışık) SA ve HC'nin anlamlı olarak gerisinde.
+  - n025-karışık bütün algoritmalarda aynı (1 plaka, f eşit) → test anlamsız (p = 1); raporda "ayırt edici değil".
+  - Sezgisel (alan azalan + BLF) n100-büyük (14) ve n200-büyük'te (26) bütün arama yöntemlerinden kötü; küçük
+    örneklerde zaten en iyi plaka sayısını buluyor.
+- **E4 (seçim baskısı, k = 2/4/8, 4 örnek):** Friedman p = 0,018; sıra k8 < k4 < k2. Örnek başına bütün ikili
+  karşılaştırmalar anlamlı (k8 en iyi); k2 n100-büyük ve n200-karışık'ta zaman zaman 1 fazla plaka. Ayarda seçilen
+  k = 8 doğrulandı; ızgara kenarı sınırlılığı geçerli (k > 8 denenmedi).
+- **Bütçe eğilimi (n200, GA ve SA, 5 tohum, 100 000 FE):** SA n200-büyük'te 5/5 koşuda 24 plakaya indi (GA hep 25);
+  n200-küçük'te SA 4/5, GA 2/5 koşuda 4 plaka. Yalnız 5 tohum → Wilcoxon en küçük p 0,0625; resmi sonuç değil,
+  "tohumsuz GA'nın yakınsaması daha yavaş" eğilimi olarak raporlanır.
+- **E7 rakibi:** E1'in en iyi GA-dışı yöntemi SA (sıra 2,05). E7 = ayarlı GA + ayarlı SA, E1'in 10 örneği, 30 tohum,
+  20 000 FE. Beş yapılandırma: E7b `u1_kule`, `cc2_kule`, `kobra_x_kule`; E7a `u1`, `kobra_x`. E7a'nın CC2 kolu ayrı
+  koşulmaz: E1'deki GA/SA koşularıyla birebir aynı (plaka, tohum, ayar).

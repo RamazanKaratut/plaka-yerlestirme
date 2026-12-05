@@ -1,0 +1,4 @@
+instance,A,B,wilcoxon_W,p,A12(A<B),etki,p_holm,sonuc
+S-R-n200-kucuk,GA,SA,1.0,0.125,0.2,büyük,0.125,fark yok (p_holm>=0.05)
+S-R-n200-buyuk,GA,SA,0.0,0.0625,0.0,büyük,0.0625,fark yok (p_holm>=0.05)
+S-R-n200-karisik,GA,SA,2.0,0.1875,0.16,büyük,0.1875,fark yok (p_holm>=0.05)

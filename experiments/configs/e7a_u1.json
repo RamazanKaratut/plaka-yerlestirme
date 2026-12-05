@@ -1,0 +1,32 @@
+{
+ "name": "e7a_u1",
+ "description": "E7a tek renk (kule yok), Snapmaker U1 270×270. Ayarlı GA ve E1'in en iyi GA-dışı rakibi SA (E1 Friedman sırası 2,05). E1 örnekleri, 30 test tohumu, MaxFEs 20 000. E7a'nın CC2 kolu = E1'deki GA/SA koşuları (aynı plaka, tohum, ayar).",
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "plate": "U1",
+ "instances": [
+  "instances/synthetic/S-R-n100-kucuk.json",
+  "instances/synthetic/S-R-n200-kucuk.json",
+  "instances/synthetic/S-R-n025-buyuk.json",
+  "instances/synthetic/S-R-n050-buyuk.json",
+  "instances/synthetic/S-R-n100-buyuk.json",
+  "instances/synthetic/S-R-n200-buyuk.json",
+  "instances/synthetic/S-R-n025-karisik.json",
+  "instances/synthetic/S-R-n050-karisik.json",
+  "instances/synthetic/S-R-n100-karisik.json",
+  "instances/synthetic/S-R-n200-karisik.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  }
+ },
+ "trace_points": 200
+}
