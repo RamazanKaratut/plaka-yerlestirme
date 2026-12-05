@@ -167,3 +167,14 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - **E7 rakibi:** E1'in en iyi GA-dışı yöntemi SA (sıra 2,05). E7 = ayarlı GA + ayarlı SA, E1'in 10 örneği, 30 tohum,
   20 000 FE. Beş yapılandırma: E7b `u1_kule`, `cc2_kule`, `kobra_x_kule`; E7a `u1`, `kobra_x`. E7a'nın CC2 kolu ayrı
   koşulmaz: E1'deki GA/SA koşularıyla birebir aynı (plaka, tohum, ayar).
+
+## 2026-12-06 — E7b bitti, E7a yarıda durduruldu
+
+- **E7b (kuleli) üç yazıcıda bitti.** İlk gözlemler (E7a bitince resmi karşılaştırma yapılacak):
+  - CC2'de kule plaka ekliyor: n200-büyük GA 25,07 → 26,67, n100-büyük GA 13,0 → 13,67, n200-karışık 10 → 11
+    (E1'in kulesiz CC2 koşularıyla aynı tohumlar). Küçük örneklerde fark yok.
+  - Kuleli U1, kulesiz CC2'den az plaka kullanıyor (n200-büyük ~24 / 25, n200-küçük 4 / ~5): büyük tabla kuleyi
+    karşılıyor.
+  - SA, GA'dan üç yazıcıda da çoğu örnekte anlamlı olarak iyi; tek istisna CC2_KULE n100-küçük (GA iyi).
+- **Durduruldu (öğrenci isteği):** E7a U1 255/600, E7a Kobra X 0/600. Ham dosyalar doğrulandı (bozuk yok).
+  Devam komutu README "Zinciri sürdürme".

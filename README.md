@@ -76,10 +76,11 @@ yarım kalan koşular yeniden koşulur (sonuçlar tohumla belirlendiği için ay
 
 ```bash
 P=.venv/Scripts/python
-$P -m experiments.run experiments/configs/e1.json --workers 15 > results/e1.log 2>&1 < /dev/null && $P -m experiments.run experiments/configs/e4_secim_baskisi.json --workers 15 > results/e4_secim_baskisi.log 2>&1 < /dev/null && $P -m experiments.run experiments/configs/uzun_n200.json --workers 15 > results/uzun_n200.log 2>&1 < /dev/null
+for c in e7a_u1 e7a_kobra_x; do $P -m experiments.run experiments/configs/$c.json --workers 15 > results/$c.log 2>&1 < /dev/null || break; done
 ```
 
-Ayar yeniden koşulmaz (`experiments/tuned_params.json` hazır). Kalan süre tahmini (15 işçi): E1 ~3 sa, E4 ~2,5 sa, bütçe eğilimi ~3 sa.
+2026-12-06 00:45 durduruldu: E7b'nin üçü bitti (u1_kule, cc2_kule, kobra_x_kule; 600'er). E7a U1 255/600, E7a Kobra X
+0/600. Kalan süre tahmini (15 işçi): ~3 sa. E1, E4, bütçe eğilimi ve ayar yeniden koşulmaz.
 
 ## Durum
 
@@ -87,6 +88,6 @@ Ayar yeniden koşulmaz (`experiments/tuned_params.json` hazır). Kalan süre tah
 - [x] 2. adım: tepe tırmanma, tavlama benzetimi, tohumlu GA, fenotip çeşitliliği, Friedman + Holm, ayar altyapısı
 - [x] Parametre ayarı (2026-12-04): GA k8/SP100/pm 1/n, HC swap r0.1, SA t0 0.003 → 1e-5 (`results/ayar/AYAR.md`)
 - [x] E1 (1500 koşu), E4 seçim baskısı (360), bütçe eğilimi n200 (30): 2026-12-05 bitti; özetler `results/<deney>/OZET.md`, yorum `docs/KARARLAR.md`
-- [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): üç kule ölçüldü (`tools/kule_olc.py`, `results/kule/`); 5 yapılandırma (`experiments/configs/e7*.json`, GA + SA) koşuyor (2026-12-05 akşam). E8 çok yazıcılı atama
+- [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): üç kule ölçüldü (`tools/kule_olc.py`, `results/kule/`); 5 yapılandırma (`experiments/configs/e7*.json`, GA + SA): E7b üçü bitti, E7a U1 255/600 + Kobra X 0/600 kaldı (yukarıdaki komut). E8 çok yazıcılı atama
 - [ ] 3. adım: gerçek ürün setleri (ayak izi çıkarma), çokgen decoder
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum
