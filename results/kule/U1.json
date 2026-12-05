@@ -1,0 +1,64 @@
+{
+ "yazici": "U1",
+ "islem": "Yula-Dekor_SnapmakerU1.json",
+ "girdi": "stl",
+ "ek_ayar": {},
+ "ayar": {
+  "enable_prime_tower": "1",
+  "prime_tower_width": "30",
+  "prime_volume": "25",
+  "prime_tower_brim_width": "5",
+  "wipe_tower_x": null,
+  "wipe_tower_y": null,
+  "wipe_tower_rotation_angle": null,
+  "wipe_tower_cone_angle": "15",
+  "printable_area": [
+   "0.5x1",
+   "270.5x1",
+   "270.5x271",
+   "0.5x271"
+  ],
+  "bed_exclude_area": [
+   "0x0"
+  ],
+  "printable_height": "270.05"
+ },
+ "olcum": {
+  "40mm": {
+   "cikis_kodu": 0,
+   "gcode": "plate_1.gcode",
+   "kule": true,
+   "segment": 82357,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    26.09,
+    71.53
+   ],
+   "y": [
+    130.11,
+    175.21
+   ],
+   "z_max": 40.05
+  },
+  "120mm": {
+   "cikis_kodu": 0,
+   "gcode": "plate_1.gcode",
+   "kule": true,
+   "segment": 243735,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    26.09,
+    71.56
+   ],
+   "y": [
+    130.11,
+    175.23
+   ],
+   "z_max": 120.05
+  }
+ }
+}

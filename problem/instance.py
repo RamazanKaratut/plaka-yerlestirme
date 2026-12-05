@@ -37,6 +37,17 @@ PLATES: dict[str, Plate] = {
     # yükseklikte aynı ayak izi: G-code x 26.1-71.6, y 130.1-175.2 -> plaka koordinatı (dışa yuvarlanmış)
     # x 25.5-71.5, y 129-174.5. Konum slicer varsayılanı (wipe_tower_x = 31, y = 135; sol kenar ortası).
     "U1_KULE": Plate("Snapmaker U1 (çok renk, kule)", 270.0, 270.0, 270.0, ((25.5, 129.0, 71.5, 174.5),)),
+    # CC2 ve Kobra X kuleleri aynı yöntemle ölçüldü (tools/kule_olc.py, 2026-12-05; sonuçlar results/kule/*.json):
+    # Yula-Dekor işlem profili, 4 renk, katman başına 3 renk değişimi (en kötü durum), 280 mm³ temizleme matrisi ×
+    # makinenin çarpanı; 40 ve 120 mm'de aynı ayak izi. İki yazıcıda printable_area 0'dan başlar (G-code = plaka).
+    # CC2 (ElegooSlicer, prime_volume 45, kule genişliği 35, varsayılan konum x 15, y 220 = sol arka):
+    # G-code x 9.84-55.16, y 213.14-255.16. bed_exclude_area (sağ ön) her zaman yasak.
+    "CC2_KULE": Plate("Elegoo Centauri Carbon 2 (çok renk, kule)", 256.0, 256.0, 256.0,
+                      ((246.0, 0.0, 256.0, 20.0), (9.5, 213.0, 55.5, 255.5))),
+    # Kobra X (Anycubic Slicer Next, prime_volume 90, kule genişliği 30): varsayılan konum (x 15, y 220) bu hacimde
+    # plakadan taşıyor (y 215-284; 120 mm'de slicer kuleyi kendiliğinden kapattı). Kule plakaya sığan en yakın
+    # konuma (y 185, yine sol arka) alınarak ölçüldü: G-code x 15.25-44.75, y 179.97-249.33.
+    "KOBRA_X_KULE": Plate("Anycubic Kobra X (çok renk, kule)", 260.0, 260.0, 260.0, ((15.0, 179.5, 45.0, 249.5),)),
 }
 
 

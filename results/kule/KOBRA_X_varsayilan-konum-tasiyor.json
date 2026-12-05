@@ -1,0 +1,49 @@
+{
+ "yazici": "KOBRA_X",
+ "islem": "Yula-Dekor_AnycubicKobraX.json",
+ "girdi": "3mf",
+ "ek_ayar": {},
+ "ayar": {
+  "enable_prime_tower": "1",
+  "prime_tower_width": "30",
+  "prime_volume": "90",
+  "prime_tower_brim_width": "5",
+  "wipe_tower_x": null,
+  "wipe_tower_y": null,
+  "wipe_tower_rotation_angle": "0",
+  "wipe_tower_cone_angle": "15",
+  "printable_area": [
+   "0x0",
+   "260x0",
+   "260x260",
+   "0x260"
+  ],
+  "bed_exclude_area": [],
+  "printable_height": "260"
+ },
+ "olcum": {
+  "40mm": {
+   "cikis_kodu": 0,
+   "gcode": "plate_1.gcode",
+   "kule": true,
+   "segment": 74128,
+   "uzun_ayiklanan": 414,
+   "kume_sayisi": 7,
+   "kule_payi": 0.9736,
+   "x": [
+    15.25,
+    44.75
+   ],
+   "y": [
+    214.97,
+    284.33
+   ],
+   "z_max": 40.0
+  },
+  "120mm": {
+   "cikis_kodu": 0,
+   "gcode": "plate_1.gcode",
+   "kule": false
+  }
+ }
+}

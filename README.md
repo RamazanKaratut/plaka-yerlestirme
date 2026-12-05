@@ -87,6 +87,6 @@ Ayar yeniden koşulmaz (`experiments/tuned_params.json` hazır). Kalan süre tah
 - [x] 2. adım: tepe tırmanma, tavlama benzetimi, tohumlu GA, fenotip çeşitliliği, Friedman + Holm, ayar altyapısı
 - [x] Parametre ayarı (2026-12-04): GA k8/SP100/pm 1/n, HC swap r0.1, SA t0 0.003 → 1e-5 (`results/ayar/AYAR.md`)
 - [ ] E1 (368/1500 koşu hazır, 2026-12-05 durduruldu) → E4 → bütçe eğilimi. Devam: aşağıdaki "Zinciri sürdürme".
-- [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli), E8 çok yazıcılı atama
+- [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): üç kule ölçüldü (`tools/kule_olc.py`, `results/kule/`), yapılandırmalar E1 sonrası. E8 çok yazıcılı atama
 - [ ] 3. adım: gerçek ürün setleri (ayak izi çıkarma), çokgen decoder
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum

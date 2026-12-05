@@ -148,3 +148,18 @@ def test_u1_tower_blocks_mid_left_edge():
     for x, y, w, d in zip(lay.x, lay.y, lay.w, lay.d):
         ayrik = x + w + 3 <= kule[0] + 1e-9 or x >= kule[2] + 3 - 1e-9 or y + d + 3 <= kule[1] + 1e-9 or y >= kule[3] + 3 - 1e-9
         assert ayrik
+
+
+@pytest.mark.parametrize("plaka", ["CC2_KULE", "KOBRA_X_KULE"])
+def test_cc2_kobra_tower_regions_respected(plaka):
+    """CC2 ve Kobra X kule yasak bölgeleri plakanın içinde ve hiçbir parça onlara (ve CC2'nin sağ ön yasağına) girmez."""
+    from problem.decoder_rect import RectDecoder
+    pl = PLATES[plaka]
+    for x0, y0, x1, y1 in pl.forbidden:
+        assert 0 <= x0 < x1 <= pl.width and 0 <= y0 < y1 <= pl.depth
+    inst = make_instance([40.0] * 30, [30.0] * 30, plate=plaka)
+    lay = RectDecoder(inst).decode(np.arange(30), np.zeros(30, np.int8))
+    assert check_layout(inst, lay) == []
+    for x, y, w, d in zip(lay.x, lay.y, lay.w, lay.d):
+        for k in pl.forbidden:
+            assert x + w + 3 <= k[0] + 1e-9 or x >= k[2] + 3 - 1e-9 or y + d + 3 <= k[1] + 1e-9 or y >= k[3] + 3 - 1e-9

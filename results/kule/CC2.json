@@ -1,0 +1,66 @@
+{
+ "yazici": "CC2",
+ "islem": "Yula-Dekor_ElegooCC2.json",
+ "ek_ayar": {},
+ "ayar": {
+  "enable_prime_tower": "1",
+  "prime_tower_width": "35",
+  "prime_volume": null,
+  "prime_tower_brim_width": null,
+  "wipe_tower_x": null,
+  "wipe_tower_y": null,
+  "wipe_tower_rotation_angle": null,
+  "wipe_tower_cone_angle": null,
+  "printable_area": [
+   "0x0",
+   "256x0",
+   "256x256",
+   "0x256"
+  ],
+  "bed_exclude_area": [
+   "246x0",
+   "256x0",
+   "256x20",
+   "246x20"
+  ],
+  "printable_height": "256"
+ },
+ "olcum": {
+  "40mm": {
+   "cikis_kodu": 0,
+   "gcode": "plate_1.gcode",
+   "kule": true,
+   "segment": 101587,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    9.84,
+    55.16
+   ],
+   "y": [
+    213.14,
+    255.16
+   ],
+   "z_max": 40.2
+  },
+  "120mm": {
+   "cikis_kodu": 0,
+   "gcode": "plate_1.gcode",
+   "kule": true,
+   "segment": 299987,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    9.84,
+    55.16
+   ],
+   "y": [
+    213.14,
+    255.16
+   ],
+   "z_max": 120.2
+  }
+ }
+}

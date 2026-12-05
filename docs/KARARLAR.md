@@ -126,3 +126,23 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - **Zincir duraklatıldı** (öğrenci isteği, gece bilgisayar kapanacak): E1'in 368/1500 koşusu hazır (n200-buyuk 150,
   n200-kucuk 150, n200-karisik 68). Bozuk/yarım ham dosya yok (hepsi okunup doğrulandı). Devam komutu README'de; ayar
   yeniden koşulmaz.
+
+## 2026-12-05 — CC2 ve Kobra X kule ölçümü (E7b yasak bölgeleri)
+
+- **Yöntem tekrarlanabilir betiğe alındı:** `tools/kule_olc.py` (sistem profilleri + Yula-Dekor işlem profili, 4 küp ×
+  4 filament, 40 ve 120 mm). Kule ayak izi = `Prime tower` ekstrüzyonlarının 1 mm ızgarada en büyük bağlı kümesi
+  (nesne başındaki sıfır uzunluklu prime hareketleri bu yolla dışarıda kalır). U1 bu betikle yeniden ölçüldü; önceki
+  sonuçla aynı (x 26,09–71,56, y 130,11–175,23). Sonuçlar `results/kule/*.json`.
+- **Ortak koşul:** katman başına 3 renk değişimi (4 renkte en kötü durum), 280 mm³ temizleme matrisi × makinenin
+  çarpanı (U1 0,3, Kobra X 0,7, CC2 1). Kule derinliği değişim sayısına bağlıdır: atölyedeki gerçek CC2 işlerinde
+  14–28 mm ölçüldü; ölçülen değer üst sınırdır (yasak bölge temkinli tarafta).
+- **CC2:** prime_volume 45 (Yula-Dekor'da değer yok → sistem), kule genişliği 35, varsayılan konum x 15 / y 220.
+  Ayak izi x 9,84–55,16, y 213,14–255,16 → `CC2_KULE` (sağ ön bed_exclude_area ile birlikte).
+  ElegooSlicer komut satırı `--load-filament-ids` ile ve düzleştirilmiş makine/filament profiliyle çok renkte
+  çöküyor; renkler boyalı 3MF (atölye 3MF'leriyle aynı biçim) ve sistem profil dosyalarıyla verildi.
+- **Kobra X:** prime_volume 90 (atölyenin renk bulaşmasına karşı seçtiği değer), kule genişliği 30. Varsayılan konumda
+  (x 15 / y 220; STL girdide 45 / 250) kule ~69 mm derinleşip plakadan taşıyor; 120 mm'de slicer kuleyi kendiliğinden
+  kapattı. Kule plakaya sığan en yakın konuma (y 185, yine sol arka) alındı: x 15,25–44,75, y 179,97–249,33 →
+  `KOBRA_X_KULE`. **Raporda sınırlılık:** konum ölçüm için seçildi; gerçek baskıda kullanıcı kuleyi başka yere
+  koyabilir, alan aynı kalır.
+- E7 yapılandırmaları (GA + E1'in en iyi rakibi; CC2 / KOBRA_X / U1 ve *_KULE) E1 bitince yazılır.
