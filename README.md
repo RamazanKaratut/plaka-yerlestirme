@@ -79,8 +79,8 @@ P=.venv/Scripts/python
 for c in e7a_u1 e7a_kobra_x; do $P -m experiments.run experiments/configs/$c.json --workers 15 > results/$c.log 2>&1 < /dev/null || break; done
 ```
 
-2026-12-06 00:45 durduruldu: E7b'nin üçü bitti (u1_kule, cc2_kule, kobra_x_kule; 600'er). E7a U1 255/600, E7a Kobra X
-0/600. Kalan süre tahmini (15 işçi): ~3 sa. E1, E4, bütçe eğilimi ve ayar yeniden koşulmaz.
+2026-12-06 akşam: E7 dahil bütün zincir bitti. Ham dosyalar git dışı olduğu için başka bilgisayarda yarım kalan
+zincir orada sürdürülmeli; burada başlatılırsa sıfırdan (ama aynı sonuçla) koşar.
 
 ## Durum
 
@@ -88,6 +88,7 @@ for c in e7a_u1 e7a_kobra_x; do $P -m experiments.run experiments/configs/$c.jso
 - [x] 2. adım: tepe tırmanma, tavlama benzetimi, tohumlu GA, fenotip çeşitliliği, Friedman + Holm, ayar altyapısı
 - [x] Parametre ayarı (2026-12-04): GA k8/SP100/pm 1/n, HC swap r0.1, SA t0 0.003 → 1e-5 (`results/ayar/AYAR.md`)
 - [x] E1 (1500 koşu), E4 seçim baskısı (360), bütçe eğilimi n200 (30): 2026-12-05 bitti; özetler `results/<deney>/OZET.md`, yorum `docs/KARARLAR.md`
-- [ ] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): üç kule ölçüldü (`tools/kule_olc.py`, `results/kule/`); 5 yapılandırma (`experiments/configs/e7*.json`, GA + SA): E7b üçü bitti, E7a U1 255/600 + Kobra X 0/600 kaldı (yukarıdaki komut). E8 çok yazıcılı atama
+- [x] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): 5 yapılandırma, 3000 koşu, 2026-12-06 bitti; karşılaştırma `python -m tools.e7_karsilastir` → `results/e7_karsilastirma/OZET.md`
+- [ ] E8 çok yazıcılı atama
 - [ ] 3. adım: gerçek ürün setleri (ayak izi çıkarma), çokgen decoder
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum

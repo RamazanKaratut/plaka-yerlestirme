@@ -178,3 +178,22 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   - SA, GA'dan üç yazıcıda da çoğu örnekte anlamlı olarak iyi; tek istisna CC2_KULE n100-küçük (GA iyi).
 - **Durduruldu (öğrenci isteği):** E7a U1 255/600, E7a Kobra X 0/600. Ham dosyalar doğrulandı (bozuk yok).
   Devam komutu README "Zinciri sürdürme".
+
+## 2026-12-06 akşam — E7 bitti (E7a U1 + Kobra X, 1200 koşu)
+
+- E7a bu bilgisayarda sıfırdan koşuldu (ham dosyalar git dışı, öteki PC'deki 255 koşu gelmedi); tohumlar sabit
+  olduğu için sonuç aynı. Karşılaştırma `python -m tools.e7_karsilastir` → `results/e7_karsilastirma/`.
+- **Yöntem kararı:** kule etkisi plaka sayısı N üzerinde test edilir, f üzerinde değil. Kule kullanılabilir alanı
+  küçültünce doluluk oranı yapay büyür ve aynı N'de kuleli f "daha iyi" çıkıyordu (A12 ≈ 0). f yalnız aynı plaka
+  içinde karşılaştırılır; raporda belirtilecek.
+- **Kule maliyeti (10 örneğin ortalama N toplamı, SA):** CC2 76,8 → 79,1 (+2,3), Kobra X 72,9 → 77,8 (+4,9),
+  U1 66,0 → 72,2 (+6,2). Anlamlı (Holm) örnek sayısı SA/GA: CC2 2/3, Kobra X 5/5, U1 6/7. Kule yalnız n ≥ 50 ve
+  büyük/karışık örneklerde plaka ekliyor; n100-küçük ve n025-karışık hiç değişmiyor.
+- Tabla büyüdükçe kulenin göreli maliyeti artıyor gibi görünüyor: U1'in kulesiz kazancı (CC2'ye göre ~11 plaka) kuleyle
+  ~7'ye iniyor. Neden: U1'de kulesiz yerleşim tablayı tam kullanıyor, 45×45 kule tam "son parçanın sığdığı" köşeyi
+  alıyor. Raporda yorum olarak, kanıt değil.
+- **Yazıcı sırası (kuleli, gerçek kullanım):** U1 72,2 < Kobra X 77,8 < CC2 79,1 plaka. E8 (sipariş → yazıcı
+  atama) için girdi: aynı yük U1'de ~%9 daha az tabla.
+- SA, GA'dan E7a'da da çoğu örnekte anlamlı olarak iyi (Kobra X: 8/10 örnekte SA iyi, 2'si fark yok). Tohumlu GA
+  (GA-T) E7'ye alınmadı; E1'de SA ile farkı yoktu.
+
