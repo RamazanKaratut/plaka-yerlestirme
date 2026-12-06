@@ -64,7 +64,8 @@ def run_one(job: dict) -> dict:
     if problem.fes != problem.max_fes:
         raise RuntimeError(f"{job['label']}: bütçe tamamen kullanılmadan durdu ({problem.fes}/{problem.max_fes})")
     lay = problem.decode(problem.best)
-    hatalar = check_layout(inst, lay)
+    geoms = problem.decoder.geometries(lay) if job["level"] == "poly" else None
+    hatalar = check_layout(inst, lay, geoms)
     if hatalar:
         raise RuntimeError(f"{job['label']} tohum {job['seed']}: geçersiz yerleşim: {hatalar[:3]}")
     if abs(lay.objective - problem.best_f) > 1e-9:

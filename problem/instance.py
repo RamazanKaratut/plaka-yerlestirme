@@ -65,6 +65,7 @@ class Instance:
     part_ids: list[str]
     description: str = ""
     meta: dict = field(default_factory=dict)
+    polys: list | None = None   # parça başına ayak izi halkaları [[(x, y), ...], ...] (seviye 2); yoksa None
 
     @property
     def n(self) -> int:
@@ -78,12 +79,17 @@ class Instance:
         return inv.reshape(-1).astype(np.int32)
 
     # --- kullanılabilir alan -------------------------------------------------
-    def usable_region(self):
-        """Parça malzemesinin bulunabileceği bölge: kenardan margin içeride, yasak bölgelerden margin uzakta."""
+    def usable_region(self, oklid: bool = False):
+        """Parça malzemesinin bulunabileceği bölge: kenardan margin içeride, yasak bölgelerden margin uzakta.
+        Seviye 1 (eksen hizalı) yasak bölgeyi kare köşeli büyütür; ``oklid=True`` (seviye 2, çokgen) gerçek
+        Öklid uzaklığını kullanır (köşeler yuvarlak)."""
         W, D, m = self.plate.width, self.plate.depth, self.margin
         reg = box(m, m, W - m, D - m)
         if self.plate.forbidden:
-            yasak = unary_union([box(x0 - m, y0 - m, x1 + m, y1 + m) for x0, y0, x1, y1 in self.plate.forbidden])
+            if oklid:
+                yasak = unary_union([box(*f).buffer(m, quad_segs=32) for f in self.plate.forbidden])
+            else:
+                yasak = unary_union([box(x0 - m, y0 - m, x1 + m, y1 + m) for x0, y0, x1, y1 in self.plate.forbidden])
             reg = reg.difference(yasak)
         return reg
 
@@ -99,7 +105,7 @@ class Instance:
 
     def with_plate(self, plate: Plate) -> "Instance":
         return Instance(self.name, plate, self.gap, self.margin, self.w, self.d, self.h, self.area,
-                        self.part_ids, self.description, dict(self.meta))
+                        self.part_ids, self.description, dict(self.meta), self.polys)
 
 
 def load_instance(path: str | Path, plate: str | None = None, gap: float | None = None,
@@ -108,18 +114,21 @@ def load_instance(path: str | Path, plate: str | None = None, gap: float | None 
     path = Path(path)
     veri = json.loads(path.read_text(encoding="utf-8"))
     pl = PLATES[plate or veri["plate"]]
-    w, d, h, a, ids = [], [], [], [], []
+    w, d, h, a, ids, polys = [], [], [], [], [], []
     for p in veri["parts"]:
         for _ in range(int(p.get("qty", 1))):
             w.append(p["w"]); d.append(p["d"]); h.append(p["h"])
             a.append(p.get("area", p["w"] * p["d"]))
             ids.append(p["id"])
+            polys.append(p.get("poly"))
+    if any(q is None for q in polys):
+        polys = None
     return Instance(
         name=veri["name"], plate=pl,
         gap=float(veri.get("gap", 3.0) if gap is None else gap),
         margin=float(veri.get("margin", 3.0) if margin is None else margin),
         w=np.asarray(w, float), d=np.asarray(d, float), h=np.asarray(h, float), area=np.asarray(a, float),
-        part_ids=ids, description=veri.get("description", ""), meta=veri.get("meta", {}),
+        part_ids=ids, description=veri.get("description", ""), meta=veri.get("meta", {}), polys=polys,
     )
 
 

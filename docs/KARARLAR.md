@@ -197,3 +197,27 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - SA, GA'dan E7a'da da çoğu örnekte anlamlı olarak iyi (Kobra X: 8/10 örnekte SA iyi, 2'si fark yok). Tohumlu GA
   (GA-T) E7'ye alınmadı; E1'de SA ile farkı yoktu.
 
+## 2026-12-06 gece — 3. adım: gerçek setler ve çokgen decoder
+
+- **Veri kaynağı değişti (öğrenci kararı):** gerçek setlerde arkadaş/müşteri dosyası KULLANILMAZ (hocaya sunulacak);
+  yalnız indirilmiş hazır modeller. R4 artık atölye sipariş kayıtları değil, katalogdan sabit tohumlu (20261206)
+  rastgele 60 sipariş (kol standı, kulaklık standı, kitap köşesi parçası, tütsülük, figür, anahtarlık, açacak...).
+  R5 = indirilmiş çok parçalı büyük kafa figürler (4 + 2 + 2 parçalı üç figür) × 8 sipariş.
+- **Adetler büyütüldü:** onaylı adetlerle (40/60/24/16) CC2'de R5 tek plakaya sığıyor, R2/R3'te her yöntem alt sınırı
+  buluyordu (pilot, 1000 FE) -> ayırt edici değil. Modeller aynı, adetler: R1 8×15 = 120, R2 12×10 = 120,
+  R3 6×12 = 72, R4 60 sipariş = 159 parça, R5 64 parça. Toptan sipariş atölyede gerçek bir durum (100'lük anahtarlık).
+- **Katalog** (`tools/katalog.py`, `tools/ayak_izi.py`): 208 dosya -> 243 parça. Parça = XY izdüşümleri kesişen gövdeler
+  (çok renkli 3MF'in renk parçaları tek nesne). Ayak izi = tüm yükseklik boyunca XY izdüşümü (kafa başka parçanın
+  üstünden geçemez), dosyadaki baskı yönünde. 0,25 mm raster + kapama + delik doldurma + 1 hücre dışa büyütme
+  (tutucu, en fazla ~0,5 mm). 40'tan çok nesneli proje dosyaları (kesilmiş parça yığınları) atlandı; ölçü süzgeci
+  8 mm <= kenar <= 250 mm. Repoya yalnız anonim kimlik + çokgen girer; kaynak yolları `data_local/` (git dışı).
+- **Seviye 2 decoder** (`problem/decoder_poly.py`): raster BLF, 1 mm hücre, 4 dönme. Parça gap/2 (+0,05 mm, yay
+  yaklaşımı payı) büyütülüp "dokunan hücre dolu" rasterlanır; plaka hücresi büyütülmüş parçanın bulunabileceği
+  bölgenin tamamen içindeyse serbest. Arama numba ile derlendi (60 parçada ~34 ms/decode; seviye 1 ~3 ms).
+- **Yöntem kararı:** seviye 2'de kenar ve yasak bölge payı **Öklid** uzaklığıdır (yasak kutu yuvarlak köşeyle
+  büyütülür). Seviye 1'deki kare köşeli pay çokgende anlamsız: testte kuleden 3,9 mm uzak bir parça kare köşeye
+  0,03 mm² taşıyıp geçersiz sayılmıştı. Denetim (`validate.check_layout(..., geoms)`) gerçek çokgenlerle, decoder'dan
+  bağımsız.
+- **E9** (`configs/e9_rect.json`, `e9_poly.json`): R1–R5 × {GA, SA} × 30 tohum × 20 000 FE, CC2; iki seviye.
+  Seviye karşılaştırması N üzerinden (f'in doluluk terimi seviye 1'de kutu alanıyla hesaplanıyor).
+

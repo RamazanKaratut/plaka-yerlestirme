@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .decoder_poly import PolyDecoder
 from .decoder_rect import Layout, RectDecoder
 from .instance import Instance
 
@@ -28,7 +29,7 @@ class Chromosome:
         return Chromosome(self.perm.copy(), self.rot.copy())
 
 
-DECODERS = {"rect": RectDecoder}
+DECODERS = {"rect": RectDecoder, "poly": PolyDecoder}
 
 
 class Problem:
