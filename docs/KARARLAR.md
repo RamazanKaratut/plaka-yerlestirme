@@ -221,3 +221,41 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - **E9** (`configs/e9_rect.json`, `e9_poly.json`): R1–R5 × {GA, SA} × 30 tohum × 20 000 FE, CC2; iki seviye.
   Seviye karşılaştırması N üzerinden (f'in doluluk terimi seviye 1'de kutu alanıyla hesaplanıyor).
 
+
+## 2026-12-07 — E9 sonuçları (dikdörtgen kutu vs gerçek ayak izi)
+
+600 koşu (R1–R5 × GA/SA × 30 tohum × 2 seviye, CC2, 20 000 FE). Özet `results/e9_karsilastirma/OZET.md`.
+- **Plaka sayısı:** gerçek ayak izi yalnız R3 (açacak) örneğinde fark yaratıyor: 6 → 5 plaka (%16,7), her iki
+  algoritmada 30/30 tohumda (Holm p = 2,2e-7, A12 = 1). R1, R2, R4, R5'te N her tohumda eşit. Toplam 24 → 23 plaka.
+  Yorum: kutu ile gerçek şekil arasındaki boşluk ancak parça şekli kutuyu az dolduruyorsa (açacak: delikli, yuvarlak
+  uçlu) ve plaka sınırına yakın bir doluluktaysa plaka kazandırıyor; alt sınır (LB) çokgende her örnekte 1 düşük,
+  yani kalan örneklerde de teorik pay var ama mevcut bütçe/decoder ile kullanılamıyor.
+- **Maliyet:** çokgen decoder koşu süresini 3,2–6,8 kat artırıyor.
+- **GA vs SA:** N'de hiçbir örnekte fark yok; f'de (doluluk terimi) SA her örnekte, her iki seviyede küçük ama anlamlı
+  biçimde iyi (A12 0,09–0,35). E1/E7 bulgularıyla tutarlı.
+
+## 2026-12-07 — E8 tasarım kararları (öğrenci onayı)
+
+- **Süre kaynağı:** katalogdaki her parça (243) üç yazıcının kendi slicer'ının komut satırıyla bir kez dilimlenir
+  (Yula-Dekor işlem profili, tek parça, plakanın ortasında) → parça × yazıcı baskı süresi tablosu. Plaka süresi =
+  parça sürelerinin toplamı + plaka başına sabit hazırlık (ısıtma, kalibrasyon; slicer'ın boş plaka tahmininden) +
+  çok renkli plakada renk değişimi süresi (kule ölçümündeki gibi slicer'dan). Toplama yaklaşımı (parçalar arası
+  hareket, aynı katmandaki birleşik baskı yok sayılır) raporda sınırlılık; en iyi çözümlerin birkaç plakası tam
+  dilimlenip tahminle karşılaştırılarak doğrulanır.
+- **Uygunluk:** siparişin renk sayısı kaynak 3MF'ten (renk parçası / malzeme sayısı). Tek renk → üç yazıcı, kulesiz
+  plaka; çok renk → yalnız renk sayısı yazıcının yuva sayısını aşmayan yazıcılar, kuleli plaka (`*_KULE`). Not: üç
+  yazıcının da 4 yuvası var; bu durumda renk kuralı yazıcı seçimini değil plaka türünü belirler (kısıt zayıf) —
+  raporda açıkça yazılır, gerekirse duyarlılık analizi (ör. bir yazıcıyı 1 yuvalı varsayarak).
+- **Amaç (sözlük sırası):** f = toplam plaka sayısı + makespan / T_üst, T_üst = tüm parçaların en yavaş yazıcıdaki
+  süre toplamı + n × hazırlık (makespan/T_üst ∈ [0, 1)). Önce plaka, eşitlikte en yoğun yazıcının bitiş süresi.
+- **Kromozom:** (permütasyon, dönme, sipariş başına yazıcı geni). Çözümleme: her yazıcı kendi parçalarını
+  permütasyon sırasıyla, tek renk ve çok renk ayrı plaka gruplarında yerleştirir (seviye 1 ve 2'yi destekler).
+- **5–6 renkli parçalar (16 parça, çoğu figür):** renk = min(renk, 4); atölyede figürler 4 renkle basılır, fazlası
+  birleştirilir ya da elle boyanır. Renk sayısı 3MF boya kodlarının (TriangleSelector) çözülmesiyle bulunur:
+  171 tek, 24 iki, 18 üç, 14 dört, 12 beş, 4 altı renk.
+- **Renk değişimi süresi:** her yazıcıda kule ölçümündeki 4 küplü 3MF tek ve çok renk dilimlenir; fark / renk değişimi
+  sayısı = değişim başına süre. Plaka süresine (plakadaki en yüksek çok renkli parçanın kat sayısı) × (renk − 1) ×
+  değişim süresi eklenir (her katta her rengin kullanıldığı en kötü durum; raporda sınırlılık).
+- **Ölçüm tuzağı:** ElegooSlicer'a sistem profil dosyasının yolu verilince `inherits` çözülmüyor, makine sınırları
+  genel varsayılana düşüyor (X ivmesi 1000 yerine 20 000; süre ~2 kat). Süre ölçümünde düzleştirilmiş profil verilir.
+  Kule ölçümü etkilenmez (yalnız geometri).
