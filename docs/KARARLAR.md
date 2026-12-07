@@ -259,3 +259,14 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - **Ölçüm tuzağı:** ElegooSlicer'a sistem profil dosyasının yolu verilince `inherits` çözülmüyor, makine sınırları
   genel varsayılana düşüyor (X ivmesi 1000 yerine 20 000; süre ~2 kat). Süre ölçümünde düzleştirilmiş profil verilir.
   Kule ölçümü etkilenmez (yalnız geometri).
+
+## 2026-12-07 — E8 süre ölçümü bitti
+
+`python -m tools.sure_olc` → `instances/real/sureler.json` (243 parça × 3 yazıcı, slicer CLI, hazırlık düşülmüş).
+- Hazırlık (boş plaka) süresi: CC2 128 s, Kobra X 19 s, U1 36 s.
+- Toplam (tüm katalog tek tek): CC2 431,5 sa, Kobra X 442,4 sa, U1 418,8 sa; medyan parça ~27 dk (0,8 dk – 32 sa).
+  Parça başına en hızlı yazıcı: CC2 114, U1 89, Kobra X 40 parça → yazıcı ataması anlamlı (tek yazıcı her parçada
+  en iyi değil).
+- Renk (min 4): 171 tek, 24 iki, 18 üç, 30 dört renk.
+- Bir parça (K-GAZ-011) üç slicer'da da "found error" ile dilimlenmedi: kaynak ağ kapalı değil. 0,25 mm voksel ile
+  yeniden ağlanıp ölçüldü (yalnız yerel `data_local` STL'i; ayak izi kataloğu değişmedi). Raporda dipnot.
