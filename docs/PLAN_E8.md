@@ -34,17 +34,18 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
   Profil düzleştirilmiş verilir (KARARLAR'daki ElegooSlicer "Ölçüm tuzağı"). Değişim başına süre = fark / G-code'daki
   takım değişimi sayısı; 40 ve 120 mm küplerle tutarlılık kontrolü.
 - **Filament takma (operatör):** plakalar arasında yuvada olmayan bir renk gerekirse makara değişir. Bu slicer'da
-  yok; sabit varsayım (ör. 180 s, öğrenciye sorulup yazılır). Asıl amaçta süre değil **sayı** olarak girer.
+  yok; sabit **180 s** (öğrenci onayı 2026-12-07). Asıl amaçta süre değil **sayı** olarak girer.
 - Çıktı: `results/renk_degisim/<yazici>.json`; `sureler.json`'a `renk_degisim_s` ve `filament_takma_s`.
 
 ### 2. Renk kimliği (`tools/renk_ata.py`)
 - Katalogda yalnız renk **sayısı** var; gerçek renk müşterinin seçimi ve kaynakta yok. Her örnek için tohumlu ve
   tekrarlanabilir atanır:
-  - Palet = stoktaki renkler (beyaz, siyah, ten, kırmızı, mavi, ...; ağırlık = gerçek kullanım sıklığı, yaklaşık).
+  - Palet = atölye stoğu, 13 renk (öğrenci, 2026-12-07): kırmızı, beyaz, gri, ten, sarı, turuncu, pembe, açık mavi,
+    mavi, lacivert, yeşil, kahverengi, siyah. Ağırlık: beyaz/siyah/ten/kırmızı daha sık, gerisi eşit (varsayım).
   - Tek renkli parça → 1 renk. k renkli parça → k farklı renk. Figürde ten ve siyah zorunlu, kalanı paletten.
   - Aynı siparişteki aynı tür parçalar aynı rengi alır (R4 `meta.siparisler`).
 - Örnek dosyalarına `renkler` alanı eklenir; eski alanlar değişmez, E9 sonuçları bozulmaz.
-- Sınırlılık: renkler sentetik dağılımdan. Duyarlılık için palet büyüklüğü 3 / 5 / 8 denenir.
+- Sınırlılık: renk dağılımı varsayım. Duyarlılık için palet büyüklüğü 5 / 8 / 13 denenir (13 = gerçek stok).
 
 ### 3. Süre ve amaç modeli (`problem/sure.py`)
 - **Plaka türleri:**
@@ -55,8 +56,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - **Plaka süresi** = hazırlık + Σ parça süresi + (çok renkte) en yüksek parçanın kat sayısı × (renk − 1) × kule
   değişim süresi.
 - **Filament takma sayısı Y:**
-  - Her yazıcı başta gerçek yuva dizilimiyle başlar (Kobra X: 1 beyaz, 2 siyah, 3 ten, 4 kırmızı; diğerleri sorulur,
-    bilinmezse aynı).
+  - Her yazıcı başta 1 beyaz, 2 siyah, 3 ten, 4 kırmızı yuva dizilimiyle başlar (üçü de; öğrenci onayı).
   - Plaka sırası boyunca yuvada olmayan her renk 1 takma sayılır (en uzun süredir kullanılmayan yuva boşaltılır).
 - **Amaç (sözlük sırası):** önce toplam plaka sayısı, sonra Y, sonra makespan.
   - f = P + (Y + M / T_üst) / (Y_üst + 1), burada Y_üst = parça sayısı × 4 (üst sınır).
@@ -109,7 +109,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 ### 10. Doğrulama ve duyarlılık
 - R4'ün en iyi çözümünden yazıcı başına 2–3 plaka gerçekten dilimlenir; tahmin–slicer hata yüzdesi raporlanır.
 - Duyarlılık:
-  - palet büyüklüğü (3 / 5 / 8 renk),
+  - palet büyüklüğü (5 / 8 / 13 renk),
   - bir yazıcı tek yuvalı (renk kuralı ancak bu durumda atamayı gerçekten kısıtlar),
   - filament takma süresi (60 / 180 / 300 s).
 
@@ -117,6 +117,5 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - KARARLAR'a sonuç bölümü, README'de E8 kutusu, rapor notu.
 - Sınırlılıklar: toplama varsayımı, en kötü durum kule değişimi, sentetik renk ataması, K-GAZ-011 voksel onarımı.
 
-## Yarın sorulacak (küçük)
-- CC2 ve U1'de şu an hangi yuvada hangi renk duruyor? Bilinmezse Kobra X ile aynı varsayılır.
-- Bir makarayı çıkarıp yenisini takmak ortalama kaç dakika sürüyor? Bilinmezse 3 dk.
+## Açık soru yok
+Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 1.

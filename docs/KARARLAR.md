@@ -287,3 +287,8 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   karşı gösterilir.
 - **Bütçe:** R4'te 50 000 FE'lik pilotun yakınsamasına göre seçilir (20 000 yeterse karşılaştırılabilirlik için o).
 - İş planı: `docs/PLAN_E8.md`.
+- **Varsayımlar (öğrenci cevabı):**
+  - Palet = atölye stoğu, 13 renk: kırmızı, beyaz, gri, ten, sarı, turuncu, pembe, açık mavi, mavi, lacivert, yeşil,
+    kahverengi, siyah.
+  - Üç yazıcı da başta 1 beyaz, 2 siyah, 3 ten, 4 kırmızı yuvalarıyla başlar.
+  - Makara değiştirme 180 s.
