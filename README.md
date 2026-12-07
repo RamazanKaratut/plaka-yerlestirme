@@ -96,7 +96,7 @@ zincir orada sürdürülmeli; burada başlatılırsa sıfırdan (ama aynı sonu�
 - [x] Parametre ayarı (2026-12-04): GA k8/SP100/pm 1/n, HC swap r0.1, SA t0 0.003 → 1e-5 (`results/ayar/AYAR.md`)
 - [x] E1 (1500 koşu), E4 seçim baskısı (360), bütçe eğilimi n200 (30): 2026-12-05 bitti; özetler `results/<deney>/OZET.md`, yorum `docs/KARARLAR.md`
 - [x] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): 5 yapılandırma, 3000 koşu, 2026-12-06 bitti; karşılaştırma `python -m tools.e7_karsilastir` → `results/e7_karsilastirma/OZET.md`
-- [ ] E8 çok yazıcılı atama
+- [ ] E8 çok yazıcılı atama — süre ölçümü bitti; iş planı `docs/PLAN_E8.md`
 - [x] 3. adım: gerçek setler R1–R5 (`tools/katalog.py` → `instances/real/`, `tools/gercek_setler.py`), çokgen decoder (`problem/decoder_poly.py`)
 - [x] E9 gerçek setler, seviye 1 ve 2 (`configs/e9_*.json`): 600 koşu, 2026-12-07 bitti; karşılaştırma `python -m tools.e9_karsilastir` → `results/e9_karsilastirma/OZET.md`
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum
