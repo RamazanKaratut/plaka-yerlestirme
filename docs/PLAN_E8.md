@@ -1,86 +1,122 @@
-# E8 — Çok yazıcılı atama: iş planı
+# E8 — Çok yazıcılı atama + renge göre gruplama: iş planı
 
-Tasarım kararları `docs/KARARLAR.md` "2026-12-07 — E8 tasarım kararları" bölümünde (öğrenci onaylı). Bu dosya
-yalnız sırayla yapılacak işleri tutar; biten adımın kutusu işaretlenir.
+Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararları" ve "2026-12-07 (gece) — E8 renk gruplama"
+(öğrenci onaylı). Bu dosya yalnız sırayla yapılacak işleri tutar; biten adımın kutusu işaretlenir.
 
-## Durum (2026-12-07 akşam)
+## Durum (2026-12-07 gece)
 
-- [x] Parça × yazıcı baskı süresi: `tools/sure_olc.py` → `instances/real/sureler.json` (243 × 3, hazırlık süreleri
-  dahil; c56d81e). Push öğrencide.
-- [ ] 1. Renk değişimi süresi
-- [ ] 2. Süre modeli
-- [ ] 3. Kromozom ve operatörler
-- [ ] 4. Çözümleyici (decoder)
-- [ ] 5. Karşılaştırma yöntemleri
-- [ ] 6. Testler
-- [ ] 7. Deney yapılandırması ve koşu
-- [ ] 8. Doğrulama (tam dilimleme) ve duyarlılık
-- [ ] 9. Çözümleme, KARARLAR, README, rapor notu
+- [x] Parça × yazıcı baskı süresi: `tools/sure_olc.py` → `instances/real/sureler.json` (243 × 3, hazırlık dahil;
+  c56d81e).
+- [ ] 1. Renk değişimi süresi (kule) + filament takma süresi
+- [ ] 2. Renk kimliği (hangi parça hangi filament)
+- [ ] 3. Süre ve amaç modeli
+- [ ] 4. Kromozom ve operatörler
+- [ ] 5. Çözümleyici: yazıcı → renk grubu → plaka → plaka sırası
+- [ ] 6. Karşılaştırma yöntemleri
+- [ ] 7. Testler
+- [ ] 8. Bütçe pilotu
+- [ ] 9. Deney (seviye 1 ve 2) ve koşu
+- [ ] 10. Doğrulama (tam dilimleme) ve duyarlılık
+- [ ] 11. Çözümleme, KARARLAR, README, rapor notu
+
+## Öğrenci cevapları (2026-12-07)
+1. **Çokgen (seviye 2) E8'e girer.** Seviye 1 ve 2 ikisi de koşulur, E9 gibi.
+2. **Atama renge göre gruplanır, siparişe göre değil.** Öğrencinin sözü: "2 farklı siparişin birer parçası siyahsa,
+   tablaya siyahı koyunca öbür siparişin siyah parçasını da koy desin; tekrar tekrar uğraştırmasın."
+   Yani aynı filament rengindeki parçalar siparişten bağımsız aynı plakada toplanır. Amaç, operatörün filament
+   takma/çıkarma sayısını da en aza indirir (bkz. 3).
+3. **Bütçe:** karar bende. Pilotla belirlenir (bkz. 8).
 
 ## Adımlar
 
-### 1. Renk değişimi süresi (~30 dk)
-- `tools/kule_olc.py`'deki 4 küplü deneme tablası her yazıcının slicer'ında **tek renk** ve **4 renk** dilimlenir
-  (Yula-Dekor, düzleştirilmiş profil: ElegooSlicer `inherits` tuzağı, KARARLAR'daki "Ölçüm tuzağı").
-- Değişim başına süre = (çok renk − tek renk) / G-code'daki takım değişimi sayısı. 40 mm ve 120 mm küplerle iki
-  ölçüm; tutarlı mı bakılır.
-- Çıktı: `results/renk_degisim/<yazici>.json` ve `sureler.json` içine `renk_degisim_s` alanı.
+### 1. Renk değişimi ve filament takma süresi (~30 dk)
+- **Kule değişimi (makine):** `tools/kule_olc.py`'nin 4 küplü tablası her yazıcıda tek renk ve 4 renk dilimlenir.
+  Profil düzleştirilmiş verilir (KARARLAR'daki ElegooSlicer "Ölçüm tuzağı"). Değişim başına süre = fark / G-code'daki
+  takım değişimi sayısı; 40 ve 120 mm küplerle tutarlılık kontrolü.
+- **Filament takma (operatör):** plakalar arasında yuvada olmayan bir renk gerekirse makara değişir. Bu slicer'da
+  yok; sabit varsayım (ör. 180 s, öğrenciye sorulup yazılır). Asıl amaçta süre değil **sayı** olarak girer.
+- Çıktı: `results/renk_degisim/<yazici>.json`; `sureler.json`'a `renk_degisim_s` ve `filament_takma_s`.
 
-### 2. Süre modeli (`problem/sure.py`)
-- `plaka_suresi(yazici, parcalar)` = hazırlık + Σ parça süresi + (çok renkli plakada)
-  kat sayısı × (renk − 1) × değişim süresi.
-  - Kat sayısı = plakadaki en yüksek çok renkli parçanın h / 0,2 mm.
-  - renk = plakadaki en çok renkli parçanın rengi, en çok 4.
-- `T_ust` = tüm parçaların en yavaş yazıcıdaki süre toplamı + n × en büyük hazırlık.
-- Uygunluk: renk ≤ yazıcının yuva sayısı. Üç yazıcı da 4 yuvalı olduğu için şimdilik herkes uygun; kısıt kodda
-  genel tutulur, duyarlılık adımında kullanılır.
+### 2. Renk kimliği (`tools/renk_ata.py`)
+- Katalogda yalnız renk **sayısı** var; gerçek renk müşterinin seçimi ve kaynakta yok. Her örnek için tohumlu ve
+  tekrarlanabilir atanır:
+  - Palet = stoktaki renkler (beyaz, siyah, ten, kırmızı, mavi, ...; ağırlık = gerçek kullanım sıklığı, yaklaşık).
+  - Tek renkli parça → 1 renk. k renkli parça → k farklı renk. Figürde ten ve siyah zorunlu, kalanı paletten.
+  - Aynı siparişteki aynı tür parçalar aynı rengi alır (R4 `meta.siparisler`).
+- Örnek dosyalarına `renkler` alanı eklenir; eski alanlar değişmez, E9 sonuçları bozulmaz.
+- Sınırlılık: renkler sentetik dağılımdan. Duyarlılık için palet büyüklüğü 3 / 5 / 8 denenir.
 
-### 3. Kromozom ve operatörler (`algos/operators.py`'ye ek)
-- Kromozom = (permütasyon, dönme, **yazıcı geni**). Yazıcı geni **sipariş başına** (R4'te `meta.siparisler`).
-  Siparişsiz setlerde (R1–R3, R5) her parça türü bir sipariş sayılır.
-- GA:
-  - Mevcut OX/PMX çaprazlama ve mutasyon aynen kalır.
-  - Yazıcı geni için uniform çaprazlama ve 1/m olasılıkla rastgele uygun yazıcı mutasyonu.
-- HC/SA: komşuluğa "bir siparişin yazıcısını değiştir" hamlesi eklenir (olasılık p_y, ilk değer 0,2).
-- Başlangıç: rastgele ya da tohumlu (açgözlü atamadan, bkz. 5).
+### 3. Süre ve amaç modeli (`problem/sure.py`)
+- **Plaka türleri:**
+  - *Tek filament:* tüm parçalar aynı renk, kule yok (`CC2`, `KOBRA_X`, `U1` plakası).
+  - *Çok renk:* renk kümelerinin birleşimi ≤ 4 yuva, kuleli plaka (`*_KULE`). Çok renkli parçaların plakasına,
+    rengi bu kümede olan tek renkli parçalar da eklenebilir. Öğrencinin istediği "bu siyah, öbür siyahı da koy" tam
+    olarak bu.
+- **Plaka süresi** = hazırlık + Σ parça süresi + (çok renkte) en yüksek parçanın kat sayısı × (renk − 1) × kule
+  değişim süresi.
+- **Filament takma sayısı Y:**
+  - Her yazıcı başta gerçek yuva dizilimiyle başlar (Kobra X: 1 beyaz, 2 siyah, 3 ten, 4 kırmızı; diğerleri sorulur,
+    bilinmezse aynı).
+  - Plaka sırası boyunca yuvada olmayan her renk 1 takma sayılır (en uzun süredir kullanılmayan yuva boşaltılır).
+- **Amaç (sözlük sırası):** önce toplam plaka sayısı, sonra Y, sonra makespan.
+  - f = P + (Y + M / T_üst) / (Y_üst + 1), burada Y_üst = parça sayısı × 4 (üst sınır).
+  - Makespan M her yazıcı için Σ plaka süresi + Y × takma süresi üzerinden hesaplanır.
+- **Uygunluk:** parçanın renk sayısı ≤ yazıcının yuva sayısı. Şimdilik üçü de 4 yuvalı; kısıt kodda genel tutulur.
 
-### 4. Çözümleyici (`problem/decoder_e8.py`)
-- Her yazıcı kendi parçalarını permütasyon sırasıyla alır. Tek renkliler kulesiz plakaya (`CC2`, `KOBRA_X`, `U1`),
-  çok renkliler kuleli plakaya (`*_KULE`) yerleşir.
-- Yerleştirme mevcut `decoder_rect` ile yapılır (seviye 1). Seviye 2 (`decoder_poly`) aynı arayüzle, zaman kalırsa.
-- Çıktı: yazıcı başına plakalar ve süreler. Amaç f = toplam plaka + makespan / T_ust.
-- `Problem` sınıfına `level="e8"` ya da ayrı `ProblemE8` eklenir; FE sayacı aynı kalır.
+### 4. Kromozom ve operatörler (`algos/operators.py`'ye ek)
+- Kromozom = (permütasyon, dönme, **parça türü başına yazıcı geni**). Sipariş başına gen kalktı: renk gruplaması
+  siparişleri zaten böler.
+- GA: mevcut çaprazlama ve mutasyon + yazıcı geni için uniform çaprazlama ve 1/m mutasyon.
+- HC/SA: komşuluğa "bir parça türünün yazıcısını değiştir" ve "bir **renk grubunun** tümünü başka yazıcıya taşı"
+  hamleleri eklenir. İkincisi gruplamayı korur. Olasılıklar p_y = 0,2 ve p_g = 0,1 (pilotla bakılır).
 
-### 5. Karşılaştırma yöntemleri
-- **Tek yazıcı:** her şey CC2, her şey U1, her şey Kobra X (ayarlı GA ile). Bu atamanın değerini gösterir.
-- **Açgözlü (LPT):** siparişler süreye göre büyükten küçüğe, her biri o an en erken bitecek yazıcıya; yerleştirme
-  sırası sabit. Hem ayrı rakip hem GA'ya tohum.
-- **Deney grubu:** ayarlı GA (yazıcı genli), en iyi E1 rakibi (SA) yazıcı hamleli, RS.
+### 5. Çözümleyici (`problem/decoder_e8.py`)
+1. Her yazıcı kendi parçalarını alır.
+2. Çok renkli parçalar permütasyon sırasıyla renk kümesine göre kuleli plakalara dizilir: aynı ya da birleşimi
+   ≤ 4 olan kümeler bir plakada toplanır (ilk sığan). Ardından rengi plakanın kümesinde olan tek renkli parçalar
+   boşluğa doldurulur.
+3. Kalan tek renkli parçalar renge göre gruplanır ve her renk kendi kulesiz plakalarına dizilir.
+4. Yerleştirme `decoder_rect` (seviye 1) ya da `decoder_poly` (seviye 2) ile; mevcut arayüz değişmez.
+5. Plaka sırası: açgözlü, en az filament takma gerektiren plaka sıradaki olur (eşitlikte uzun olan önce).
+6. Çıktı yazıcı başına sıralı plakalar, her plaka için yuva dizilimi ve "takılacak renk" listesi. Bu, öğrencinin
+   istediği "şunu tak, şunları koy" yönergesinin çıktısıdır; raporda örnek tablo olarak gösterilir.
 
-### 6. Testler (`tests/test_e8.py`)
-- Her parça tam bir kez ve uygun bir yazıcıda.
-- Plaka içi çakışma ve sınır `validate.py` ile denetlenir.
-- f ∈ [plaka, plaka + 1) olmalı; süre toplamı elle hesapla aynı çıkmalı.
-- Aynı tohumla aynı sonuç çıkmalı.
+### 6. Karşılaştırma yöntemleri
+- **Tek yazıcı:** her şey CC2 / U1 / Kobra X.
+- **Siparişe göre (bugünkü atölye yöntemi):** her sipariş kendi plakalarında, renk gruplaması yok. Gruplamanın
+  kazancını gösteren ana karşılaştırma budur.
+- **Açgözlü (LPT + renk):** renk grupları süreye göre büyükten küçüğe, en erken bitecek yazıcıya. Ayrı rakip olur ve
+  GA'ya tohum verir.
+- **Deney grubu:** ayarlı GA (yazıcı genli), SA (yeni hamlelerle), RS.
 
-### 7. Deney (`experiments/configs/e8.json`)
-- Örnekler: R1–R5 (gerçek süreler yalnız katalog parçalarında var, sentetik setlerde yok). Ana örnek R4, 67 parça
-  ve siparişli.
-- 30 test tohumu, 20 000 FE (E1/E9 ile aynı), seviye 1.
-- Arka planda koşar. Çıktı: `results/e8/`, özet `tools/e8_karsilastir.py` → `results/e8/OZET.md`.
-  - İstatistik: Friedman + Holm, mevcut `experiments/stats.py`.
+### 7. Testler (`tests/test_e8.py`)
+- Her parça tam bir kez, uygun bir yazıcıda.
+- Tek filament plakasında tek renk; çok renkli plakada renk birleşimi ≤ yuva sayısı.
+- Çakışma ve sınır `validate.py` ile denetlenir.
+- Y elle sayımla aynı; f'nin bileşenleri sözlük sırasını bozmuyor.
+- Aynı tohumla aynı sonuç.
 
-### 8. Doğrulama ve duyarlılık
-- R4'te en iyi çözümün yazıcı başına 2–3 plakası gerçekten dilimlenir; plaka süresi tahmini ile slicer arasındaki
-  hata yüzdesi raporlanır (toplama varsayımının sınırlılığı).
-- Duyarlılık: bir yazıcıyı tek yuvalı varsay (ör. Kobra X), E8'i bu kısıtla bir kez daha koş. Renk kuralı ancak bu
-  durumda atamayı gerçekten kısıtlar.
+### 8. Bütçe pilotu
+- R4'te seviye 1, GA ve SA, 5 tohum, 50 000 FE; yakınsama eğrisine bakılır.
+- 20 000 FE'de iyileşme durmuşsa 20 000 (E1/E9 ile karşılaştırılabilir). Durmamışsa 50 000 ve raporda gerekçesi.
+- Seviye 2 için aynı bütçe; süre tahmini pilottan çıkarılır (E9'da poly 3–7 kat yavaştı).
 
-### 9. Belgeler
-- KARARLAR'a sonuç bölümü, README'de E8 kutusu, rapor için yorum notu (sınırlılıklar: toplama varsayımı, en kötü
-  durum renk değişimi, K-GAZ-011 voksel onarımı).
+### 9. Deney (`experiments/configs/e8_rect.json`, `e8_poly.json`)
+- Örnekler R1–R5 (sentetik setlerde gerçek süre yok). Ana örnek R4: 67 parça, siparişli, renkleri en karışık.
+- 30 test tohumu, bütçe pilottan. Arka planda koşar.
+- Çıktı `results/e8_*`; özet `tools/e8_karsilastir.py` → `OZET.md`. İstatistik Friedman + Holm.
 
-## Yarın sorulacaklar (öğrenci kararı)
-1. Seviye 2 (çokgen) E8'e girsin mi, yoksa yalnız seviye 1 mi? Öneri: seviye 1; zaman kalırsa R4'te seviye 2 ek.
-2. Yazıcı geni sipariş başına mı, parça başına mı? Öneri: sipariş başına, siparişi bölmemek gerçekçi.
-3. Bütçe 20 000 FE yeterli mi? Gen eklendiği için arama uzayı büyüyor; pilot koşuya bakılıp karar verilebilir.
+### 10. Doğrulama ve duyarlılık
+- R4'ün en iyi çözümünden yazıcı başına 2–3 plaka gerçekten dilimlenir; tahmin–slicer hata yüzdesi raporlanır.
+- Duyarlılık:
+  - palet büyüklüğü (3 / 5 / 8 renk),
+  - bir yazıcı tek yuvalı (renk kuralı ancak bu durumda atamayı gerçekten kısıtlar),
+  - filament takma süresi (60 / 180 / 300 s).
+
+### 11. Belgeler
+- KARARLAR'a sonuç bölümü, README'de E8 kutusu, rapor notu.
+- Sınırlılıklar: toplama varsayımı, en kötü durum kule değişimi, sentetik renk ataması, K-GAZ-011 voksel onarımı.
+
+## Yarın sorulacak (küçük)
+- CC2 ve U1'de şu an hangi yuvada hangi renk duruyor? Bilinmezse Kobra X ile aynı varsayılır.
+- Bir makarayı çıkarıp yenisini takmak ortalama kaç dakika sürüyor? Bilinmezse 3 dk.

@@ -270,3 +270,20 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
 - Renk (min 4): 171 tek, 24 iki, 18 üç, 30 dört renk.
 - Bir parça (K-GAZ-011) üç slicer'da da "found error" ile dilimlenmedi: kaynak ağ kapalı değil. 0,25 mm voksel ile
   yeniden ağlanıp ölçüldü (yalnız yerel `data_local` STL'i; ayak izi kataloğu değişmedi). Raporda dipnot.
+
+## 2026-12-07 (gece) — E8 renk gruplama (öğrenci cevapları)
+
+- **Seviye 2 (çokgen) E8'e girer**; seviye 1 ve 2 ikisi de koşulur.
+- **Renge göre gruplama:** aynı filament rengindeki parçalar siparişten bağımsız aynı plakada toplanır. Öğrenci:
+  "tablaya siyahı koyunca öbür siparişin siyah parçasını da koy desin, tekrar tekrar uğraştırmasın".
+  Bu yüzden:
+  - yazıcı geni sipariş başına değil **parça türü başına**;
+  - SA/HC'ye "renk grubunu başka yazıcıya taşı" hamlesi eklenir;
+  - çok renkli plakaya rengi kümede olan tek renkli parçalar da doldurulur;
+  - amaca operatörün **filament takma sayısı** girer. Sözlük sırası: plaka sayısı > filament takma > makespan.
+- **Renk kimliği** kaynakta yok (yalnız sayı); örneklere tohumlu, stok paletinden atanır. Bu bir sınırlılıktır ve
+  palet büyüklüğü duyarlılığa girer.
+- **Ana rakip "siparişe göre" yöntemi:** bugünkü atölye yöntemi, renk gruplaması yok. Gruplamanın kazancı buna
+  karşı gösterilir.
+- **Bütçe:** R4'te 50 000 FE'lik pilotun yakınsamasına göre seçilir (20 000 yeterse karşılaştırılabilirlik için o).
+- İş planı: `docs/PLAN_E8.md`.
