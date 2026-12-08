@@ -1,0 +1,159 @@
+"""E8 (çok yazıcı + renk gruplama) çözümleyicisi ve problemi için testler."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from algos import ALGORITHMS
+from problem.decoder_e8 import BASLANGIC_YUVA, load_e8
+from problem.decoder_rect import Layout
+from problem.problem import BudgetExhausted
+from problem.problem_e8 import E8Problem
+from problem.validate import check_layout
+
+KOK = Path(__file__).resolve().parents[1]
+R = {k: KOK / f"instances/real/{k}.json" for k in ("R3-acacak", "R4-karisik-siparis", "R5-buyuk-kafa")}
+
+
+@pytest.fixture(scope="module")
+def veri():
+    return {k: load_e8(p) for k, p in R.items()}
+
+
+def _cozumler(pr: E8Problem, k: int = 6, tohum: int = 0):
+    rng = np.random.default_rng(tohum)
+    return [pr.random_solution(rng) for _ in range(k)] + [pr.heuristic_solution()]
+
+
+def _plaka_denetimi(pr: E8Problem, lay) -> list[str]:
+    dec = pr.decoder
+    hatalar = []
+    for k in range(lay.n_plates):
+        alt, idx = dec.plaka_ornegi(lay, k)
+        sub = Layout(np.zeros(len(idx), np.int32), lay.x[idx], lay.y[idx], lay.w[idx], lay.d[idx], lay.rot[idx], 1,
+                     lay.fill[k:k + 1], 0.0)
+        hatalar += check_layout(alt, sub, dec.geometries(lay, idx) if pr.level == "poly" else None)
+    return hatalar
+
+
+@pytest.mark.parametrize("ad", ["R3-acacak", "R4-karisik-siparis", "R5-buyuk-kafa"])
+def test_gecerli_ve_renk_kurallari(veri, ad):
+    v = veri[ad]
+    pr = E8Problem(v, 100)
+    for x in _cozumler(pr):
+        lay = pr.decode(x)
+        assert len(lay.plate) == v.n and set(lay.plate.tolist()) == set(range(lay.n_plates))
+        # her kopya uygun bir yazıcıda, kalemin tüm kopyaları aynı yazıcıda
+        assert pr.decoder.uygun_kalem[np.arange(pr.n_asg), lay.asg].all()
+        assert (lay.yazici == lay.asg[v.kalem]).all()
+        for k, o in enumerate(lay.plakalar):
+            idx = np.flatnonzero(lay.plate == k)
+            assert (lay.yazici[idx] == v.yazicilar.index(o["yazici"])).all()
+            renk = set().union(*(v.renk[i] for i in idx))
+            assert renk == set(o["renkler"])
+            if o["kule"]:
+                assert len(renk) <= v.yuva[o["yazici"]]
+                assert any(len(v.renk[i]) > 1 for i in idx)
+            else:
+                assert len(renk) == 1
+        assert _plaka_denetimi(pr, lay) == []
+
+
+def test_poly_seviyesi_gecerli(veri):
+    pr = E8Problem(veri["R5-buyuk-kafa"], 100, "poly")
+    for x in _cozumler(pr, 3):
+        assert _plaka_denetimi(pr, pr.decode(x)) == []
+
+
+def test_filament_takma_elle_sayim(veri):
+    v = veri["R4-karisik-siparis"]
+    pr = E8Problem(v, 100)
+    for x in _cozumler(pr):
+        lay = pr.decode(x)
+        Y = 0
+        for y in v.yazicilar:
+            yuva = list(BASLANGIC_YUVA)
+            for o in (o for o in lay.plakalar if o["yazici"] == y):
+                for s, c in o["takilan"]:
+                    yuva[s - 1] = c
+                assert yuva == o["yuvalar"]                         # takılanlar yuva dizilimini açıklıyor
+                assert set(o["renkler"]) <= set(yuva)               # plakanın tüm renkleri yuvada
+                Y += len(o["takilan"])
+        assert Y == lay.takma
+        # bir plakada takılan sayısı, önceki dizilimde eksik renk sayısına eşit (gereksiz takma yok)
+        for y in v.yazicilar:
+            once = set(BASLANGIC_YUVA)
+            for o in (o for o in lay.plakalar if o["yazici"] == y):
+                assert len(o["takilan"]) == len(set(o["renkler"]) - once)
+                once = set(o["yuvalar"])
+
+
+def test_amac_ve_sureler(veri):
+    v = veri["R4-karisik-siparis"]
+    pr = E8Problem(v, 100, w_takma=0.5, w_plaka=0.25)
+    lay = pr.decode(pr.heuristic_solution())
+    bitis = np.zeros(3)
+    for o in lay.plakalar:
+        p = v.yazicilar.index(o["yazici"])
+        bitis[p] += o["sure_s"] + len(o["takilan"]) * v.takma_s
+    assert np.allclose(bitis, lay.yazici_bitis, atol=0.2 * lay.n_plates)
+    assert lay.makespan == pytest.approx(lay.yazici_bitis.max())
+    assert lay.objective == pytest.approx(lay.makespan / 3600 + 0.5 * lay.takma + 0.25 * lay.n_plates)
+
+
+def test_kat_dilimi_degisim_sayisi(veri):
+    v = veri["R5-buyuk-kafa"]
+    pr = E8Problem(v, 10)
+    dec = pr.decoder
+    i, j = 0, 1
+    ki, kj = int(v.katman[i]), int(v.katman[j])
+    beklenen_tek = ki * (len(v.renk[i]) - 1)
+    assert dec.degisim_sayisi(np.array([i])) == beklenen_tek
+    hi, lo = (i, j) if ki >= kj else (j, i)
+    birlesik = len(set(v.renk[i]) | set(v.renk[j]))
+    beklenen = int(v.katman[lo]) * (birlesik - 1) + int(v.katman[hi] - v.katman[lo]) * (len(v.renk[hi]) - 1)
+    assert dec.degisim_sayisi(np.array([i, j])) == beklenen
+
+
+def test_siparis_ve_tek_yazici_kipleri(veri):
+    v = veri["R4-karisik-siparis"]
+    pr = E8Problem(v, 10, mod="siparis")
+    for x in _cozumler(pr, 3):
+        lay = pr.decode(x)
+        for k in range(lay.n_plates):
+            assert len({v.siparis[i] for i in np.flatnonzero(lay.plate == k)}) == 1
+        assert _plaka_denetimi(pr, lay) == []
+    pr = E8Problem(v, 10, sabit_yazici="U1")
+    lay = pr.decode(pr.random_solution(np.random.default_rng(1)))
+    u = v.yazicilar.index("U1")
+    assert (lay.yazici[pr.decoder.uygun_kalem[v.kalem, u]] == u).all()
+
+
+def test_deterministik_ve_fe_sayaci(veri):
+    v = veri["R3-acacak"]
+    a, b = E8Problem(v, 50), E8Problem(v, 50)
+    xa, xb = a.random_solution(np.random.default_rng(5)), b.random_solution(np.random.default_rng(5))
+    assert a.evaluate(xa) == b.evaluate(xb)
+    for alg, kw in (("simulated_annealing", dict(t0=1.0, t_end=0.01)), ("ga", dict(pop_size=10, k=2)),
+                    ("hill_climbing", {})):
+        p = E8Problem(v, 60)
+        with pytest.raises(BudgetExhausted):
+            ALGORITHMS[alg](p, np.random.default_rng(3), {}, **kw)
+        assert p.fes == 60 and p.best.asg is not None
+        assert p.decode(p.best).objective == pytest.approx(p.best_f)
+
+
+def test_komsuluk_yazici_hamleleri(veri):
+    v = veri["R4-karisik-siparis"]
+    pr = E8Problem(v, 10)
+    rng = np.random.default_rng(0)
+    x = pr.random_solution(rng)
+    degisen = 0
+    for _ in range(200):
+        y = x.copy()
+        if pr.asg_komsu(y, rng, p_y=0.0, p_g=1.0):
+            assert len(set(y.asg[np.flatnonzero(y.asg != x.asg)].tolist())) <= 1
+            degisen += int((y.asg != x.asg).any())
+    assert degisen > 0

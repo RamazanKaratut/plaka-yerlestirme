@@ -9,11 +9,11 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
   c56d81e).
 - [x] 1. Renk değişimi süresi (kule) + filament takma süresi: CC2 100,3 s, Kobra X 55,5 s, U1 15,1 s; takma 180 s
 - [x] 2. Renk kimliği (hangi parça hangi filament): `tools/renk_ata.py`, R1–R5'e `renkler` + `siparis`
-- [ ] 3. Süre ve amaç modeli
-- [ ] 4. Kromozom ve operatörler
-- [ ] 5. Çözümleyici: yazıcı → renk grubu → plaka → plaka sırası
-- [ ] 6. Karşılaştırma yöntemleri
-- [ ] 7. Testler
+- [x] 3. Süre ve amaç modeli (amaç ağırlıklı süreye değişti, kule kat dilimi modeli; KARARLAR 2026-12-08)
+- [x] 4. Kromozom ve operatörler (yazıcı geni iş kalemi başına)
+- [x] 5. Çözümleyici: yazıcı → renk grubu → plaka → plaka sırası (`problem/decoder_e8.py`)
+- [x] 6. Karşılaştırma yöntemleri (siparişe göre, tek yazıcı, LPT + renk)
+- [x] 7. Testler (`tests/test_e8.py`)
 - [ ] 8. Bütçe pilotu
 - [ ] 9. Deney (seviye 1 ve 2) ve koşu
 - [ ] 10. Doğrulama (tam dilimleme) ve duyarlılık
@@ -58,9 +58,8 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - **Filament takma sayısı Y:**
   - Her yazıcı başta 1 beyaz, 2 siyah, 3 ten, 4 kırmızı yuva dizilimiyle başlar (üçü de; öğrenci onayı).
   - Plaka sırası boyunca yuvada olmayan her renk 1 takma sayılır (en uzun süredir kullanılmayan yuva boşaltılır).
-- **Amaç (sözlük sırası):** önce toplam plaka sayısı, sonra Y, sonra makespan.
-  - f = P + (Y + M / T_üst) / (Y_üst + 1), burada Y_üst = parça sayısı × 4 (üst sınır).
-  - Makespan M her yazıcı için Σ plaka süresi + Y × takma süresi üzerinden hesaplanır.
+- **Amaç (2026-12-08 değişti, öğrenci kararı):** f = M (saat) + 0,5 · Y + 0,25 · P. Eski sözlük sırası
+  (P > Y > M) işi tek yazıcıya yığmayı ödüllendiriyordu; gerekçe KARARLAR 2026-12-08.
 - **Uygunluk:** parçanın renk sayısı ≤ yazıcının yuva sayısı. Şimdilik üçü de 4 yuvalı; kısıt kodda genel tutulur.
 
 ### 4. Kromozom ve operatörler (`algos/operators.py`'ye ek)
@@ -118,4 +117,4 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - Sınırlılıklar: toplama varsayımı, en kötü durum kule değişimi, sentetik renk ataması, K-GAZ-011 voksel onarımı.
 
 ## Açık soru yok
-Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 3.
+Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 8 (pilot koşuyor) → 9.

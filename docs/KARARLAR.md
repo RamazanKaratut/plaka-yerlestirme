@@ -319,3 +319,32 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   ten + siyah zorunlu; aynı siparişteki aynı tür aynı renk. Sipariş: R4 `meta.siparisler`, R5 8 sipariş × her türden
   1, R1–R3 her tür {1,1,1,2,2,3,4,5} büyüklüğünde sahte siparişlere bölündü. Tohum 20261208 (+ set adı).
   Sonuç: R1 53 sipariş (15 çok renkli kopya), R2 55 (10), R3 37 (0), R4 60 (34), R5 8 (48).
+
+## 2026-12-08 — E8 adım 3–8: model, çözümleyici, amaç değişikliği, SA kalibrasyonu
+
+- **Çözümleyici** `problem/decoder_e8.py`, problem `problem/problem_e8.py` (E1–E9 kodu değişmedi; decoder'lara
+  geriye uyumlu `strict` bayrağı, `Chromosome`'a isteğe bağlı `asg` geni eklendi; eski testler aynen geçiyor).
+  Yazıcı geni **iş kalemi** başına: aynı model + aynı renkler (R4'te aynı model farklı siparişte farklı renk
+  alabildiği için "parça türü" yerine). Uygun olmayan gen sıradaki uygun yazıcıya onarılır.
+- **Plaka sayısını renk belirliyor:** alan alt sınırı 3–6 plaka iken çözümler 12–25 plaka; seviye 1 ve 2 aynı
+  rastgele çözümlerde çoğunlukla aynı P'yi veriyor. E8'de yerleştirme geometrisi ikinci planda (raporda bulgu).
+- **Kule süresi kat dilimi modeline alındı** (plandaki "en yüksek parça × (renk − 1)" yerine): her kat aralığında o
+  kata ulaşan parçaların renk birleşimi − 1 değişim. Eski formül, kuleli plakaya giren uzun tek renkli parça için
+  çok renkli parça bittikten sonraki katlarda da değişim yazıyordu (bir plaka 62 saat çıktı). Yeni model de üst
+  sınırdır (çok renkli parçanın tüm renkleri tüm katlarında var sayılır).
+- **Amaç değişti (öğrenci kararı):** onaylı sözlük sırası P > Y > M işi tek yazıcıya yığmayı ödüllendiriyordu: aynı
+  renkler tek yazıcıda daha iyi toplanır. R4'te SA 15 000 FE ile hem çok yazıcılı hem yalnız-U1 çözüm 15 plaka verdi,
+  makespan tohuma göre 114–248 sa oynadı. Yeni amaç **ağırlıklı süre (saat)**:
+  f = M + 0,5 · Y + 0,25 · P (operatör zahmetinin süre karşılığı). Ağırlıklar duyarlılık analizine girer. Makara
+  değişiminin makine süresi (180 s) M'nin içinde ayrıca vardır; 0,5 sa ceza operatör zahmetidir.
+- **Karşılaştırma kipleri** aynı çözümleyicide: `mod="siparis"` (bugünkü atölye yöntemi: plaka yalnız kendi
+  siparişinin parçalarını alır), `sabit_yazici` (tek yazıcı) ve açgözlü **LPT + renk** sezgiseli (renk grupları
+  süreye göre büyükten küçüğe, grup bitince en erken biten yazıcıya; GA-T tohumu ve referans). Böylece rakipler aynı
+  algoritma ve FE bütçesiyle optimize edilir; fark yalnız gruplama/atama kuralından gelir.
+- **SA sıcaklığı kalibrasyonu** (`tools/e8_sa_kalibre.py`, yeni ayar bütçesi yok): E1'de ayarlı SA'nın (t0 0,003)
+  ayar örneklerindeki başlangıç kabul oranı χ0 = 0,50 (Ben-Ameur 2004 tanımı; klasik 0,5 ile aynı). E8'de her örnek
+  ve seviye için aynı χ0'ı veren t0 ikiye bölmeyle bulundu (R4 rect 4,36 sa; tüm örnekler 1,0–7,1 sa), t_end/t0
+  oranı korunur. Örnekleme ayar tohumlarıyla, FE bütçesi dışında. GA turnuva seçimi ölçekten bağımsız olduğundan
+  ayarlı parametreleri aynen kullanılır; yazıcı geni için tek biçimli çaprazlama + gen başına 1/m mutasyon.
+- **Koşucu:** yapılandırmada `"problem": "e8"`, `"e8": {...}` (mod, ağırlıklar, yuva, takma_s), örnek başına
+  parametre `"instance_params"`. Her plaka kendi türünde (yazıcı, kuleli/kulesiz) bağımsız doğrulanır.

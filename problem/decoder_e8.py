@@ -19,7 +19,10 @@ kopyaları aynı yazıcıda basılır. Çözümleme (docs/PLAN_E8.md adım 3 ve 
 Süre (s): plaka = hazırlık + Σ parça süresi + [kuleli] renk değişimi sayısı × değişim süresi; değişim sayısı kat
 dilimi modeliyle (``degisim_sayisi``): her katta o kata ulaşan parçaların renk birleşimi − 1.
 Yazıcı bitişi = Σ plaka + takma sayısı × takma süresi; makespan M = en geç biten yazıcı.
-Amaç (sözlük sırası): f = P + (Y + M / T_üst) / (Y_üst + 1); P plaka, Y filament takma sayısı, Y_üst = 4n.
+Amaç (ağırlıklı süre, saat; öğrenci kararı 2026-12-08): f = M + w_takma · Y + w_plaka · P, varsayılan w_takma 0,5 sa,
+w_plaka 0,25 sa (operatör zahmetinin süre karşılığı; duyarlılık analizinde değişir). P plaka, Y filament takma sayısı.
+Not: önce onaylanan sözlük sırası (P > Y > M) işi tek yazıcıya yığmayı ödüllendiriyordu (aynı renkler tek yazıcıda
+daha iyi toplanır); R4'te çok yazıcılı ve yalnız-U1 çözüm aynı P'yi veriyor, M tohuma göre 2 kat oynuyordu.
 """
 from __future__ import annotations
 
@@ -198,13 +201,15 @@ class E8Layout:
 
 
 class E8Decoder:
-    def __init__(self, veri: E8Veri, level: str = "rect", mod: str = "renk", sabit_yazici: str | None = None):
+    def __init__(self, veri: E8Veri, level: str = "rect", mod: str = "renk", sabit_yazici: str | None = None,
+                 w_takma: float = 0.5, w_plaka: float = 0.25):
         """mod="renk": renge göre gruplama (öğrencinin yöntemi). mod="siparis": bugünkü atölye yöntemi, plaka yalnız
         kendi siparişinin parçalarını alır (sipariş içinde aynı renk kuralları). sabit_yazici: tek yazıcı kıyası;
         yazıcı geni yok sayılır, her kalem o yazıcıya (uygun değilse onarımla sıradakine)."""
         if mod not in ("renk", "siparis"):
             raise ValueError(f"bilinmeyen mod: {mod}")
         self.veri, self.level, self.mod = veri, level, mod
+        self.w_takma, self.w_plaka = float(w_takma), float(w_plaka)
         self.sabit = None if sabit_yazici is None else veri.yazicilar.index(sabit_yazici)
         inst = veri.inst
         Y = len(veri.yazicilar)
@@ -227,12 +232,6 @@ class E8Decoder:
         yok = [veri.kalemler[j][0] for j in range(m) if not self.uygun_kalem[j].any()]
         if yok:
             raise ValueError(f"{inst.name}: hiçbir yazıcıya uymayan kalemler: {sorted(set(yok))}")
-        # T_üst: her plakada en az 1 parça olduğundan Σ_i (en yavaş süre + en uzun hazırlık + kat × 3 × en uzun
-        # değişim + 4 takma) makespan'in üst sınırıdır.
-        ymax = max(veri.yuva.values())
-        self.Y_ust = ymax * inst.n
-        self.T_ust = float(np.sum(veri.sure.max(1) + veri.hazirlik.max() + veri.katman * (ymax - 1) *
-                                  veri.degisim.max() + ymax * veri.takma_s))
 
     @property
     def lower_bound(self) -> int:
@@ -331,7 +330,7 @@ class E8Decoder:
                          self.paket[(pl.yazici, pl.kule)].cap for pl in sirali])
         P = len(sirali)
         M = float(bitis.max())
-        f = P + (takma + M / self.T_ust) / (self.Y_ust + 1)
+        f = M / 3600.0 + self.w_takma * takma + self.w_plaka * P
         ozet = [{"yazici": v.yazicilar[pl.yazici], "kule": pl.kule, "renkler": sorted(pl.renk),
                  "sure_s": round(pl.sure, 1), "degisim": pl.degisim, "takilan": pl.takilan, "yuvalar": list(pl.yuvalar),
                  "parca": len(pl.parca)} for pl in sirali]

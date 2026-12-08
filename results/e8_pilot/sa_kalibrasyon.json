@@ -1,0 +1,97 @@
+{
+ "aciklama": "E8 için SA sıcaklığını, E1'de ayarlanmış SA'nın başlangıç kabul oranını koruyarak kalibre eder (yeni ayar bütçesi yok).",
+ "e1_sa": {
+  "t0": 0.003,
+  "t_end": 1e-05,
+  "move": "mixed",
+  "p_rot": 0.2
+ },
+ "e1_chi": {
+  "S-T-n050-buyuk": {
+   "kotulesen": 136,
+   "chi0": 0.30977004537611214
+  },
+  "S-T-n100-karisik": {
+   "kotulesen": 131,
+   "chi0": 0.45733878987077925
+  },
+  "S-T-n100-kucuk": {
+   "kotulesen": 109,
+   "chi0": 0.7448960711385931
+  }
+ },
+ "chi0": 0.5040016354618282,
+ "t_end_oran": 0.0033333333333333335,
+ "e8": {
+  "instances/real/R1-cakmaklik.json": {
+   "rect": {
+    "t0": 2.979853,
+    "t_end": 0.009932844,
+    "kotulesen": 50,
+    "delta_medyan_sa": 2.2327722222222164
+   },
+   "poly": {
+    "t0": 3.631216,
+    "t_end": 0.012104052,
+    "kotulesen": 47,
+    "delta_medyan_sa": 2.5348555555555663
+   }
+  },
+  "instances/real/R2-anahtarlik.json": {
+   "rect": {
+    "t0": 1.355533,
+    "t_end": 0.004518444,
+    "kotulesen": 42,
+    "delta_medyan_sa": 0.838055555555556
+   },
+   "poly": {
+    "t0": 1.454808,
+    "t_end": 0.004849361,
+    "kotulesen": 43,
+    "delta_medyan_sa": 1.0591666666666661
+   }
+  },
+  "instances/real/R3-acacak.json": {
+   "rect": {
+    "t0": 0.982683,
+    "t_end": 0.003275609,
+    "kotulesen": 32,
+    "delta_medyan_sa": 0.6276388888888889
+   },
+   "poly": {
+    "t0": 1.068111,
+    "t_end": 0.003560369,
+    "kotulesen": 30,
+    "delta_medyan_sa": 0.6937499999999996
+   }
+  },
+  "instances/real/R4-karisik-siparis.json": {
+   "rect": {
+    "t0": 4.362513,
+    "t_end": 0.01454171,
+    "kotulesen": 69,
+    "delta_medyan_sa": 2.6062666666666416
+   },
+   "poly": {
+    "t0": 4.04639,
+    "t_end": 0.013487966,
+    "kotulesen": 63,
+    "delta_medyan_sa": 2.0961666666666474
+   }
+  },
+  "instances/real/R5-buyuk-kafa.json": {
+   "rect": {
+    "t0": 7.075341,
+    "t_end": 0.02358447,
+    "kotulesen": 45,
+    "delta_medyan_sa": 6.712866666666656
+   },
+   "poly": {
+    "t0": 5.862314,
+    "t_end": 0.019541046,
+    "kotulesen": 49,
+    "delta_medyan_sa": 4.763611111111118
+   }
+  }
+ }
+}

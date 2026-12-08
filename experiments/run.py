@@ -50,7 +50,57 @@ def convergence_grid(trace: list[tuple[int, float]], max_fes: int, points: int) 
     return grid, f[np.clip(idx, 0, None)]
 
 
+def run_one_e8(job: dict) -> dict:
+    """E8 (çok yazıcı + renk gruplama). Her plaka kendi plaka türünde (yazıcı, kuleli/kulesiz) bağımsız denetlenir."""
+    from problem.decoder_e8 import load_e8
+    from problem.decoder_rect import Layout
+    from problem.problem_e8 import E8Problem
+    e8 = dict(job.get("e8") or {})
+    veri = load_e8(KOK / job["instance"], yuva=e8.pop("yuva", None), takma_s=e8.pop("takma_s", None))
+    problem = E8Problem(veri, job["max_fes"], job["level"], **e8)
+    rng = np.random.default_rng(job["seed"])
+    log: dict = {}
+    t0 = time.perf_counter()
+    try:
+        ALGORITHMS[job["algo"]](problem, rng, log, **job["params"])
+    except BudgetExhausted:
+        pass
+    sure = time.perf_counter() - t0
+    if problem.fes != problem.max_fes:
+        raise RuntimeError(f"{job['label']}: bütçe tamamen kullanılmadan durdu ({problem.fes}/{problem.max_fes})")
+    lay = problem.decode(problem.best)
+    dec = problem.decoder
+    hatalar = []
+    for k in range(lay.n_plates):
+        alt, idx = dec.plaka_ornegi(lay, k)
+        alt_lay = Layout(np.zeros(len(idx), np.int32), lay.x[idx], lay.y[idx], lay.w[idx], lay.d[idx], lay.rot[idx],
+                         1, lay.fill[k:k + 1], 0.0)
+        hatalar += check_layout(alt, alt_lay, dec.geometries(lay, idx) if job["level"] == "poly" else None)
+    if hatalar:
+        raise RuntimeError(f"{job['label']} tohum {job['seed']}: geçersiz yerleşim: {hatalar[:3]}")
+    if abs(lay.objective - problem.best_f) > 1e-9:
+        raise RuntimeError("yeniden çözümleme farklı değer verdi (decoder deterministik değil)")
+    sez = problem.decode(problem.heuristic_solution())
+    inst = veri.inst
+    return {
+        "instance": inst.name, "label": job["label"], "algo": job["algo"], "params": job["params"],
+        "e8": job.get("e8") or {}, "seed_index": job["seed_index"], "seed": job["seed"],
+        "max_fes": problem.max_fes, "fes": problem.fes, "level": job["level"], "plate": "E8", "n": inst.n,
+        "lower_bound": problem.lower_bound, "lower_bound_area": problem.lower_bound_area,
+        "heuristic_f": sez.objective, "heuristic_N": sez.n_plates, "best_f": problem.best_f,
+        "n_plates": lay.n_plates, "fill": lay.fill.tolist(), "last_fill": float(lay.fill[-1]),
+        "min_fill": float(lay.fill.min()), "empty_area_mm2": float("nan"), "capacity_mm2": float("nan"),
+        "runtime_s": sure, "trace": problem.trace, "log": log,
+        "best_perm": problem.best.perm.tolist(), "best_rot": problem.best.rot.tolist(),
+        "best_asg": problem.best.asg.tolist(), "asg_eff": lay.asg.tolist(),
+        "takma": lay.takma, "makespan_h": lay.makespan / 3600, "bitis_h": (lay.yazici_bitis / 3600).tolist(),
+        "heuristic_takma": sez.takma, "heuristic_makespan_h": sez.makespan / 3600, "plakalar": lay.plakalar,
+    }
+
+
 def run_one(job: dict) -> dict:
+    if job.get("problem") == "e8":
+        return run_one_e8(job)
     inst = load_instance(KOK / job["instance"], job.get("plate"), job.get("gap"), job.get("margin"))
     problem = Problem(inst, job["max_fes"], job["level"])
     rng = np.random.default_rng(job["seed"])
@@ -104,11 +154,17 @@ def build_jobs(cfg: dict, seeds: list[int]) -> list[dict]:
     for inst_path in cfg["instances"]:
         for label, a in cfg["algorithms"].items():
             params = resolve_params(cfg, a)
+            # örneğe özel parametre (E8: SA sıcaklığı amaç ölçeğine göre örnek başına kalibre edilir)
+            params.update(cfg.get("instance_params", {}).get(inst_path, {}).get(label, {}))
             for si in range(cfg["n_runs"]):
-                jobs.append({"instance": inst_path, "label": label, "algo": a["algo"], "params": params,
-                             "seed_index": si, "seed": seeds[si], "max_fes": cfg["max_fes"],
-                             "level": cfg.get("level", "rect"), "plate": cfg.get("plate"),
-                             "gap": cfg.get("gap"), "margin": cfg.get("margin")})
+                job = {"instance": inst_path, "label": label, "algo": a["algo"], "params": params,
+                       "seed_index": si, "seed": seeds[si], "max_fes": cfg["max_fes"],
+                       "level": cfg.get("level", "rect"), "plate": cfg.get("plate"),
+                       "gap": cfg.get("gap"), "margin": cfg.get("margin")}
+                if cfg.get("problem"):
+                    job["problem"] = cfg["problem"]
+                    job["e8"] = {**cfg.get("e8", {}), **a.get("e8", {})}
+                jobs.append(job)
     return jobs
 
 
@@ -171,6 +227,9 @@ def collect(cfg: dict, out: Path, jobs: list[dict]) -> None:
             raise ValueError(f"{raw_path(out, j)}: kayıtlı koşu bu yapılandırmayla koşulmamış (parametre/bütçe farklı); "
                              "eski ham sonucu silin")
         skaler = {f"log_{k}": v for k, v in r["log"].items() if isinstance(v, (int, float))}
+        skaler |= {k: r[k] for k in ("takma", "makespan_h", "heuristic_takma", "heuristic_makespan_h") if k in r}
+        if "bitis_h" in r:
+            skaler |= {f"bitis_h_{y}": b for y, b in zip(("CC2", "KOBRA_X", "U1"), r["bitis_h"])}
         satir.append({k: r[k] for k in ("instance", "label", "algo", "seed_index", "seed", "max_fes", "fes", "n",
                                         "lower_bound", "lower_bound_area", "heuristic_f", "heuristic_N",
                                         "best_f", "n_plates", "last_fill", "min_fill", "empty_area_mm2",

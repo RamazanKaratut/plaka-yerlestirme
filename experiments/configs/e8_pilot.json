@@ -1,0 +1,36 @@
+{
+ "name": "e8_pilot",
+ "description": "E8 bütçe pilotu: R4, seviye 1, ayarlı GA ve SA (sıcaklık E1 kabul oranıyla kalibre, tools/e8_sa_kalibre.py), 5 AYAR tohumu, 50 000 FE. Amaç ağırlıklı süre (w_takma 0,5 sa, w_plaka 0,25 sa).",
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25
+ },
+ "level": "rect",
+ "max_fes": 50000,
+ "n_runs": 5,
+ "seeds_file": "experiments/seeds_tuning.txt",
+ "instances": [
+  "instances/real/R4-karisik-siparis.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  }
+ },
+ "instance_params": {
+  "instances/real/R4-karisik-siparis.json": {
+   "SA": {
+    "t0": 4.362513,
+    "t_end": 0.01454171
+   }
+  }
+ },
+ "trace_points": 200
+}
