@@ -1,0 +1,67 @@
+instance,A,B,wilcoxon_W,p,A12(A<B),etki,p_holm,sonuc
+R4-karisik-siparis,GA,GA-siparis,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA,GA-takma60,171.0,0.21293285302817822,0.4777777777777778,ihmal edilebilir,0.6387985590845346,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA,GA-siparis-takma60,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA,GA-takma300,116.0,0.015460003167390823,0.6277777777777778,küçük,0.10822002217173576,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA,GA-siparis-takma300,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA,GA-CC2tek,44.0,2.6885420083999634e-05,0.14555555555555555,büyük,0.00043016672134399414,GA-CC2tek daha iyi
+R4-karisik-siparis,GA,GA-siparis-CC2tek,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA,GA-wY025,2.0,5.587935447692871e-09,0.04111111111111111,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA,GA-siparis-wY025,0.0,1.862645149230957e-09,0.97,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA,GA-wY1,0.0,1.862645149230957e-09,0.9966666666666667,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA daha iyi
+R4-karisik-siparis,GA-siparis,GA-takma60,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-siparis,GA-siparis-takma60,153.0,0.10483990423381329,0.45111111111111113,ihmal edilebilir,0.41935961693525314,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-siparis,GA-takma300,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-takma300 daha iyi
+R4-karisik-siparis,GA-siparis,GA-siparis-takma300,179.0,0.28008678182959557,0.5411111111111111,ihmal edilebilir,0.6387985590845346,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-siparis,GA-CC2tek,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis,GA-siparis-CC2tek,90.0,0.002560090273618698,0.2777777777777778,büyük,0.023040812462568283,GA-siparis-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis,GA-wY025,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-siparis,GA-siparis-wY025,0.0,1.862645149230957e-09,0.021111111111111112,büyük,1.2293457984924316e-07,GA-siparis-wY025 daha iyi
+R4-karisik-siparis,GA-siparis,GA-wY1,104.0,0.007111456245183945,0.31777777777777777,orta,0.05689164996147156,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-siparis,GA-siparis-wY1,0.0,1.862645149230957e-09,0.9955555555555555,büyük,1.2293457984924316e-07,GA-siparis daha iyi
+R4-karisik-siparis,GA-takma60,GA-siparis-takma60,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-takma60,GA-takma300,84.0,0.0015832837671041489,0.6444444444444445,orta,0.018999405205249786,GA-takma60 daha iyi
+R4-karisik-siparis,GA-takma60,GA-siparis-takma300,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-takma60,GA-CC2tek,77.0,0.0008718203753232956,0.24,büyük,0.011333664879202843,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-takma60,GA-siparis-CC2tek,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-takma60,GA-wY025,6.0,2.60770320892334e-08,0.12,büyük,4.954636096954346e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-takma60,GA-siparis-wY025,1.0,3.725290298461914e-09,0.9744444444444444,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-takma60,GA-wY1,1.0,3.725290298461914e-09,0.9966666666666667,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-takma60,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma60 daha iyi
+R4-karisik-siparis,GA-siparis-takma60,GA-takma300,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-takma300 daha iyi
+R4-karisik-siparis,GA-siparis-takma60,GA-siparis-takma300,127.0,0.029325857758522034,0.5833333333333334,küçük,0.1759551465511322,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-siparis-takma60,GA-CC2tek,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis-takma60,GA-siparis-CC2tek,84.0,0.0015832837671041489,0.29555555555555557,orta,0.018999405205249786,GA-siparis-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis-takma60,GA-wY025,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-takma60,GA-siparis-wY025,0.0,1.862645149230957e-09,0.027777777777777776,büyük,1.2293457984924316e-07,GA-siparis-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-takma60,GA-wY1,129.0,0.03272089920938015,0.3422222222222222,orta,0.1759551465511322,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-siparis-takma60,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-siparis-takma60 daha iyi
+R4-karisik-siparis,GA-takma300,GA-siparis-takma300,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma300 daha iyi
+R4-karisik-siparis,GA-takma300,GA-CC2tek,6.0,2.60770320892334e-08,0.07222222222222222,büyük,4.954636096954346e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-takma300,GA-siparis-CC2tek,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma300 daha iyi
+R4-karisik-siparis,GA-takma300,GA-wY025,1.0,3.725290298461914e-09,0.016666666666666666,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-takma300,GA-siparis-wY025,10.0,8.009374141693115e-08,0.9155555555555556,büyük,1.3615936040878296e-06,GA-takma300 daha iyi
+R4-karisik-siparis,GA-takma300,GA-wY1,0.0,1.862645149230957e-09,0.9911111111111112,büyük,1.2293457984924316e-07,GA-takma300 daha iyi
+R4-karisik-siparis,GA-takma300,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-takma300 daha iyi
+R4-karisik-siparis,GA-siparis-takma300,GA-CC2tek,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis-takma300,GA-siparis-CC2tek,59.0,0.0001528710126876831,0.23555555555555555,büyük,0.0022930651903152466,GA-siparis-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis-takma300,GA-wY025,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-takma300,GA-siparis-wY025,0.0,1.862645149230957e-09,0.01888888888888889,büyük,1.2293457984924316e-07,GA-siparis-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-takma300,GA-wY1,87.0,0.0020201820880174637,0.2688888888888889,büyük,0.020201820880174637,GA-wY1 daha iyi
+R4-karisik-siparis,GA-siparis-takma300,GA-siparis-wY1,0.0,1.862645149230957e-09,0.9944444444444445,büyük,1.2293457984924316e-07,GA-siparis-takma300 daha iyi
+R4-karisik-siparis,GA-CC2tek,GA-siparis-CC2tek,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-CC2tek,GA-wY025,70.0,0.00046010687947273254,0.23666666666666666,büyük,0.006441496312618256,GA-wY025 daha iyi
+R4-karisik-siparis,GA-CC2tek,GA-siparis-wY025,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-CC2tek,GA-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-CC2tek,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-CC2tek daha iyi
+R4-karisik-siparis,GA-siparis-CC2tek,GA-wY025,0.0,1.862645149230957e-09,0.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-CC2tek,GA-siparis-wY025,3.0,9.313225746154785e-09,0.04777777777777778,büyük,1.955777406692505e-07,GA-siparis-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-CC2tek,GA-wY1,216.0,0.7456546742469072,0.5244444444444445,ihmal edilebilir,0.7456546742469072,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-siparis-CC2tek,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-siparis-CC2tek daha iyi
+R4-karisik-siparis,GA-wY025,GA-siparis-wY025,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-wY025,GA-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-wY025,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-wY025,GA-wY1,3.0,9.313225746154785e-09,0.9233333333333333,büyük,1.955777406692505e-07,GA-siparis-wY025 daha iyi
+R4-karisik-siparis,GA-siparis-wY025,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-siparis-wY025 daha iyi
+R4-karisik-siparis,GA-wY1,GA-siparis-wY1,0.0,1.862645149230957e-09,1.0,büyük,1.2293457984924316e-07,GA-wY1 daha iyi

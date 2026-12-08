@@ -1,0 +1,3 @@
+instance,A,B,wilcoxon_W,p,A12(A<B),etki,p_holm,sonuc
+R4-karisik-siparis_p5,GA,GA-siparis,0.0,1.862645149230957e-09,1.0,büyük,1.862645149230957e-09,GA daha iyi
+R4-karisik-siparis_p8,GA,GA-siparis,0.0,1.862645149230957e-09,1.0,büyük,1.862645149230957e-09,GA daha iyi

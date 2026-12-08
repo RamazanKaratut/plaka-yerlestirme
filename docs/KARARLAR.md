@@ -373,3 +373,29 @@ f = M (sa) + 0,5·Y + 0,25·P.
 
 Ayrıca: `experiments/analyze.py` E8 özetlerinde eski E1 amaç açıklamasını yazıyordu; E8 koşularında doğru formülü
 yazacak şekilde düzeltildi (sayılar değişmedi).
+
+## 2026-12-08 — E8 adım 10: doğrulama ve duyarlılık
+
+**Doğrulama** (`python -m tools.e8_dogrula` → `results/e8_dogrulama/OZET.md`): R4 en iyi GA çözümünden plakalar
+parçaların çözümleyici konumlarıyla 3MF'e dizilip (parça başına ayrı nesne) slicer'da dilimlendi. Kuleli plakada her
+parça ilk rengine boyandı, model aynı renklerle hesaplandı.
+- Tek profilli plakalarda model ↔ slicer: CC2 tek renk −0,7 %, CC2 kuleli +0,3 % (değişim 295 / 296), Kobra X tek
+  renk +6,4 %, U1 kuleli +1,7 % (38 / 39). Toplama varsayımı ve kat dilimi kule modeli tutuyor.
+- Üç uyumsuzluk (adım 10b'de düzeltilecek):
+  1. Kobra X kuleli plakalar CLI'de "WipeTower çakışması" verdi. Kule ayak izi renk sayısıyla değişiyor
+     (2 renk: x 15–52, y 177–212; 4 renk: x 15–45, y 180–249); çözümleyicinin yasak bölgesi yalnız 4 renk ölçümü.
+     Kuleyi boş yere taşımak da çözmedi; ayak izi ölçüm koşullarından (küp) farklı.
+  2. U1'de Figür profiliyle iki parça çakıştı (ağaç destek parça kutusunun dışına taşıyor, aralık 3 mm).
+  3. Figür + dekor karışık plakada model parçaları kendi profilleriyle topluyor, slicer tek profil kullanıyor:
+     Dekor ile +1,7 / +21,5 %, Figür ile −18 % sapma.
+
+**Duyarlılık** (`python -m tools.e8_duyarlilik_ozet` → `results/e8_duyarlilik/DUYARLILIK.md`; R4, 30 tohum):
+renge göre gruplamanın siparişe göre gruplamaya kazancı her koşulda anlamlı (Holm p < 1e-7, A12 = 1):
+takma süresi 60 / 180 / 300 s → %13,0 / 12,8 / 12,1; w_Y 0,25 / 0,5 / 1 → %11,4 / 12,8 / 11,7; palet 5 / 8 / 13 →
+%24,2 / 14,8 / 12,8 (az renkte gruplama daha çok kazandırıyor: P 11 ↔ 64); CC2 tek yuvalı → %13,9.
+CC2 tek yuvalı iken f daha iyi (104,2 ↔ 107,8): CC2'nin kule değişimi pahalı (100 s), kısıt onu çok renkten
+uzak tutuyor; 4 yuvalı serbest aramada GA bunu kendiliğinden bulamıyor → yazıcı başına "kule izni" de bir karar
+olabilir (gelecek çalışma).
+
+**Tohumlu GA (GA-T)**: R5'te anlamlı iyi (84,8 → 83,0, p_holm 0,02), R3'te sezgiselin değerine (15,70) ulaşıyor
+(p_holm 1e-4), R1/R2/R4'te fark yok. Tohumlamak zarar vermiyor.
