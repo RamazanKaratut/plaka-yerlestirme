@@ -292,3 +292,30 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
     kahverengi, siyah.
   - Üç yazıcı da başta 1 beyaz, 2 siyah, 3 ten, 4 kırmızı yuvalarıyla başlar.
   - Makara değiştirme 180 s.
+
+## 2026-12-08 — E8 adım 1–2: renk değişimi süresi ve renk kimliği
+
+- **Renk değişimi süresi** (`python -m tools.renk_degisim_olc` → `results/renk_degisim/*.json`): kule ölçümündeki
+  2 × 2 küplü 3MF, aynı geometri, tek renk (dört küp aynı filament, kule yok) ve 4 renk (kuleli, katman başına 3
+  değişim) dilimlendi; Yula-Dekor düzleştirilmiş profil (sure_olc ile aynı). Değişim başına süre =
+  (t_4renk − t_tek) / G-code'daki takım değişimi sayısı:
+
+  | yazıcı | 40 mm | 120 mm | kullanılan |
+  |---|---|---|---|
+  | CC2 | 100,3 s | 100,3 s | 100,3 s |
+  | Kobra X | 55,6 s | 55,4 s | 55,5 s |
+  | U1 | 15,2 s | 15,1 s | 15,1 s |
+
+  İki yükseklik arasındaki fark ≤ %1 → değişim başına sabit süre (doğrusal model) yeterli. U1 takım değiştiricili
+  (4 kafa) olduğu için çok hızlı; CC2'de slicer'ın yükleme süresi tek başına 51 s. Bu, E8'de yazıcı seçimini
+  anlamlı kılar: çok renkli plaka U1'de ~7 kat ucuz. `sureler.json`'a `renk_degisim_s` ve `filament_takma_s` (180)
+  eklendi.
+- **Ölçüm tuzakları (Kobra X):** Anycubic her renk değişimi bloğuna (`FLUSH_START…FLUSH_END`) birikimli ara süre
+  satırı yazar ve dosya sonunda normal / sessiz / spor üç süre verir. Süre = bloklar dışındaki son **normal mod**
+  satırı (sure_olc'un okuduğu değerle aynı).
+- **Renk kimliği** (`python -m tools.renk_ata`): R1–R5'te her parça kaydına kopya başına `renkler` ve `siparis`
+  listesi eklendi (eski alanlar aynı; E1–E9 sonuçları etkilenmez). Palet sırası beyaz, siyah, ten, kırmızı, gri,
+  sarı, turuncu, pembe, açık mavi, mavi, lacivert, yeşil, kahverengi; ilk dördü 3 kat ağırlıklı; çok renkli figürde
+  ten + siyah zorunlu; aynı siparişteki aynı tür aynı renk. Sipariş: R4 `meta.siparisler`, R5 8 sipariş × her türden
+  1, R1–R3 her tür {1,1,1,2,2,3,4,5} büyüklüğünde sahte siparişlere bölündü. Tohum 20261208 (+ set adı).
+  Sonuç: R1 53 sipariş (15 çok renkli kopya), R2 55 (10), R3 37 (0), R4 60 (34), R5 8 (48).

@@ -1,0 +1,50 @@
+{
+ "yazici": "KOBRA_X",
+ "islem": "Yula-Dekor (düzleştirilmiş)",
+ "kule_ek_ayar": {
+  "wipe_tower_x": [
+   "15"
+  ],
+  "wipe_tower_y": [
+   "185"
+  ]
+ },
+ "olcum": {
+  "40mm": {
+   "tek": {
+    "cikis_kodu": 0,
+    "sure_s": 5413.0,
+    "takim_degisimi": 0,
+    "katman": 200
+   },
+   "renkli": {
+    "cikis_kodu": 0,
+    "sure_s": 38798.0,
+    "takim_degisimi": 600,
+    "katman": 200
+   },
+   "fark_s": 33385.0,
+   "degisim_basina_s": 55.64,
+   "katman_basina_degisim": 3.0
+  },
+  "120mm": {
+   "tek": {
+    "cikis_kodu": 0,
+    "sure_s": 15231.0,
+    "takim_degisimi": 0,
+    "katman": 600
+   },
+   "renkli": {
+    "cikis_kodu": 0,
+    "sure_s": 114975.0,
+    "takim_degisimi": 1800,
+    "katman": 600
+   },
+   "fark_s": 99744.0,
+   "degisim_basina_s": 55.41,
+   "katman_basina_degisim": 3.0
+  }
+ },
+ "renk_degisim_s": 55.52,
+ "yukseklikler_arasi_fark_yuzde": 0.4
+}

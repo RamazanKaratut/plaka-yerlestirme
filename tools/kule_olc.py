@@ -82,15 +82,16 @@ def kup_stl(yol: Path, a: float, h: float) -> None:
     yol.write_bytes(bytes(b))
 
 
-def kup_3mf(yol: Path, a: float, h: float, cx: float, cy: float, proje_ek: dict | None = None) -> None:
+def kup_3mf(yol: Path, a: float, h: float, cx: float, cy: float, proje_ek: dict | None = None,
+            kod: tuple[str, ...] = ("4", "8", "0C", "1C")) -> None:
     """2 × 2 dizilmiş 4 küp (aralarında 15 mm), plaka ortasında. Tek nesne; her küpün üçgenleri ayrı filamente boyalı
     (Bambu/Orca çok renk boyama kodu paint_color: 1 → "4", 2 → "8", 3 → "0C", 4 → "1C"). ElegooSlicer nesne başına
-    extruder bilgisini komut satırında okumadığı için atölyedeki boyalı 3MF'lerin biçimi kullanılır."""
+    extruder bilgisini komut satırında okumadığı için atölyedeki boyalı 3MF'lerin biçimi kullanılır. ``kod`` küp başına
+    boya kodudur; dördü aynı verilirse aynı geometri tek filamentle basılır (renk değişimi ölçümünde tek renk koşulu)."""
     import zipfile
     t = a / 2; s = a / 2 + 7.5
     F = [(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6),
          (1, 3, 5), (3, 7, 5)]
-    kod = ("4", "8", "0C", "1C")
     vx, tr = [], []
     for k, (ox, oy) in enumerate(((-s, -s), (s, -s), (-s, s), (s, s))):
         b0 = len(vx)

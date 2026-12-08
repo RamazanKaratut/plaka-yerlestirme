@@ -1,0 +1,43 @@
+{
+ "yazici": "CC2",
+ "islem": "Yula-Dekor (düzleştirilmiş)",
+ "kule_ek_ayar": {},
+ "olcum": {
+  "40mm": {
+   "tek": {
+    "cikis_kodu": 0,
+    "sure_s": 5065.0,
+    "takim_degisimi": 0,
+    "katman": 200
+   },
+   "renkli": {
+    "cikis_kodu": 0,
+    "sure_s": 65249.0,
+    "takim_degisimi": 600,
+    "katman": 200
+   },
+   "fark_s": 60184.0,
+   "degisim_basina_s": 100.31,
+   "katman_basina_degisim": 3.0
+  },
+  "120mm": {
+   "tek": {
+    "cikis_kodu": 0,
+    "sure_s": 14157.0,
+    "takim_degisimi": 0,
+    "katman": 600
+   },
+   "renkli": {
+    "cikis_kodu": 0,
+    "sure_s": 194604.0,
+    "takim_degisimi": 1800,
+    "katman": 600
+   },
+   "fark_s": 180447.0,
+   "degisim_basina_s": 100.25,
+   "katman_basina_degisim": 3.0
+  }
+ },
+ "renk_degisim_s": 100.28,
+ "yukseklikler_arasi_fark_yuzde": 0.1
+}

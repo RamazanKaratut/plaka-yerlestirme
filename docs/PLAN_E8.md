@@ -3,12 +3,12 @@
 Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararları" ve "2026-12-07 (gece) — E8 renk gruplama"
 (öğrenci onaylı). Bu dosya yalnız sırayla yapılacak işleri tutar; biten adımın kutusu işaretlenir.
 
-## Durum (2026-12-07 gece)
+## Durum (2026-12-08)
 
 - [x] Parça × yazıcı baskı süresi: `tools/sure_olc.py` → `instances/real/sureler.json` (243 × 3, hazırlık dahil;
   c56d81e).
-- [ ] 1. Renk değişimi süresi (kule) + filament takma süresi
-- [ ] 2. Renk kimliği (hangi parça hangi filament)
+- [x] 1. Renk değişimi süresi (kule) + filament takma süresi: CC2 100,3 s, Kobra X 55,5 s, U1 15,1 s; takma 180 s
+- [x] 2. Renk kimliği (hangi parça hangi filament): `tools/renk_ata.py`, R1–R5'e `renkler` + `siparis`
 - [ ] 3. Süre ve amaç modeli
 - [ ] 4. Kromozom ve operatörler
 - [ ] 5. Çözümleyici: yazıcı → renk grubu → plaka → plaka sırası
@@ -118,4 +118,4 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - Sınırlılıklar: toplama varsayımı, en kötü durum kule değişimi, sentetik renk ataması, K-GAZ-011 voksel onarımı.
 
 ## Açık soru yok
-Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 1.
+Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 3.

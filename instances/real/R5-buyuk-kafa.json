@@ -6,7 +6,27 @@
  "margin": 3.0,
  "meta": {
   "generator": "tools.gercek_setler",
-  "kaynak": "instances/real/katalog.json"
+  "kaynak": "instances/real/katalog.json",
+  "renk": {
+   "uretici": "tools.renk_ata",
+   "tohum": 20261208,
+   "palet": [
+    "beyaz",
+    "siyah",
+    "ten",
+    "kırmızı",
+    "gri",
+    "sarı",
+    "turuncu",
+    "pembe",
+    "açık mavi",
+    "mavi",
+    "lacivert",
+    "yeşil",
+    "kahverengi"
+   ],
+   "sik_agirlik": 3.0
+  }
  },
  "parts": [
   {
@@ -343,6 +363,58 @@
       1.0
      ]
     ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "siyah",
+     "ten",
+     "kahverengi"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "gri"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kırmızı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kırmızı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "pembe"
+    ],
+    [
+     "siyah",
+     "ten",
+     "lacivert"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ]
    ]
   },
   {
@@ -434,6 +506,58 @@
       26.75,
       0.0
      ]
+    ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "siyah",
+     "ten",
+     "gri"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "gri"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "mavi"
+    ],
+    [
+     "siyah",
+     "ten",
+     "yeşil"
+    ],
+    [
+     "siyah",
+     "ten",
+     "pembe"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kahverengi"
     ]
    ]
   },
@@ -534,6 +658,58 @@
       28.75,
       0.25
      ]
+    ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "siyah",
+     "ten",
+     "kahverengi"
+    ],
+    [
+     "siyah",
+     "ten",
+     "lacivert"
+    ],
+    [
+     "siyah",
+     "ten",
+     "sarı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "lacivert"
+    ],
+    [
+     "siyah",
+     "ten",
+     "gri"
+    ],
+    [
+     "siyah",
+     "ten",
+     "yeşil"
+    ],
+    [
+     "siyah",
+     "ten",
+     "mavi"
+    ],
+    [
+     "siyah",
+     "ten",
+     "açık mavi"
     ]
    ]
   },
@@ -738,6 +914,58 @@
       26.25,
       1.75
      ]
+    ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "siyah",
+     "ten",
+     "açık mavi"
+    ],
+    [
+     "siyah",
+     "ten",
+     "gri"
+    ],
+    [
+     "siyah",
+     "ten",
+     "yeşil"
+    ],
+    [
+     "siyah",
+     "ten",
+     "sarı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "lacivert"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "sarı"
     ]
    ]
   },
@@ -1167,6 +1395,58 @@
       88.5
      ]
     ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "siyah",
+     "ten",
+     "açık mavi"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "gri"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kahverengi"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kahverengi"
+    ],
+    [
+     "siyah",
+     "ten",
+     "yeşil"
+    ],
+    [
+     "siyah",
+     "ten",
+     "sarı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "mavi"
+    ]
    ]
   },
   {
@@ -1327,6 +1607,58 @@
       0.0
      ]
     ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "siyah",
+     "ten",
+     "mavi"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kırmızı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "mavi"
+    ],
+    [
+     "beyaz",
+     "siyah",
+     "ten"
+    ],
+    [
+     "siyah",
+     "ten",
+     "yeşil"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kırmızı"
+    ],
+    [
+     "siyah",
+     "ten",
+     "kırmızı"
+    ]
    ]
   },
   {
@@ -1462,6 +1794,42 @@
       7.25,
       0.75
      ]
+    ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "turuncu"
+    ],
+    [
+     "kırmızı"
+    ],
+    [
+     "kırmızı"
+    ],
+    [
+     "gri"
+    ],
+    [
+     "pembe"
+    ],
+    [
+     "siyah"
+    ],
+    [
+     "mavi"
+    ],
+    [
+     "siyah"
     ]
    ]
   },
@@ -1674,6 +2042,42 @@
       31.0,
       0.25
      ]
+    ]
+   ],
+   "siparis": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ],
+   "renkler": [
+    [
+     "turuncu"
+    ],
+    [
+     "kahverengi"
+    ],
+    [
+     "turuncu"
+    ],
+    [
+     "kırmızı"
+    ],
+    [
+     "beyaz"
+    ],
+    [
+     "ten"
+    ],
+    [
+     "siyah"
+    ],
+    [
+     "kahverengi"
     ]
    ]
   }
