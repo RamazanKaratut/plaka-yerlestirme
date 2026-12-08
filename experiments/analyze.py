@@ -237,8 +237,13 @@ def analyze(out: Path) -> None:
             plot_diversity(div, inst, out)
     goster = ozet[["instance", "algo", "f_mean", "f_std", "f_median", "f_best", "f_worst", "N_mean", "N_best",
                    "N_worst", "LB", "sezgisel_f", "sezgisel_N", "son_plaka_doluluk_mean", "sure_s_mean"]]
-    md = [f"# {out.name} — özet", "", "f = N + (1 − Σu²/N); küçük iyi. N = plaka sayısı, LB = boşluklu alan alt sınırı, "
-          "sezgisel = alan azalan sıra + BLF (1 çözüm, referans).", "",
+    if "makespan_h" in runs.columns:  # E8: amaç ağırlıklı süre, N = plaka sayısı P
+        aciklama = ("f = M (sa) + 0,5·Y + 0,25·P; küçük iyi. M = en geç biten yazıcı, Y = filament takma, N = P = plaka "
+                    "sayısı, LB = alan alt sınırı, sezgisel = LPT + renk (1 çözüm, referans).")
+    else:
+        aciklama = ("f = N + (1 − Σu²/N); küçük iyi. N = plaka sayısı, LB = boşluklu alan alt sınırı, "
+                    "sezgisel = alan azalan sıra + BLF (1 çözüm, referans).")
+    md = [f"# {out.name} — özet", "", aciklama, "",
           _md(goster), "", "## Eşleşmiş testler (Wilcoxon, aynı tohumlar), Holm düzeltmesi ve Vargha–Delaney A12", "",
           "p_holm: aynı örnekteki bütün ikili karşılaştırmalar üzerinden Holm düzeltmeli p.", "",
           _md(testler) if len(testler) else "(tek algoritma)", ""]

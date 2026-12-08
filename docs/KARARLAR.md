@@ -348,3 +348,28 @@ GA k=2 ve k=8, 10 tohum, 30 bin FE, 4 örnek. Bulgular:
   ayarlı parametreleri aynen kullanılır; yazıcı geni için tek biçimli çaprazlama + gen başına 1/m mutasyon.
 - **Koşucu:** yapılandırmada `"problem": "e8"`, `"e8": {...}` (mod, ağırlıklar, yuva, takma_s), örnek başına
   parametre `"instance_params"`. Her plaka kendi türünde (yazıcı, kuleli/kulesiz) bağımsız doğrulanır.
+
+## 2026-12-08 — E8 adım 9: ana deney sonuçları (seviye 1: 1050 koşu, seviye 2: 450 koşu)
+
+Kaynak `results/e8_karsilastirma/OZET.md` (`python -m tools.e8_karsilastir`); R1–R5 × 30 tohum, 20 000 FE,
+f = M (sa) + 0,5·Y + 0,25·P.
+
+1. **Renge göre gruplama, siparişe göre gruplamadan her örnekte daha iyi** (f %12–33 düşük; Holm p < 1e-7, A12 = 1).
+   Kazancın çoğu plaka sayısından gelir: P %63–76 az (R4: 72 → 22). Y R1/R4/R5'te anlamlı az, R2/R3'te fark yok.
+   M R1–R3'te aynı (yazıcılar zaten dengeli), R4'te %2,5, R5'te %28 kısa.
+2. **Üç yazıcıyı birlikte kullanmak tek yazıcıdan %46–83 iyi.** Tek yazıcı daha az plaka ve takma ister (iş tek
+   yerde toplanır) ama M 2–6 kat uzar; amaç ağırlıklarıyla bu kazanılmaz. Tek yazıcılar arasında U1 > Kobra X > CC2
+   (kule değişim süresi sırasıyla 15 / 56 / 100 s).
+3. **GA ≈ SA.** Friedman sıralarında R1, R3, R4'te GA; R2, R5'te SA önde. Eşli testte GA R1 ve R4'te anlamlı iyi
+   (%3), SA R5'te anlamlı iyi (%2–3, seviye 2'de daha belirgin). İkisi de RS'den ve LPT + renk sezgiselinden iyi
+   (R4: 145,6 → 107,8, %26); yalnız R3'te sezgisel (15,70) GA/SA ortalamasından (15,9) biraz iyi. E8'de GA
+   sezgiselle tohumlanmadı (`seed_heuristic` kapalı, rastgele başlangıç); R3 az renkli ve sezgisel orada zaten
+   iyi. Tohumlu GA (GA-T) adım 10'da denenebilir.
+4. **Seviye (dikdörtgen ↔ çokgen) etkisi yok**: hiçbir algoritma/örnekte anlamlı fark yok (Holm p ≥ 0,98).
+   Sebep: E8'de plaka sayısını geometri değil renk belirliyor (alan alt sınırı 3–6 plaka, çözümler 9–22).
+   E9'da çokgen dizilim plaka azaltıyordu; burada plakalar renk yüzünden zaten seyrek dolu.
+5. Sınırlılıklar (adım 10–11'de raporlanacak): renk ataması sentetik, filament takma 180 s sabit, kule süresi
+   kat-dilim modeliyle tahmin; tam dilimleme doğrulaması henüz yapılmadı.
+
+Ayrıca: `experiments/analyze.py` E8 özetlerinde eski E1 amaç açıklamasını yazıyordu; E8 koşularında doğru formülü
+yazacak şekilde düzeltildi (sayılar değişmedi).
