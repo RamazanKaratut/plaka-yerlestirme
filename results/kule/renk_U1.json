@@ -1,0 +1,178 @@
+{
+ "yazici": "U1",
+ "kule_ek": {},
+ "olcum": [
+  {
+   "renk": 2,
+   "h": 20.0,
+   "kule": true,
+   "segment": 38462,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.1,
+    44.22
+   ],
+   "y": [
+    215.1,
+    247.33
+   ],
+   "z_max": 20.05
+  },
+  {
+   "renk": 2,
+   "h": 60.0,
+   "kule": true,
+   "segment": 112108,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.1,
+    44.26
+   ],
+   "y": [
+    215.1,
+    247.38
+   ],
+   "z_max": 60.05
+  },
+  {
+   "renk": 2,
+   "h": 120.0,
+   "kule": true,
+   "segment": 222582,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.1,
+    44.28
+   ],
+   "y": [
+    215.1,
+    247.38
+   ],
+   "z_max": 120.05
+  },
+  {
+   "renk": 3,
+   "h": 20.0,
+   "kule": true,
+   "segment": 40993,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.09,
+    50.99
+   ],
+   "y": [
+    215.09,
+    254.19
+   ],
+   "z_max": 20.05
+  },
+  {
+   "renk": 3,
+   "h": 60.0,
+   "kule": true,
+   "segment": 119556,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.09,
+    51.03
+   ],
+   "y": [
+    215.09,
+    254.24
+   ],
+   "z_max": 60.05
+  },
+  {
+   "renk": 3,
+   "h": 120.0,
+   "kule": true,
+   "segment": 237394,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.09,
+    51.05
+   ],
+   "y": [
+    215.09,
+    254.25
+   ],
+   "z_max": 120.05
+  },
+  {
+   "renk": 4,
+   "h": 20.0,
+   "kule": true,
+   "segment": 42011,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.09,
+    55.5
+   ],
+   "y": [
+    215.11,
+    260.18
+   ],
+   "z_max": 20.05
+  },
+  {
+   "renk": 4,
+   "h": 60.0,
+   "kule": true,
+   "segment": 122703,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.09,
+    55.55
+   ],
+   "y": [
+    215.11,
+    260.22
+   ],
+   "z_max": 60.05
+  },
+  {
+   "renk": 4,
+   "h": 120.0,
+   "kule": true,
+   "segment": 243735,
+   "uzun_ayiklanan": 0,
+   "kume_sayisi": 1,
+   "kule_payi": 1.0,
+   "x": [
+    10.09,
+    55.56
+   ],
+   "y": [
+    215.11,
+    260.23
+   ],
+   "z_max": 120.05
+  }
+ ],
+ "birlesim": {
+  "x": [
+   10.09,
+   55.56
+  ],
+  "y": [
+   215.09,
+   260.23
+  ]
+ }
+}

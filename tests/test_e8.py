@@ -157,3 +157,40 @@ def test_komsuluk_yazici_hamleleri(veri):
             assert len(set(y.asg[np.flatnonzero(y.asg != x.asg)].tolist())) <= 1
             degisen += int((y.asg != x.asg).any())
     assert degisen > 0
+
+
+# --- adım 10b: modeli slicer'a uydurma ----------------------------------------------------------------------------
+
+@pytest.mark.parametrize("level", ["rect", "poly"])
+def test_10b_tek_profil_zarf_ve_kule_yasak(level):
+    """tek_profil: figür ve dekor aynı plakada değil; destek_pay: figür zarfı büyür; kule_yasak: yeni bölgeye girilmez
+    ve plaka denetimi yeni bölgeyle geçer."""
+    yasak = [10.0, 170.0, 60.0, 255.0]
+    v0 = load_e8(R["R4-karisik-siparis"])
+    v = load_e8(R["R4-karisik-siparis"], destek_pay=4.0)
+    fig = np.array([p.startswith("K-FIG-") for p in v.inst.part_ids])
+    assert np.allclose(v.inst.w[fig], v0.inst.w[fig] + 8) and np.allclose(v.inst.w[~fig], v0.inst.w[~fig])
+    pr = E8Problem(v, 10, level, tek_profil=True, kule_yasak={"KOBRA_X": yasak})
+    for x in _cozumler(pr, 4):
+        lay = pr.decode(x)
+        for k in range(lay.n_plates):
+            assert len(set(fig[lay.plate == k])) == 1
+            o = lay.plakalar[k]
+            if o["yazici"] == "KOBRA_X" and o["kule"]:
+                idx = np.flatnonzero(lay.plate == k)
+                if level == "poly":   # çokgende kutu değil gerçek ayak izi
+                    from shapely.geometry import box
+                    assert not any(g.intersects(box(*yasak)) for g in pr.decoder.geometries(lay, idx))
+                else:
+                    for i in idx:
+                        assert not (lay.x[i] < yasak[2] and lay.x[i] + lay.w[i] > yasak[0] and
+                                    lay.y[i] < yasak[3] and lay.y[i] + lay.d[i] > yasak[1])
+        assert _plaka_denetimi(pr, lay) == []
+
+
+def test_10b_varsayilan_eski_sonucu_korur(veri):
+    """Yeni seçenekler kapalıyken (varsayılan) çözümleyici eski E8 ile aynı."""
+    v = veri["R4-karisik-siparis"]
+    a, b = E8Problem(v, 10, "rect"), E8Problem(v, 10, "rect", tek_profil=False, kule_yasak=None)
+    for x in _cozumler(a, 3):
+        assert a.decode(x).objective == b.decode(x).objective

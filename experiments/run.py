@@ -56,7 +56,8 @@ def run_one_e8(job: dict) -> dict:
     from problem.decoder_rect import Layout
     from problem.problem_e8 import E8Problem
     e8 = dict(job.get("e8") or {})
-    veri = load_e8(KOK / job["instance"], yuva=e8.pop("yuva", None), takma_s=e8.pop("takma_s", None))
+    veri = load_e8(KOK / job["instance"], yuva=e8.pop("yuva", None), takma_s=e8.pop("takma_s", None),
+                   destek_pay=e8.pop("destek_pay", 0.0))
     problem = E8Problem(veri, job["max_fes"], job["level"], **e8)
     rng = np.random.default_rng(job["seed"])
     log: dict = {}

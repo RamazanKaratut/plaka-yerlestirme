@@ -34,7 +34,7 @@ import numpy as np
 
 from .decoder_poly import PolyDecoder, _bl_ara, _koy, _Plaka, rotated
 from .decoder_rect import EPS, RectDecoder, _bl_position
-from .instance import PLATES, Instance, load_instance
+from .instance import PLATES, Instance, Plate, load_instance
 
 KOK = Path(__file__).resolve().parents[1]
 YAZICILAR = ("CC2", "KOBRA_X", "U1")
@@ -64,11 +64,35 @@ class E8Veri:
         return self.inst.n
 
 
+def destek_zarfi(inst: Instance, pay: float) -> Instance:
+    """Figür (K-FIG-*) parçalarının ayak izini her yönde ``pay`` mm büyütür (Yula-Figur ağaç desteği parça kutusunun
+    dışına taşar; adım 10b ölçümü results/destek_pay). Parça zarfın içinde (pay, pay) ofsetle durur; gerçek alan
+    (doluluk için) değişmez."""
+    if pay <= 0:
+        return inst
+    fig = np.array([pid.startswith("K-FIG-") for pid in inst.part_ids])
+    w = inst.w + 2 * pay * fig
+    d = inst.d + 2 * pay * fig
+    polys = None
+    if inst.polys is not None:
+        from shapely.geometry import Polygon
+        from shapely.ops import unary_union
+        polys = []
+        for f, rings in zip(fig, inst.polys):
+            if not f:
+                polys.append(rings); continue
+            g = unary_union([Polygon(r) for r in rings]).buffer(pay, join_style=2)
+            parca = getattr(g, "geoms", [g])
+            polys.append([[(float(x) + pay, float(y) + pay) for x, y in q.exterior.coords] for q in parca])
+    return Instance(inst.name, inst.plate, inst.gap, inst.margin, w, d, inst.h, inst.area, inst.part_ids,
+                    inst.description, dict(inst.meta), polys)
+
+
 def load_e8(path: str | Path, sureler: str | Path | None = None, yuva: dict | None = None,
-            takma_s: float | None = None) -> E8Veri:
-    """Örnek (renkler + siparis alanlı, tools/renk_ata.py) + sureler.json → E8 verisi."""
+            takma_s: float | None = None, destek_pay: float = 0.0) -> E8Veri:
+    """Örnek (renkler + siparis alanlı, tools/renk_ata.py) + sureler.json → E8 verisi. destek_pay: figür zarfı (mm)."""
     path = Path(path)
-    inst = load_instance(path)
+    inst = destek_zarfi(load_instance(path), float(destek_pay))
     veri = json.loads(path.read_text(encoding="utf-8"))
     renk, sip = [], []
     for p in veri["parts"]:
@@ -178,6 +202,7 @@ class _Plaka8:
     takilan: list = field(default_factory=list)     # [(yuva no 1.., renk), ...]
     degisim: int = 0                                # kule renk değişimi sayısı (kat dilimi modeli)
     siparis: str | None = None                      # mod="siparis"te plakanın siparişi
+    profil: bool | None = None                      # tek_profil'de plakanın işlem profili (True = figür)
     yuvalar: tuple = ()                             # baskı anındaki yuva dizilimi
 
 
@@ -202,10 +227,14 @@ class E8Layout:
 
 class E8Decoder:
     def __init__(self, veri: E8Veri, level: str = "rect", mod: str = "renk", sabit_yazici: str | None = None,
-                 w_takma: float = 0.5, w_plaka: float = 0.25):
+                 w_takma: float = 0.5, w_plaka: float = 0.25, tek_profil: bool = False,
+                 kule_yasak: dict | None = None):
         """mod="renk": renge göre gruplama (öğrencinin yöntemi). mod="siparis": bugünkü atölye yöntemi, plaka yalnız
         kendi siparişinin parçalarını alır (sipariş içinde aynı renk kuralları). sabit_yazici: tek yazıcı kıyası;
         yazıcı geni yok sayılır, her kalem o yazıcıya (uygun değilse onarımla sıradakine)."""
+        # tek_profil (adım 10b): figür (Yula-Figur) ve diğer parçalar (Yula-Dekor) aynı plakaya girmez; slicer bir
+        # plakayı tek işlem profiliyle dilimler. kule_yasak: {"KOBRA_X": [x0, y0, x1, y1], ...} kuleli plakanın kule
+        # yasak bölgesini ölçülen ayak izi birleşimiyle değiştirir (results/kule/renk_*.json).
         if mod not in ("renk", "siparis"):
             raise ValueError(f"bilinmeyen mod: {mod}")
         self.veri, self.level, self.mod = veri, level, mod
@@ -216,10 +245,16 @@ class E8Decoder:
         self.paket = {}
         for p, ad in enumerate(veri.yazicilar):
             for kule in (False, True):
-                self.paket[(p, kule)] = PAKET[level](inst.with_plate(PLATES[ad + ("_KULE" if kule else "")]))
+                pl = PLATES[ad + ("_KULE" if kule else "")]
+                if kule and kule_yasak and ad in kule_yasak:
+                    sabit = tuple(f for f in PLATES[ad].forbidden)
+                    pl = Plate(pl.name, pl.width, pl.depth, pl.height, sabit + (tuple(map(float, kule_yasak[ad])),))
+                self.paket[(p, kule)] = PAKET[level](inst.with_plate(pl))
         self.rotations = self.paket[(0, False)].d.rotations
         self.renkset = [frozenset(r) for r in veri.renk]
         self.cok = np.array([len(r) > 1 for r in veri.renk])
+        self.tek_profil = bool(tek_profil)
+        self.figur = np.array([pid.startswith("K-FIG-") for pid in inst.part_ids])
         # kopya × yazıcı uygunluğu: çok renk → kuleli plakaya sığar ve renk ≤ yuva; tek renk → kulesiz plakaya sığar
         U = np.zeros((inst.n, Y), bool)
         for p, ad in enumerate(veri.yazicilar):
@@ -252,6 +287,7 @@ class E8Decoder:
         asg = self.onar(asg if self.sabit is None else np.full(len(v.kalemler), self.sabit))
         yaz = asg[v.kalem]
         sip = v.siparis if self.mod == "siparis" else [None] * n
+        prof = list(self.figur) if self.tek_profil else [None] * n
         px = np.empty(n); py = np.empty(n); rot_eff = np.asarray(rot, np.int8).copy()
         plaka_of: list = [None] * n
         plakalar: list[list[_Plaka8]] = [[] for _ in v.yazicilar]
@@ -265,7 +301,7 @@ class E8Decoder:
                 if pos is not None:
                     break
             else:
-                pl = _Plaka8(p, kule, set(renk), pk.yeni(), siparis=sip[i])
+                pl = _Plaka8(p, kule, set(renk), pk.yeni(), siparis=sip[i], profil=prof[i])
                 plakalar[p].append(pl)
                 pos = pk.dene(pl.st, i, r, yeni=True)
             pl.renk |= renk
@@ -278,14 +314,15 @@ class E8Decoder:
             if self.cok[i]:
                 p, C = int(yaz[i]), self.renkset[i]
                 lim = v.yuva[v.yazicilar[p]]
-                koy(i, (pl for pl in plakalar[p] if pl.kule and pl.siparis == sip[i] and len(pl.renk | C) <= lim),
+                koy(i, (pl for pl in plakalar[p] if pl.kule and pl.siparis == sip[i] and pl.profil == prof[i]
+                            and len(pl.renk | C) <= lim),
                     True, C)
         for i in perm:
             if not self.cok[i]:
                 p, C = int(yaz[i]), self.renkset[i]
                 c = next(iter(C))
-                koy(i, [pl for pl in plakalar[p] if pl.kule and pl.siparis == sip[i] and c in pl.renk] +
-                    [pl for pl in plakalar[p] if not pl.kule and pl.siparis == sip[i] and c in pl.renk], False, C)
+                ayni = [pl for pl in plakalar[p] if pl.siparis == sip[i] and pl.profil == prof[i] and c in pl.renk]
+                koy(i, [pl for pl in ayni if pl.kule] + [pl for pl in ayni if not pl.kule], False, C)
 
         # süreler, plaka sırası, filament takma
         bitis = np.zeros(len(v.yazicilar))
@@ -382,8 +419,8 @@ class E8Decoder:
         o = lay.plakalar[k]
         idx = np.flatnonzero(lay.plate == k)
         inst = self.veri.inst
-        ad = o["yazici"] + ("_KULE" if o["kule"] else "")
-        alt = Instance(f"{inst.name}#{k}", PLATES[ad], inst.gap, inst.margin, inst.w[idx], inst.d[idx],
+        plaka = self.paket[(self.veri.yazicilar.index(o["yazici"]), bool(o["kule"]))].inst.plate  # kule_yasak dahil
+        alt = Instance(f"{inst.name}#{k}", plaka, inst.gap, inst.margin, inst.w[idx], inst.d[idx],
                        inst.h[idx], inst.area[idx], [inst.part_ids[i] for i in idx], "", {},
                        None if inst.polys is None else [inst.polys[i] for i in idx])
         return alt, idx

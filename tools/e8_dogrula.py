@@ -135,7 +135,7 @@ def dilimle(yazici: str, islem: str, d: Path, parcalar: list, kuleli: bool, kule
         g.unlink()
     plaka_3mf(d / "plaka.3mf", parcalar, {**{k: p[k] for k in KULE_ANAHTAR if k in p}, **ek})
     cmd = [Y["exe"], "--load-settings", f"{M};{P}", "--load-filaments", ";".join([F] * 4),
-           "--slice", "0", "--outputdir", d.as_posix(), "plaka.3mf"]
+           "--arrange", "0", "--orient", "0", "--slice", "0", "--outputdir", d.as_posix(), "plaka.3mf"]
     with open(d / "log.txt", "w", encoding="utf-8") as lg:
         kod = subprocess.run(cmd, cwd=d, stdout=lg, stderr=subprocess.STDOUT, timeout=3600).returncode
     g = sorted(d.glob("*.gcode"))
