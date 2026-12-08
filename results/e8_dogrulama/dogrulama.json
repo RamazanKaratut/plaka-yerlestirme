@@ -1,0 +1,342 @@
+{
+ "ornek": "instances/real/R4-karisik-siparis.json",
+ "tohum": 3438576195,
+ "f": 103.00242222222221,
+ "plakalar": [
+  {
+   "yazici": "CC2",
+   "kule": false,
+   "plaka": 1,
+   "tohum": 3438576195,
+   "parca": 7,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "siyah"
+   ],
+   "model_s": 23535.0,
+   "cozumleyici_s": 23535.0,
+   "model_degisim": 0,
+   "cikis_kodu": 0,
+   "sure_s": 23710.0,
+   "takim_degisimi": 0,
+   "katman": 150,
+   "hata_yuzde": -0.7
+  },
+  {
+   "yazici": "CC2",
+   "kule": true,
+   "plaka": 7,
+   "tohum": 3438576195,
+   "parca": 12,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "mavi",
+    "sarı"
+   ],
+   "cozumleyici_renk": [
+    "mavi",
+    "sarı"
+   ],
+   "model_s": 67820.6,
+   "cozumleyici_s": 67820.6,
+   "model_degisim": 295,
+   "cikis_kodu": 0,
+   "sure_s": 67610.0,
+   "takim_degisimi": 296,
+   "katman": 400,
+   "hata_yuzde": 0.3
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": false,
+   "plaka": 6,
+   "tohum": 3286978158,
+   "parca": 7,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "mavi"
+   ],
+   "cozumleyici_renk": [
+    "mavi"
+   ],
+   "model_s": 21418.0,
+   "cozumleyici_s": 21418.0,
+   "model_degisim": 0,
+   "cikis_kodu": 0,
+   "sure_s": 20135.0,
+   "takim_degisimi": 0,
+   "katman": 400,
+   "hata_yuzde": 6.4
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": true,
+   "plaka": 8,
+   "tohum": 3438576195,
+   "parca": 37,
+   "figur": 11,
+   "islem": "Dekor",
+   "karisik": true,
+   "kule_konum": {
+    "wipe_tower_x": [
+     "15"
+    ],
+    "wipe_tower_y": [
+     "185"
+    ]
+   },
+   "boyanan_renk": [
+    "kırmızı",
+    "mavi",
+    "siyah",
+    "ten"
+   ],
+   "cozumleyici_renk": [
+    "kırmızı",
+    "mavi",
+    "siyah",
+    "ten"
+   ],
+   "model_s": 120052.1,
+   "cozumleyici_s": 166133.7,
+   "model_degisim": 904,
+   "cikis_kodu": 4294967195,
+   "sure_s": null,
+   "slicer_hata": "gcode path conflicts found between WipeTower and K-DIG-023_9"
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": true,
+   "plaka": 8,
+   "tohum": 3438576195,
+   "parca": 37,
+   "figur": 11,
+   "islem": "Figur",
+   "karisik": true,
+   "kule_konum": {
+    "wipe_tower_x": [
+     "15"
+    ],
+    "wipe_tower_y": [
+     "185"
+    ]
+   },
+   "boyanan_renk": [
+    "kırmızı",
+    "mavi",
+    "siyah",
+    "ten"
+   ],
+   "cozumleyici_renk": [
+    "kırmızı",
+    "mavi",
+    "siyah",
+    "ten"
+   ],
+   "model_s": 120052.1,
+   "cozumleyici_s": 166133.7,
+   "model_degisim": 904,
+   "cikis_kodu": 4294967195,
+   "sure_s": null,
+   "slicer_hata": "gcode path conflicts found between WipeTower and K-ANH-028_31"
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": true,
+   "plaka": 11,
+   "tohum": 3438576195,
+   "parca": 17,
+   "figur": 7,
+   "islem": "Dekor",
+   "karisik": true,
+   "kule_konum": {
+    "wipe_tower_x": [
+     "88"
+    ],
+    "wipe_tower_y": [
+     "135"
+    ]
+   },
+   "boyanan_renk": [
+    "beyaz",
+    "kırmızı",
+    "lacivert"
+   ],
+   "cozumleyici_renk": [
+    "beyaz",
+    "kırmızı",
+    "lacivert",
+    "turuncu"
+   ],
+   "model_s": 43451.1,
+   "cozumleyici_s": 44894.6,
+   "model_degisim": 181,
+   "cikis_kodu": 4294967195,
+   "sure_s": null,
+   "slicer_hata": "gcode path conflicts found between WipeTower and K-ANH-034_13"
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": true,
+   "plaka": 11,
+   "tohum": 3438576195,
+   "parca": 17,
+   "figur": 7,
+   "islem": "Figur",
+   "karisik": true,
+   "kule_konum": {
+    "wipe_tower_x": [
+     "88"
+    ],
+    "wipe_tower_y": [
+     "135"
+    ]
+   },
+   "boyanan_renk": [
+    "beyaz",
+    "kırmızı",
+    "lacivert"
+   ],
+   "cozumleyici_renk": [
+    "beyaz",
+    "kırmızı",
+    "lacivert",
+    "turuncu"
+   ],
+   "model_s": 43451.1,
+   "cozumleyici_s": 44894.6,
+   "model_degisim": 181,
+   "cikis_kodu": 4294967195,
+   "sure_s": null,
+   "slicer_hata": "gcode path conflicts found between WipeTower and K-ANH-034_14"
+  },
+  {
+   "yazici": "U1",
+   "kule": true,
+   "plaka": 14,
+   "tohum": 3438576195,
+   "parca": 6,
+   "figur": 1,
+   "islem": "Dekor",
+   "karisik": true,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "açık mavi",
+    "pembe",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "açık mavi",
+    "pembe",
+    "siyah",
+    "ten"
+   ],
+   "model_s": 5264.6,
+   "cozumleyici_s": 10586.8,
+   "model_degisim": 38,
+   "cikis_kodu": 0,
+   "sure_s": 5178.0,
+   "takim_degisimi": 39,
+   "katman": 104,
+   "hata_yuzde": 1.7
+  },
+  {
+   "yazici": "U1",
+   "kule": true,
+   "plaka": 14,
+   "tohum": 3438576195,
+   "parca": 6,
+   "figur": 1,
+   "islem": "Figur",
+   "karisik": true,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "açık mavi",
+    "pembe",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "açık mavi",
+    "pembe",
+    "siyah",
+    "ten"
+   ],
+   "model_s": 5264.6,
+   "cozumleyici_s": 10586.8,
+   "model_degisim": 38,
+   "cikis_kodu": 0,
+   "sure_s": 6419.0,
+   "takim_degisimi": 47,
+   "katman": 129,
+   "hata_yuzde": -18.0
+  },
+  {
+   "yazici": "U1",
+   "kule": true,
+   "plaka": 19,
+   "tohum": 3438576195,
+   "parca": 4,
+   "figur": 2,
+   "islem": "Dekor",
+   "karisik": true,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "gri",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "gri",
+    "siyah",
+    "ten",
+    "turuncu"
+   ],
+   "model_s": 81657.2,
+   "cozumleyici_s": 111398.2,
+   "model_degisim": 10,
+   "cikis_kodu": 0,
+   "sure_s": 67234.0,
+   "takim_degisimi": 12,
+   "katman": 1200,
+   "hata_yuzde": 21.5
+  },
+  {
+   "yazici": "U1",
+   "kule": true,
+   "plaka": 19,
+   "tohum": 3438576195,
+   "parca": 4,
+   "figur": 2,
+   "islem": "Figur",
+   "karisik": true,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "gri",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "gri",
+    "siyah",
+    "ten",
+    "turuncu"
+   ],
+   "model_s": 81657.2,
+   "cozumleyici_s": 111398.2,
+   "model_degisim": 10,
+   "cikis_kodu": 4294967195,
+   "sure_s": null,
+   "slicer_hata": "gcode path conflicts found between K-DIG-070_3 and K-DIG-069_2"
+  }
+ ]
+}

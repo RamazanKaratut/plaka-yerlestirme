@@ -17,6 +17,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - [x] 8. Bütçe pilotu (20 000 FE)
 - [x] 9. Deney (seviye 1 ve 2) ve koşu — 1050 + 450 koşu bitti (KARARLAR 2026-12-08 adım 9)
 - [ ] 10. Doğrulama (tam dilimleme) ve duyarlılık
+- [ ] 10b. Modeli slicer'a uydurma (doğrulamada bulunan 3 düzeltme) + E8 yeniden koşu
 - [ ] 11. Çözümleme, KARARLAR, README, rapor notu
 - [ ] 12. Sipariş bekleme süresi: karesel akış süresi (öğrenci kararı 2026-12-08)
 
@@ -112,6 +113,19 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
   - palet büyüklüğü (5 / 8 / 13 renk),
   - bir yazıcı tek yuvalı (renk kuralı ancak bu durumda atamayı gerçekten kısıtlar),
   - filament takma süresi (60 / 180 / 300 s).
+
+### 10b. Modeli slicer'a uydurma (2026-12-08, doğrulama bulguları; öğrenci "nasıl istersen")
+Doğrulama (`tools/e8_dogrula.py`, `results/e8_dogrulama/OZET.md`): tek profilli plakalarda model ↔ slicer hata
+%0,3–6,4; ama üç uyumsuzluk çıktı:
+1. **Kobra X kulesi** renk sayısına göre değişiyor (4 renk x 15–45, 2 renk x 15–52, y 177–250); çözümleyicinin yasak
+   bölgesi 4 renk ölçümünden. Kuleli Kobra X plakaları CLI'de "WipeTower çakışması" verdi. → Yasak bölge ölçülen
+   ayak izlerinin birleşimine büyütülür (2/3/4 renk, 40/120 mm; `tools/kule_olc.py` ile yeniden ölçülür).
+2. **Figür profili (ağaç destek)** parça kutusunun dışına taşıyor; 3 mm aralıklı iki parça U1'de çakıştı. → Figür
+   parçalarına destek payı (ölçülerek) eklenir.
+3. **Karışık plaka** (figür + dekor): model parçaları kendi profilleriyle topluyor, slicer tek profil kullanıyor
+   (%17–22 sapma). → Plaka başına tek işlem profili kuralı: figür ve dekor aynı plakaya girmez (çözümleyicide
+   renk kümesi gibi ikinci bir gruplama anahtarı).
+Sonra testler, e8_rect + e8_poly yeniden koşu, doğrulama tekrar; KARARLAR'da önce/sonra karşılaştırması.
 
 ### 11. Belgeler
 - KARARLAR'a sonuç bölümü, README'de E8 kutusu, rapor notu.

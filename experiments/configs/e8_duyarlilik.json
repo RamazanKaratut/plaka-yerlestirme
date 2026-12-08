@@ -1,0 +1,111 @@
+{
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "trace_points": 200,
+ "name": "e8_duyarlilik",
+ "description": "E8 adım 10 duyarlılık (R4, seviye 1): filament takma süresi 60/180/300 s, CC2 tek yuvalı, takma ağırlığı 0,25/0,5/1; her koşulda renge göre GA ve siparişe göre GA aynı tohumlarla.",
+ "instances": [
+  "instances/real/R4-karisik-siparis.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {}
+  },
+  "GA-siparis": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis"
+   }
+  },
+  "GA-takma60": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "takma_s": 60
+   }
+  },
+  "GA-siparis-takma60": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "takma_s": 60
+   }
+  },
+  "GA-takma300": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "takma_s": 300
+   }
+  },
+  "GA-siparis-takma300": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "takma_s": 300
+   }
+  },
+  "GA-CC2tek": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "yuva": {
+     "CC2": 1
+    }
+   }
+  },
+  "GA-siparis-CC2tek": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "yuva": {
+     "CC2": 1
+    }
+   }
+  },
+  "GA-wY025": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_takma": 0.25
+   }
+  },
+  "GA-siparis-wY025": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "w_takma": 0.25
+   }
+  },
+  "GA-wY1": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_takma": 1.0
+   }
+  },
+  "GA-siparis-wY1": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "w_takma": 1.0
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "trace_points": 200,
+ "name": "e8_gat",
+ "description": "E8 adım 10: sezgiselle (LPT + renk) tohumlanmış GA (GA-T), R1–R5 seviye 1; e8_rect GA ile karşılaştırılır.",
+ "instances": [
+  "instances/real/R1-cakmaklik.json",
+  "instances/real/R2-anahtarlik.json",
+  "instances/real/R3-acacak.json",
+  "instances/real/R4-karisik-siparis.json",
+  "instances/real/R5-buyuk-kafa.json"
+ ],
+ "algorithms": {
+  "GA-T": {
+   "algo": "ga",
+   "tuned": "GA",
+   "params": {
+    "seed_heuristic": true
+   }
+  }
+ }
+}

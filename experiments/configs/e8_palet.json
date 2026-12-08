@@ -1,0 +1,33 @@
+{
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "trace_points": 200,
+ "name": "e8_palet",
+ "description": "E8 adım 10 duyarlılık: R4 palet büyüklüğü 5 ve 8 (13 = e8_rect). Renge göre GA ve siparişe göre GA.",
+ "instances": [
+  "instances/real/duyarlilik/R4-karisik-siparis_p5.json",
+  "instances/real/duyarlilik/R4-karisik-siparis_p8.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {}
+  },
+  "GA-siparis": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis"
+   }
+  }
+ }
+}
