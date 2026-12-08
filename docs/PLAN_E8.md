@@ -17,7 +17,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - [x] 8. Bütçe pilotu (20 000 FE)
 - [x] 9. Deney (seviye 1 ve 2) ve koşu — 1050 + 450 koşu bitti (KARARLAR 2026-12-08 adım 9)
 - [x] 10. Doğrulama (tam dilimleme) ve duyarlılık (KARARLAR 2026-12-08 adım 10)
-- [ ] 10b. Modeli slicer'a uydurma (doğrulamada bulunan 3 düzeltme) + E8 yeniden koşu
+- [x] 10b. Modeli slicer'a uydurma + E8 yeniden koşu (KARARLAR 2026-12-08 adım 10b, a7d8a9d)
 - [ ] 11. Çözümleme, KARARLAR, README, rapor notu
 - [ ] 12. Sipariş bekleme süresi: karesel akış süresi (öğrenci kararı 2026-12-08)
 
