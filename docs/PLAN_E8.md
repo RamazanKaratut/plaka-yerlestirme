@@ -14,10 +14,11 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - [x] 5. Çözümleyici: yazıcı → renk grubu → plaka → plaka sırası (`problem/decoder_e8.py`)
 - [x] 6. Karşılaştırma yöntemleri (siparişe göre, tek yazıcı, LPT + renk)
 - [x] 7. Testler (`tests/test_e8.py`)
-- [ ] 8. Bütçe pilotu
-- [ ] 9. Deney (seviye 1 ve 2) ve koşu
+- [x] 8. Bütçe pilotu (20 000 FE)
+- [ ] 9. Deney (seviye 1 ve 2) ve koşu — seviye 1 bitti (1050 koşu), seviye 2 koşuyor
 - [ ] 10. Doğrulama (tam dilimleme) ve duyarlılık
 - [ ] 11. Çözümleme, KARARLAR, README, rapor notu
+- [ ] 12. Sipariş bekleme süresi: karesel akış süresi (öğrenci kararı 2026-12-08)
 
 ## Öğrenci cevapları (2026-12-07)
 1. **Çokgen (seviye 2) E8'e girer.** Seviye 1 ve 2 ikisi de koşulur, E9 gibi.
@@ -116,5 +117,27 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - KARARLAR'a sonuç bölümü, README'de E8 kutusu, rapor notu.
 - Sınırlılıklar: toplama varsayımı, en kötü durum kule değişimi, sentetik renk ataması, K-GAZ-011 voksel onarımı.
 
+### 12. Sipariş bekleme süresi (karesel akış süresi) — öğrenci kararı 2026-12-08
+Neden: amaç şu an yalnız toplam süreye (M), takmaya (Y) ve plakaya (P) bakıyor; bir sipariş hep sona kalabilir.
+Öğrencinin sözü: "bir sipariş 5 gündür bekliyorsa, tasarımı hazırken daha önce basılmalı; yalnız ne kadar sürdüğü
+yetmez." Seçilen ölçü **karesel bekleme**: 5 gün bekleyen, 1 gün bekleyenden 25 kat ağır sayılır; ortalama düşük
+kalırken kimse günlerce beklemez.
+- **Veri:** her siparişe *hazır zamanı* r_s (tasarımın baskıya hazır olduğu an; şimdiye göre kaç saat önce).
+  R1–R5'te gerçek tarih yok → `tools/renk_ata.py` gibi tohumlu atanır (ör. 0–7 gün, eşit dağılım; varsayım,
+  duyarlılıkta değiştirilir). Örnek dosyasına `siparis_hazir_saat` alanı; eski alanlar değişmez.
+- **Sipariş bitişi:** C_s = siparişin parçalarının bulunduğu plakaların en geç bitişi (decoder zaten plaka bitiş
+  saatlerini hesaplıyor).
+- **Akış süresi:** F_s = C_s + r_s (saat; şimdi = 0). Bekleme terimi B = Σ_s (F_s / 24)² (gün²).
+- **Amaç:** f = M + 0,5·Y + 0,25·P + w_B·B. w_B pilotla seçilir (B'nin tipik büyüklüğü M ile aynı ölçeğe gelecek
+  şekilde); duyarlılıkta w_B = 0 (bugünkü E8), küçük, büyük.
+- **Plaka sırası:** artık yalnız "en az takma" ile seçilmez. Açgözlü sıra puanı = takma maliyeti − (plakadaki en eski
+  siparişin yaşı) ağırlığı; ayrıca GA'nın plaka sırasını genle belirlediği bir sürüm denenir. Hangisi kalacağı
+  pilotla seçilir.
+- **Karşılaştırma yöntemleri:** FIFO (en eski sipariş önce, renk gruplamasız), bugünkü E8 (w_B = 0), E8 + bekleme.
+- **Ölçülecek:** en uzun bekleme (gün), ortalama bekleme, 3 günü geçen sipariş sayısı; karşılığında M ve Y ne kadar
+  arttı (renk gruplama ↔ öncelik çatışması).
+- **Testler:** bekleme terimi elle hesapla aynı; w_B = 0 iken sonuç bugünkü E8 ile birebir aynı.
+- Sıra: adım 11'den sonra; E8 sonuçları bozulmaz (w_B = 0 varsayılan).
+
 ## Açık soru yok
-Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 8 (pilot koşuyor) → 9.
+Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 9 (seviye 2 koşuyor) → 10 → 11 → 12.
