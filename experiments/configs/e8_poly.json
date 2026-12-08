@@ -1,0 +1,71 @@
+{
+ "name": "e8_poly",
+ "description": "E8 seviye 2 (gerçek ayak izi çokgeni): renge göre GA, SA + siparişe göre GA. Amaç f = makespan (sa) + 0,5·filament takma + 0,25·plaka. 30 test tohumu, MaxFEs 20 000 (pilot: GA 20k'da duruyor). SA sıcaklığı E1 kabul oranıyla örnek başına kalibre (tools/e8_sa_kalibre.py).",
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25
+ },
+ "level": "poly",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/real/R1-cakmaklik.json",
+  "instances/real/R2-anahtarlik.json",
+  "instances/real/R3-acacak.json",
+  "instances/real/R4-karisik-siparis.json",
+  "instances/real/R5-buyuk-kafa.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  },
+  "GA-siparis": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis"
+   }
+  }
+ },
+ "instance_params": {
+  "instances/real/R1-cakmaklik.json": {
+   "SA": {
+    "t0": 3.631216,
+    "t_end": 0.012104052
+   }
+  },
+  "instances/real/R2-anahtarlik.json": {
+   "SA": {
+    "t0": 1.454808,
+    "t_end": 0.004849361
+   }
+  },
+  "instances/real/R3-acacak.json": {
+   "SA": {
+    "t0": 1.068111,
+    "t_end": 0.003560369
+   }
+  },
+  "instances/real/R4-karisik-siparis.json": {
+   "SA": {
+    "t0": 4.04639,
+    "t_end": 0.013487966
+   }
+  },
+  "instances/real/R5-buyuk-kafa.json": {
+   "SA": {
+    "t0": 5.862314,
+    "t_end": 0.019541046
+   }
+  }
+ },
+ "trace_points": 200
+}

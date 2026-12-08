@@ -86,6 +86,13 @@ P=.venv/Scripts/python
 for c in e9_rect e9_poly; do $P -m experiments.run experiments/configs/$c.json --workers 15 > results/$c.log 2>&1 < /dev/null || break; done
 ```
 
+E8 (çok yazıcı + renk gruplama; 2026-12-08 başladı):
+
+```bash
+P=.venv/Scripts/python
+for c in e8_rect e8_poly; do $P -m experiments.run experiments/configs/$c.json --workers 15 > results/$c.log 2>&1 < /dev/null || break; done
+```
+
 2026-12-06 akşam: E7 dahil bütün zincir bitti. Ham dosyalar git dışı olduğu için başka bilgisayarda yarım kalan
 zincir orada sürdürülmeli; burada başlatılırsa sıfırdan (ama aynı sonuçla) koşar.
 

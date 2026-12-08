@@ -1,0 +1,2 @@
+instance,A,B,wilcoxon_W,p,A12(A<B),etki,p_holm,sonuc
+R4-karisik-siparis,GA,SA,7.0,1.0,0.64,orta,1.0,fark yok (p_holm>=0.05)
