@@ -108,7 +108,7 @@ class _Plaka:
 class PolyDecoder:
     rotations = ROTATIONS
 
-    def __init__(self, inst: Instance, res: float = RES):
+    def __init__(self, inst: Instance, res: float = RES, strict: bool = True):
         if inst.polys is None:
             raise ValueError(f"{inst.name}: çokgen seviyesi için örnekte 'poly' alanı gerekli")
         self.inst, self.res = inst, res
@@ -157,7 +157,7 @@ class PolyDecoder:
                 self.fits_empty[types == t, k] = y >= 0
         sigmayan = sorted({inst.part_ids[i] for i in range(inst.n) if not self.fits_empty[i].any()})
         yuksek = sorted({inst.part_ids[i] for i in range(inst.n) if inst.h[i] > inst.plate.height + 1e-7})
-        if sigmayan or yuksek:
+        if strict and (sigmayan or yuksek):
             raise ValueError(f"{inst.name}: plakaya sığmayan parçalar: XY {sigmayan}, Z {yuksek}")
 
     @property

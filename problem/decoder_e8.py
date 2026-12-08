@@ -1,0 +1,395 @@
+"""E8 çözümleyicisi: çok yazıcılı atama + renge göre gruplama + plaka sırası + filament takma sayımı.
+
+Kromozom = (perm, rot, asg). ``asg`` iş kalemi (aynı model + aynı renkler) başına yazıcı genidir; aynı kalemin
+kopyaları aynı yazıcıda basılır. Çözümleme (docs/PLAN_E8.md adım 3 ve 5):
+
+1. Kalem, geni gösterdiği yazıcıya uygun değilse (plakaya sığmıyor ya da renk sayısı yuva sayısını aşıyor)
+   sıradaki uygun yazıcıya kaydırılır (onarım; her kromozom geçerli çözüme çözülür).
+2. Her yazıcıda çok renkli kopyalar perm sırasıyla kuleli plakalara (``<yazıcı>_KULE``) first-fit dizilir: kopya,
+   renk kümesiyle birleşimi yuva sayısını aşmayan ve geometrik olarak sığdığı ilk plakaya girer; yoksa yeni kuleli
+   plaka açılır.
+3. Tek renkli kopyalar perm sırasıyla önce rengi kümesinde olan kuleli plakalara, sonra aynı renkteki kulesiz
+   plakalara first-fit; yoksa o renkte yeni kulesiz plaka. Böylece aynı renkteki parçalar siparişten bağımsız aynı
+   plakada toplanır ("siyahı takınca öbür siparişin siyahını da koy").
+4. Yerleştirme seviye 1'de BL (``decoder_rect``), seviye 2'de raster çokgen BL (``decoder_poly``) ile.
+5. Plaka sırası (yazıcı başına, açgözlü): sıradaki plaka en az filament takma gerektiren; eşitlikte süresi uzun
+   olan. Yuvalar başta 1 beyaz, 2 siyah, 3 ten, 4 kırmızı; eksik renk, plakada kullanılmayan ve en uzun süredir
+   kullanılmayan yuvaya takılır (1 takma).
+
+Süre (s): plaka = hazırlık + Σ parça süresi + [kuleli] renk değişimi sayısı × değişim süresi; değişim sayısı kat
+dilimi modeliyle (``degisim_sayisi``): her katta o kata ulaşan parçaların renk birleşimi − 1.
+Yazıcı bitişi = Σ plaka + takma sayısı × takma süresi; makespan M = en geç biten yazıcı.
+Amaç (sözlük sırası): f = P + (Y + M / T_üst) / (Y_üst + 1); P plaka, Y filament takma sayısı, Y_üst = 4n.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from .decoder_poly import PolyDecoder, _bl_ara, _koy, _Plaka, rotated
+from .decoder_rect import EPS, RectDecoder, _bl_position
+from .instance import PLATES, Instance, load_instance
+
+KOK = Path(__file__).resolve().parents[1]
+YAZICILAR = ("CC2", "KOBRA_X", "U1")
+YUVA = {"CC2": 4, "KOBRA_X": 4, "U1": 4}
+BASLANGIC_YUVA = ("beyaz", "siyah", "ten", "kırmızı")
+KATMAN_MM = {"FIG": 0.16}          # Yula-Figur; diğerleri Yula-Dekor 0,2 mm
+KATMAN_VARSAYILAN = 0.2
+
+
+@dataclass
+class E8Veri:
+    inst: Instance                     # parça geometrisi (plaka alanı kullanılmaz)
+    renk: list[tuple[str, ...]]        # kopya başına renkler
+    siparis: list[str]                 # kopya başına sipariş
+    kalem: np.ndarray                  # kopya → iş kalemi
+    kalemler: list[tuple[str, tuple[str, ...]]]   # (parça kimliği, renkler)
+    sure: np.ndarray                   # (n, Y) parça baskı süresi, hazırlık hariç (s)
+    hazirlik: np.ndarray               # (Y,)
+    degisim: np.ndarray                # (Y,) kule renk değişimi başına (s)
+    takma_s: float                     # operatörün makara değiştirmesi (s)
+    katman: np.ndarray                 # (n,) kat sayısı
+    yazicilar: tuple[str, ...] = YAZICILAR
+    yuva: dict = field(default_factory=lambda: dict(YUVA))
+
+    @property
+    def n(self) -> int:
+        return self.inst.n
+
+
+def load_e8(path: str | Path, sureler: str | Path | None = None, yuva: dict | None = None,
+            takma_s: float | None = None) -> E8Veri:
+    """Örnek (renkler + siparis alanlı, tools/renk_ata.py) + sureler.json → E8 verisi."""
+    path = Path(path)
+    inst = load_instance(path)
+    veri = json.loads(path.read_text(encoding="utf-8"))
+    renk, sip = [], []
+    for p in veri["parts"]:
+        if "renkler" not in p:
+            raise ValueError(f"{inst.name}: 'renkler' yok; önce python -m tools.renk_ata")
+        renk += [tuple(r) for r in p["renkler"]]
+        sip += list(p["siparis"])
+    s = json.loads(Path(sureler or KOK / "instances/real/sureler.json").read_text(encoding="utf-8"))
+    anahtar = list(dict.fromkeys(zip(inst.part_ids, renk)))
+    idx = {k: j for j, k in enumerate(anahtar)}
+    kalem = np.array([idx[k] for k in zip(inst.part_ids, renk)], np.int32)
+    sure = np.array([[s["parcalar"][pid][y] for y in YAZICILAR] for pid in inst.part_ids], float)
+    kat = np.array([int(np.ceil(h / KATMAN_MM.get(pid.split("-")[1], KATMAN_VARSAYILAN) - 1e-9))
+                    for pid, h in zip(inst.part_ids, inst.h)])
+    return E8Veri(inst, renk, sip, kalem, anahtar, sure, np.array([s["hazirlik_s"][y] for y in YAZICILAR], float),
+                  np.array([s["renk_degisim_s"][y] for y in YAZICILAR], float),
+                  float(s["filament_takma_s"] if takma_s is None else takma_s), kat,
+                  yuva={**YUVA, **(yuva or {})})
+
+
+# --- plaka türü başına yerleştirici (mevcut decoder'ların durum nesneleriyle) -------------------------------------
+
+class _RectPaket:
+    def __init__(self, inst: Instance):
+        self.d = RectDecoder(inst, strict=False)
+        self.inst = inst
+        self.uygun = self.d.fits_empty.any(1) & (inst.h <= inst.plate.height + EPS)
+        self.cap = self.d.cap
+        self.pack_area = self.d.pack_area
+
+    def yon(self, i: int, r: int) -> int:
+        r &= 1
+        return r if self.d.fits_empty[i, r] else 1 - r
+
+    def yeni(self):
+        return self.d._new_plate(self.inst.n)
+
+    def dene(self, st, i: int, r: int, yeni: bool = False):
+        d = self.d
+        w, dd = d.dims[r][0][i], d.dims[r][1][i]
+        if not yeni and (w * dd > st.free + EPS or st.known_to_fail(w, dd)):
+            return None
+        pos = _bl_position(st, w, dd, d.Wc, d.Dc)
+        if pos is None:
+            st.add_failed(w, dd)
+            return None
+        x, y = pos
+        st.push(x, y, x + w, y + dd)
+        st.free -= w * dd
+        st.packed += self.pack_area[i]
+        m = self.inst.margin
+        return x + m, y + m
+
+    def olcu(self, i: int, r: int) -> tuple[float, float]:
+        return (self.inst.d[i], self.inst.w[i]) if r == 1 else (self.inst.w[i], self.inst.d[i])
+
+
+class _PolyPaket:
+    def __init__(self, inst: Instance):
+        self.d = PolyDecoder(inst, strict=False)
+        self.inst = inst
+        self.uygun = self.d.fits_empty.any(1) & (inst.h <= inst.plate.height + EPS)
+        self.cap = self.d.cap
+        self.pack_area = self.d.pack_area
+
+    def yon(self, i: int, r: int) -> int:
+        k = r & 3
+        if self.d.fits_empty[i, k]:
+            return k
+        return next((k + j) & 3 for j in range(1, 4) if self.d.fits_empty[i, (k + j) & 3])
+
+    def yeni(self):
+        return _Plaka(self.d.G0, self.d.serbest0)
+
+    def dene(self, pl, i: int, k: int, yeni: bool = False):
+        d = self.d
+        t = int(d.types[i])
+        dy, dx, h, w, nc = d.mask[(t, k)]
+        if not yeni and (nc > pl.serbest or (t, k) in pl.basarisiz):
+            return None
+        y, x = _bl_ara(pl.G, dy, dx, h, w, pl.y_bas)
+        if y < 0:
+            pl.basarisiz.add((t, k))
+            return None
+        _koy(pl.G, dy, dx, y, x)
+        pl.serbest -= nc
+        pl.packed += self.pack_area[i]
+        while pl.y_bas < pl.G.shape[0] and pl.G[pl.y_bas].all():
+            pl.y_bas += 1
+        return x * d.res + d.ofset[i, k, 0], y * d.res + d.ofset[i, k, 1]
+
+    def olcu(self, i: int, k: int) -> tuple[float, float]:
+        return tuple(self.d.boyut[i, k])
+
+
+PAKET = {"rect": _RectPaket, "poly": _PolyPaket}
+
+
+@dataclass
+class _Plaka8:
+    yazici: int
+    kule: bool
+    renk: set
+    st: object
+    parca: list = field(default_factory=list)
+    sure: float = 0.0
+    takilan: list = field(default_factory=list)     # [(yuva no 1.., renk), ...]
+    degisim: int = 0                                # kule renk değişimi sayısı (kat dilimi modeli)
+    siparis: str | None = None                      # mod="siparis"te plakanın siparişi
+    yuvalar: tuple = ()                             # baskı anındaki yuva dizilimi
+
+
+@dataclass
+class E8Layout:
+    plate: np.ndarray            # (n,) global plaka no (yazıcı sırası CC2, KOBRA_X, U1; yazıcı içinde baskı sırası)
+    yazici: np.ndarray           # (n,) yazıcı indeksi
+    x: np.ndarray
+    y: np.ndarray
+    w: np.ndarray
+    d: np.ndarray
+    rot: np.ndarray
+    n_plates: int
+    fill: np.ndarray             # (P,) paketlenen alan / o plaka türünün kapasitesi
+    objective: float
+    plakalar: list               # plaka başına özet sözlük (yazıcı, kule, renkler, süre, takılan)
+    takma: int                   # Y
+    makespan: float              # M (s)
+    yazici_bitis: np.ndarray     # (Y,) s
+    asg: np.ndarray              # onarılmış yazıcı genleri
+
+
+class E8Decoder:
+    def __init__(self, veri: E8Veri, level: str = "rect", mod: str = "renk", sabit_yazici: str | None = None):
+        """mod="renk": renge göre gruplama (öğrencinin yöntemi). mod="siparis": bugünkü atölye yöntemi, plaka yalnız
+        kendi siparişinin parçalarını alır (sipariş içinde aynı renk kuralları). sabit_yazici: tek yazıcı kıyası;
+        yazıcı geni yok sayılır, her kalem o yazıcıya (uygun değilse onarımla sıradakine)."""
+        if mod not in ("renk", "siparis"):
+            raise ValueError(f"bilinmeyen mod: {mod}")
+        self.veri, self.level, self.mod = veri, level, mod
+        self.sabit = None if sabit_yazici is None else veri.yazicilar.index(sabit_yazici)
+        inst = veri.inst
+        Y = len(veri.yazicilar)
+        self.paket = {}
+        for p, ad in enumerate(veri.yazicilar):
+            for kule in (False, True):
+                self.paket[(p, kule)] = PAKET[level](inst.with_plate(PLATES[ad + ("_KULE" if kule else "")]))
+        self.rotations = self.paket[(0, False)].d.rotations
+        self.renkset = [frozenset(r) for r in veri.renk]
+        self.cok = np.array([len(r) > 1 for r in veri.renk])
+        # kopya × yazıcı uygunluğu: çok renk → kuleli plakaya sığar ve renk ≤ yuva; tek renk → kulesiz plakaya sığar
+        U = np.zeros((inst.n, Y), bool)
+        for p, ad in enumerate(veri.yazicilar):
+            kule = self.paket[(p, True)].uygun & np.array([len(r) <= veri.yuva[ad] for r in veri.renk])
+            U[:, p] = np.where(self.cok, kule, self.paket[(p, False)].uygun)
+        m = len(veri.kalemler)
+        self.uygun_kalem = np.ones((m, Y), bool)
+        for i in range(inst.n):
+            self.uygun_kalem[veri.kalem[i]] &= U[i]
+        yok = [veri.kalemler[j][0] for j in range(m) if not self.uygun_kalem[j].any()]
+        if yok:
+            raise ValueError(f"{inst.name}: hiçbir yazıcıya uymayan kalemler: {sorted(set(yok))}")
+        # T_üst: her plakada en az 1 parça olduğundan Σ_i (en yavaş süre + en uzun hazırlık + kat × 3 × en uzun
+        # değişim + 4 takma) makespan'in üst sınırıdır.
+        ymax = max(veri.yuva.values())
+        self.Y_ust = ymax * inst.n
+        self.T_ust = float(np.sum(veri.sure.max(1) + veri.hazirlik.max() + veri.katman * (ymax - 1) *
+                                  veri.degisim.max() + ymax * veri.takma_s))
+
+    @property
+    def lower_bound(self) -> int:
+        """Alan alt sınırı: en büyük kulesiz plakanın (U1) çözümleyicisine göre ceil(Σ büyütülmüş alan / serbest)."""
+        p = max(range(len(self.veri.yazicilar)), key=lambda q: self.paket[(q, False)].cap)
+        return int(self.paket[(p, False)].d.lower_bound)
+
+    def onar(self, asg: np.ndarray) -> np.ndarray:
+        a = np.asarray(asg, np.int64).copy()
+        Y = self.uygun_kalem.shape[1]
+        for j in np.flatnonzero(~self.uygun_kalem[np.arange(len(a)), a]):
+            a[j] = next((a[j] + k) % Y for k in range(1, Y) if self.uygun_kalem[j, (a[j] + k) % Y])
+        return a
+
+    def decode(self, perm: np.ndarray, rot: np.ndarray, asg: np.ndarray) -> E8Layout:
+        v = self.veri
+        n = v.n
+        asg = self.onar(asg if self.sabit is None else np.full(len(v.kalemler), self.sabit))
+        yaz = asg[v.kalem]
+        sip = v.siparis if self.mod == "siparis" else [None] * n
+        px = np.empty(n); py = np.empty(n); rot_eff = np.asarray(rot, np.int8).copy()
+        plaka_of: list = [None] * n
+        plakalar: list[list[_Plaka8]] = [[] for _ in v.yazicilar]
+
+        def koy(i: int, adaylar, kule: bool, renk: set) -> None:
+            p = int(yaz[i])
+            pk = self.paket[(p, kule)]
+            r = pk.yon(i, int(rot_eff[i]))
+            for pl in adaylar:
+                pos = self.paket[(p, pl.kule)].dene(pl.st, i, r)
+                if pos is not None:
+                    break
+            else:
+                pl = _Plaka8(p, kule, set(renk), pk.yeni(), siparis=sip[i])
+                plakalar[p].append(pl)
+                pos = pk.dene(pl.st, i, r, yeni=True)
+            pl.renk |= renk
+            pl.parca.append(i)
+            px[i], py[i] = pos
+            rot_eff[i] = r
+            plaka_of[i] = pl
+
+        for i in perm:
+            if self.cok[i]:
+                p, C = int(yaz[i]), self.renkset[i]
+                lim = v.yuva[v.yazicilar[p]]
+                koy(i, (pl for pl in plakalar[p] if pl.kule and pl.siparis == sip[i] and len(pl.renk | C) <= lim),
+                    True, C)
+        for i in perm:
+            if not self.cok[i]:
+                p, C = int(yaz[i]), self.renkset[i]
+                c = next(iter(C))
+                koy(i, [pl for pl in plakalar[p] if pl.kule and pl.siparis == sip[i] and c in pl.renk] +
+                    [pl for pl in plakalar[p] if not pl.kule and pl.siparis == sip[i] and c in pl.renk], False, C)
+
+        # süreler, plaka sırası, filament takma
+        bitis = np.zeros(len(v.yazicilar))
+        takma = 0
+        sirali: list[_Plaka8] = []
+        for p, ad in enumerate(v.yazicilar):
+            for pl in plakalar[p]:
+                idx = np.asarray(pl.parca)
+                pl.sure = float(v.hazirlik[p] + v.sure[idx, p].sum())
+                if pl.kule:
+                    pl.degisim = self.degisim_sayisi(idx)
+                    pl.sure += float(pl.degisim * v.degisim[p])
+            yuva = list(BASLANGIC_YUVA[:v.yuva[ad]]) + [None] * max(0, v.yuva[ad] - len(BASLANGIC_YUVA))
+            son = [-1] * len(yuva)
+            kalan = list(range(len(plakalar[p])))
+            t = 0
+            while kalan:
+                mevcut = set(yuva)
+                j = min(kalan, key=lambda q: (len(plakalar[p][q].renk - mevcut), -plakalar[p][q].sure, q))
+                kalan.remove(j)
+                pl = plakalar[p][j]
+                for c in sorted(pl.renk - mevcut):
+                    s = min((k for k in range(len(yuva)) if yuva[k] not in pl.renk), key=lambda k: (son[k], k))
+                    yuva[s] = c
+                    pl.takilan.append((s + 1, c))
+                for k in range(len(yuva)):
+                    if yuva[k] in pl.renk:
+                        son[k] = t
+                pl.yuvalar = tuple(yuva)
+                takma += len(pl.takilan)
+                bitis[p] += pl.sure + len(pl.takilan) * v.takma_s
+                sirali.append(pl)
+                t += 1
+
+        no = {id(pl): k for k, pl in enumerate(sirali)}
+        plate = np.array([no[id(plaka_of[i])] for i in range(n)], np.int32)
+        wr = np.empty(n); dr = np.empty(n)
+        for i in range(n):
+            pl = plaka_of[i]
+            wr[i], dr[i] = self.paket[(pl.yazici, pl.kule)].olcu(i, int(rot_eff[i]))
+        fill = np.array([sum(self.paket[(pl.yazici, pl.kule)].pack_area[i] for i in pl.parca) /
+                         self.paket[(pl.yazici, pl.kule)].cap for pl in sirali])
+        P = len(sirali)
+        M = float(bitis.max())
+        f = P + (takma + M / self.T_ust) / (self.Y_ust + 1)
+        ozet = [{"yazici": v.yazicilar[pl.yazici], "kule": pl.kule, "renkler": sorted(pl.renk),
+                 "sure_s": round(pl.sure, 1), "degisim": pl.degisim, "takilan": pl.takilan, "yuvalar": list(pl.yuvalar),
+                 "parca": len(pl.parca)} for pl in sirali]
+        return E8Layout(plate, yaz.astype(np.int8), px, py, wr, dr, rot_eff, P, fill, float(f), ozet, takma, M,
+                        bitis, asg)
+
+    def degisim_sayisi(self, idx) -> int:
+        """Kuleli plakada renk değişimi sayısı, kat dilimi modeli: her katta o kata ulaşan parçaların renk
+        birleşimi kadar renk basılır, kat başına (renk − 1) değişim. Çok renkli parçanın tüm renkleri tüm
+        katlarında var sayılır (parça düzeyinde en kötü durum; üst sınır)."""
+        kat = self.veri.katman[idx]
+        sira = np.argsort(-kat, kind="stable")
+        U: set = set()
+        top = 0
+        for a, j in enumerate(sira):
+            U |= self.renkset[idx[j]]
+            alt = kat[sira[a + 1]] if a + 1 < len(sira) else 0
+            top += int(kat[j] - alt) * max(len(U) - 1, 0)
+        return top
+
+    def sezgisel(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Açgözlü referans (LPT + renk): renk grupları (aynı renk kümesi) toplam süreye göre büyükten küçüğe, grubun
+        tümüne uygun yazıcılardan grup bitince en erken biten yazıcıya (yük = Σ parça süresi + kulede kat × (renk −
+        1) × değişim). Sıra alan azalan, uzun kenar x yönünde (E1–E9'daki sezgiselle aynı). Optimizasyon değil."""
+        v = self.veri
+        inst = v.inst
+        gruplar: dict = {}
+        for j, (_, r) in enumerate(v.kalemler):
+            gruplar.setdefault(frozenset(r), []).append(j)
+        kopya = [np.flatnonzero(np.isin(v.kalem, g)) for g in gruplar.values()]
+        ek = np.array([[v.katman[i] * (len(v.renk[i]) - 1) * v.degisim[p] for p in range(len(v.yazicilar))]
+                       for i in range(inst.n)])
+        yuk = np.zeros(len(v.yazicilar))
+        asg = np.zeros(len(v.kalemler), np.int64)
+        for gi in np.argsort([-v.sure[k].min(1).sum() for k in kopya], kind="stable"):
+            g, k = list(gruplar.values())[gi], kopya[gi]
+            uygun = self.uygun_kalem[g].all(0)
+            t = v.sure[k].sum(0) + ek[k].sum(0)
+            aday = np.where(uygun, yuk + t, np.inf) if uygun.any() else yuk + t
+            p = int(np.argmin(aday))
+            asg[g] = p
+            yuk[p] += t[p]
+        perm = np.argsort(-(inst.w * inst.d), kind="stable").astype(np.int32)
+        rot = (inst.d > inst.w).astype(np.int8)
+        return perm, rot, self.onar(asg)
+
+    def plaka_ornegi(self, lay: E8Layout, k: int) -> tuple[Instance, np.ndarray]:
+        """k. plakanın parçaları için alt örnek (doğru plaka türüyle) ve kopya indeksleri; doğrulama için."""
+        o = lay.plakalar[k]
+        idx = np.flatnonzero(lay.plate == k)
+        inst = self.veri.inst
+        ad = o["yazici"] + ("_KULE" if o["kule"] else "")
+        alt = Instance(f"{inst.name}#{k}", PLATES[ad], inst.gap, inst.margin, inst.w[idx], inst.d[idx],
+                       inst.h[idx], inst.area[idx], [inst.part_ids[i] for i in idx], "", {},
+                       None if inst.polys is None else [inst.polys[i] for i in idx])
+        return alt, idx
+
+    def geometries(self, lay: E8Layout, idx: np.ndarray) -> list:
+        from shapely.affinity import translate
+        d = self.paket[(0, False)].d
+        return [translate(rotated(d.geo[i], int(lay.rot[i])), lay.x[i], lay.y[i]) for i in idx]

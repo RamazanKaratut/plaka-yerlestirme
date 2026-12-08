@@ -56,8 +56,10 @@ def tournament(fit: np.ndarray, k: int, rng: np.random.Generator) -> int:
 
 def ga(problem: Problem, rng: np.random.Generator, log: dict, pop_size: int = 50, pc: float = 0.9,
        pm: float | None = None, k: int = 2, elites: int = 2, crossover: str = "ox",
-       mutation: str = "swap", seed_heuristic: bool = False, pm_per_n: float = 1.0) -> None:
-    """pm verilmezse gen başına mutasyon olasılığı pm_per_n / n (varsayılan 1/n)."""
+       mutation: str = "swap", seed_heuristic: bool = False, pm_per_n: float = 1.0,
+       pm_asg_per_m: float = 1.0) -> None:
+    """pm verilmezse gen başına mutasyon olasılığı pm_per_n / n (varsayılan 1/n). E8'de yazıcı genine tek biçimli
+    çaprazlama ve gen başına pm_asg_per_m / m mutasyon (m = iş kalemi sayısı)."""
     if not 0 <= elites < pop_size:
         raise ValueError("0 <= elites < pop_size olmalı")
     n = problem.n
@@ -68,7 +70,8 @@ def ga(problem: Problem, rng: np.random.Generator, log: dict, pop_size: int = 50
     ev = _Evaluator(problem)
     pop = [problem.random_solution(rng) for _ in range(pop_size)]
     if seed_heuristic:
-        pop[0] = decreasing_area(problem.instance)
+        pop[0] = (problem.heuristic_solution() if hasattr(problem, "heuristic_solution")
+                  else decreasing_area(problem.instance))
     fit = np.empty(pop_size)
     fen = []
     for i, x in enumerate(pop):
@@ -87,7 +90,10 @@ def ga(problem: Problem, rng: np.random.Generator, log: dict, pop_size: int = 50
             if rng.random() < pc:
                 c1p, c2p = cx(pop[a].perm, pop[b].perm, rng)
                 c1r, c2r = uniform(pop[a].rot, pop[b].rot, rng)
-                cocuklar = [Chromosome(c1p, c1r), Chromosome(c2p, c2r)]
+                c1a = c2a = None
+                if pop[a].asg is not None:                     # E8 yazıcı geni (E1–E9'da çekiliş yok)
+                    c1a, c2a = uniform(pop[a].asg, pop[b].asg, rng)
+                cocuklar = [Chromosome(c1p, c1r, c1a), Chromosome(c2p, c2r, c2a)]
             else:
                 cocuklar = [pop[a].copy(), pop[b].copy()]
             for c in cocuklar:
@@ -95,6 +101,8 @@ def ga(problem: Problem, rng: np.random.Generator, log: dict, pop_size: int = 50
                     break
                 mut(c.perm, pm, rng)
                 rotation_mutation(c.rot, pm, problem.n_rot, rng)
+                if c.asg is not None:
+                    rotation_mutation(c.asg, pm_asg_per_m / len(c.asg), problem.n_yazici, rng)
                 fc, ph = ev(c)
                 yeni_fit.append(fc)
                 yeni_fen.append(ph)

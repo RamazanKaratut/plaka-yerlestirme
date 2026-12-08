@@ -24,9 +24,10 @@ class BudgetExhausted(RuntimeError):
 class Chromosome:
     perm: np.ndarray       # parça sırası (0..n-1 permütasyonu)
     rot: np.ndarray        # parça başına dönme geni (parça indeksine göre, sıraya göre değil)
+    asg: np.ndarray | None = None   # E8: iş kalemi başına yazıcı geni (E1–E9'da yok)
 
     def copy(self) -> "Chromosome":
-        return Chromosome(self.perm.copy(), self.rot.copy())
+        return Chromosome(self.perm.copy(), self.rot.copy(), None if self.asg is None else self.asg.copy())
 
 
 DECODERS = {"rect": RectDecoder, "poly": PolyDecoder}

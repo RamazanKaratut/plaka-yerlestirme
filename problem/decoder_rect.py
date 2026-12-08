@@ -97,7 +97,9 @@ def _bl_position(st: _PlateState, w: float, d: float, Wc: float, Dc: float):
 class RectDecoder:
     rotations = ROTATIONS
 
-    def __init__(self, inst: Instance):
+    def __init__(self, inst: Instance, strict: bool = True):
+        """strict=False: plakaya hiç sığmayan parça hata vermez, ``fits_empty`` satırı False kalır (E8'de o yazıcı
+        / plaka türü bu parça için uygun değil demektir)."""
         self.inst = inst
         W, D, g, m = inst.plate.width, inst.plate.depth, inst.gap, inst.margin
         self.Wc, self.Dc = W - 2 * m + g, D - 2 * m + g
@@ -122,7 +124,7 @@ class RectDecoder:
                                                      self.Wc, self.Dc) is not None
         sigmayan = [inst.part_ids[i] for i in range(inst.n) if not self.fits_empty[i].any()]
         yuksek = [inst.part_ids[i] for i in range(inst.n) if inst.h[i] > inst.plate.height + EPS]
-        if sigmayan or yuksek:
+        if strict and (sigmayan or yuksek):
             raise ValueError(f"{inst.name}: plakaya sığmayan parçalar: XY {sorted(set(sigmayan))}, "
                              f"Z {sorted(set(yuksek))}")
 
