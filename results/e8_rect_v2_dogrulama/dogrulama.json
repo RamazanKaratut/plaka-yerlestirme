@@ -1,0 +1,228 @@
+{
+ "ornek": "instances/real/R4-karisik-siparis.json",
+ "tohum": 1302298010,
+ "f": 104.83732222222221,
+ "plakalar": [
+  {
+   "yazici": "CC2",
+   "kule": false,
+   "plaka": 6,
+   "tohum": 1302298010,
+   "parca": 4,
+   "figur": 4,
+   "islem": "Figur",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "lacivert"
+   ],
+   "cozumleyici_renk": [
+    "lacivert"
+   ],
+   "model_s": 26574.0,
+   "cozumleyici_s": 26574.0,
+   "model_degisim": 0,
+   "cikis_kodu": 0,
+   "sure_s": 26429.0,
+   "takim_degisimi": 0,
+   "katman": 561,
+   "hata_yuzde": 0.5
+  },
+  {
+   "yazici": "CC2",
+   "kule": true,
+   "plaka": 4,
+   "tohum": 1302298010,
+   "parca": 28,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "beyaz",
+    "kırmızı"
+   ],
+   "cozumleyici_renk": [
+    "beyaz",
+    "kırmızı",
+    "lacivert"
+   ],
+   "model_s": 91573.0,
+   "cozumleyici_s": 101099.6,
+   "model_degisim": 250,
+   "cikis_kodu": 0,
+   "sure_s": 90442.0,
+   "takim_degisimi": 250,
+   "katman": 440,
+   "hata_yuzde": 1.3
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": false,
+   "plaka": 10,
+   "tohum": 1302298010,
+   "parca": 8,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "kırmızı"
+   ],
+   "cozumleyici_renk": [
+    "kırmızı"
+   ],
+   "model_s": 5380.0,
+   "cozumleyici_s": 5380.0,
+   "model_degisim": 0,
+   "cikis_kodu": 0,
+   "sure_s": 4990.0,
+   "takim_degisimi": 0,
+   "katman": 137,
+   "hata_yuzde": 7.8
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": true,
+   "plaka": 17,
+   "tohum": 1302298010,
+   "parca": 21,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "gri",
+    "mavi",
+    "sarı",
+    "turuncu"
+   ],
+   "cozumleyici_renk": [
+    "gri",
+    "mavi",
+    "sarı",
+    "turuncu"
+   ],
+   "model_s": 80524.6,
+   "cozumleyici_s": 80524.6,
+   "model_degisim": 607,
+   "cikis_kodu": 0,
+   "sure_s": 75240.0,
+   "takim_degisimi": 607,
+   "katman": 400,
+   "hata_yuzde": 7.0
+  },
+  {
+   "yazici": "KOBRA_X",
+   "kule": true,
+   "plaka": 16,
+   "tohum": 1302298010,
+   "parca": 11,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "pembe",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "gri",
+    "pembe",
+    "siyah"
+   ],
+   "model_s": 84678.9,
+   "cozumleyici_s": 151302.9,
+   "model_degisim": 19,
+   "cikis_kodu": 0,
+   "sure_s": 83606.0,
+   "takim_degisimi": 29,
+   "katman": 1200,
+   "hata_yuzde": 1.3
+  },
+  {
+   "yazici": "U1",
+   "kule": false,
+   "plaka": 24,
+   "tohum": 710727148,
+   "parca": 2,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "yeşil"
+   ],
+   "cozumleyici_renk": [
+    "yeşil"
+   ],
+   "model_s": 1508.0,
+   "cozumleyici_s": 1508.0,
+   "model_degisim": 0,
+   "cikis_kodu": 0,
+   "sure_s": 1515.0,
+   "takim_degisimi": 0,
+   "katman": 18,
+   "hata_yuzde": -0.5
+  },
+  {
+   "yazici": "U1",
+   "kule": true,
+   "plaka": 26,
+   "tohum": 1302298010,
+   "parca": 6,
+   "figur": 0,
+   "islem": "Dekor",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "açık mavi",
+    "kahverengi",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "açık mavi",
+    "kahverengi",
+    "sarı",
+    "siyah"
+   ],
+   "model_s": 25376.5,
+   "cozumleyici_s": 46725.9,
+   "model_degisim": 229,
+   "cikis_kodu": 0,
+   "sure_s": 24851.0,
+   "takim_degisimi": 228,
+   "katman": 546,
+   "hata_yuzde": 2.1
+  },
+  {
+   "yazici": "U1",
+   "kule": true,
+   "plaka": 25,
+   "tohum": 1302298010,
+   "parca": 2,
+   "figur": 2,
+   "islem": "Figur",
+   "karisik": false,
+   "kule_konum": null,
+   "boyanan_renk": [
+    "beyaz",
+    "siyah"
+   ],
+   "cozumleyici_renk": [
+    "beyaz",
+    "kahverengi",
+    "siyah",
+    "ten"
+   ],
+   "model_s": 5483.1,
+   "cozumleyici_s": 13965.4,
+   "model_degisim": 126,
+   "cikis_kodu": 0,
+   "sure_s": 5174.0,
+   "takim_degisimi": 126,
+   "katman": 227,
+   "hata_yuzde": 6.0
+  }
+ ]
+}

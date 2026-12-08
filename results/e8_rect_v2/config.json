@@ -1,0 +1,111 @@
+{
+ "name": "e8_rect_v2",
+ "description": "E8 v2 (adım 10b, doğrulama bulgularıyla): plaka başına tek işlem profili (figür ↔ dekor ayrı), figür zarfı 6 mm (Yula-Figur kenar/ağaç desteği; results/destek_pay), kule yasak bölgesi ölçülen ayak izi birleşimi (Kobra X, U1; results/kule/renk_*.json). Gerisi e8_rect ile aynı (SA t0 aynı). E8 seviye 1: renge göre gruplama (GA, SA, RS) + rakipler aynı GA ve bütçeyle: siparişe göre (bugünkü yöntem), tek yazıcı (CC2 / Kobra X / U1). Amaç f = makespan (sa) + 0,5·filament takma + 0,25·plaka. 30 test tohumu, MaxFEs 20 000 (pilot: GA 20k'da duruyor). SA sıcaklığı E1 kabul oranıyla örnek başına kalibre (tools/e8_sa_kalibre.py).",
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25,
+  "tek_profil": true,
+  "destek_pay": 6.0,
+  "kule_yasak": {
+   "KOBRA_X": [
+    15.0,
+    177.0,
+    52.0,
+    250.0
+   ],
+   "U1": [
+    10.0,
+    215.0,
+    56.0,
+    260.5
+   ]
+  }
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/real/R1-cakmaklik.json",
+  "instances/real/R2-anahtarlik.json",
+  "instances/real/R3-acacak.json",
+  "instances/real/R4-karisik-siparis.json",
+  "instances/real/R5-buyuk-kafa.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  },
+  "RS": {
+   "algo": "random_search"
+  },
+  "GA-siparis": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis"
+   }
+  },
+  "GA-tek-CC2": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sabit_yazici": "CC2"
+   }
+  },
+  "GA-tek-KOBRA_X": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sabit_yazici": "KOBRA_X"
+   }
+  },
+  "GA-tek-U1": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sabit_yazici": "U1"
+   }
+  }
+ },
+ "instance_params": {
+  "instances/real/R1-cakmaklik.json": {
+   "SA": {
+    "t0": 2.979853,
+    "t_end": 0.009932844
+   }
+  },
+  "instances/real/R2-anahtarlik.json": {
+   "SA": {
+    "t0": 1.355533,
+    "t_end": 0.004518444
+   }
+  },
+  "instances/real/R3-acacak.json": {
+   "SA": {
+    "t0": 0.982683,
+    "t_end": 0.003275609
+   }
+  },
+  "instances/real/R4-karisik-siparis.json": {
+   "SA": {
+    "t0": 4.362513,
+    "t_end": 0.01454171
+   }
+  },
+  "instances/real/R5-buyuk-kafa.json": {
+   "SA": {
+    "t0": 7.075341,
+    "t_end": 0.02358447
+   }
+  }
+ },
+ "trace_points": 200
+}

@@ -43,10 +43,10 @@ ORNEK = "instances/real/R4-karisik-siparis.json"
 KOD = ("4", "8", "0C", "1C")   # boya kodu: filament 1..4
 
 
-def kosular() -> list[dict]:
+def kosular(deney: str = "e8_rect") -> list[dict]:
     """R4 GA koşuları, en iyiden kötüye."""
     return sorted((json.loads(f.read_text(encoding="utf-8"))
-                   for f in (KOK / "results/e8_rect/raw/R4-karisik-siparis/GA").glob("seed_*.json")),
+                   for f in (KOK / f"results/{deney}/raw/R4-karisik-siparis/GA").glob("seed_*.json")),
                   key=lambda r: r["best_f"])
 
 
@@ -149,15 +149,22 @@ def dilimle(yazici: str, islem: str, d: Path, parcalar: list, kuleli: bool, kule
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--yazici", default="CC2,KOBRA_X,U1")
+    ap.add_argument("--deney", default="e8_rect", help="e8_rect (v1) ya da e8_rect_v2; e8 ayarları configten")
     a = ap.parse_args()
-    veri = load_e8(KOK / ORNEK)
-    pr = E8Problem(veri, 1, "rect")
+    e8 = dict(json.loads((KOK / f"experiments/configs/{a.deney}.json").read_text(encoding="utf-8"))["e8"])
+    for k in ("mod", "w_takma", "w_plaka"):
+        e8.pop(k, None)
+    pay = float(e8.pop("destek_pay", 0.0))
+    veri = load_e8(KOK / ORNEK, destek_pay=pay)
+    pr = E8Problem(veri, 1, "rect", **e8)
+    cikti = CIKTI if a.deney == "e8_rect" else KOK / "results" / f"{a.deney}_dogrulama"
+    is_kok = IS / a.deney
 
     def coz(r):
         lay = pr.decode(Chromosome(np.array(r["best_perm"]), np.array(r["best_rot"]), np.array(r["best_asg"], np.int8)))
         assert abs(lay.objective - r["best_f"]) < 1e-6, (lay.objective, r["best_f"])
         return lay
-    tum = kosular()
+    tum = kosular(a.deney)
     r = tum[0]
     lay = coz(r)
     inst = veri.inst
@@ -168,17 +175,16 @@ def main() -> None:
         idx = np.flatnonzero(lay.plate == k)
         yuva = o["yuvalar"]
         boya = [veri.renk[i][0] for i in idx]
-        parcalar = [(inst.part_ids[i], float(lay.x[i]), float(lay.y[i]), int(lay.rot[i]),
-                     KOD[yuva.index(c)] if kuleli else KOD[0]) for i, c in zip(idx, boya)]
+        ofs = [pay if inst.part_ids[i].startswith("K-FIG-") else 0.0 for i in idx]   # parça zarfın ortasında
+        parcalar = [(inst.part_ids[i], float(lay.x[i]) + o_, float(lay.y[i]) + o_, int(lay.rot[i]),
+                     KOD[yuva.index(c)] if kuleli else KOD[0]) for i, c, o_ in zip(idx, boya, ofs)]
         fig = int(sum(inst.part_ids[i].startswith("K-FIG-") for i in idx))
         islemler = ["Figur"] if fig == len(idx) else ["Dekor"] if fig == 0 else ["Dekor", "Figur"]
         degisim = kat_dilimi(veri.katman[idx], [{c} for c in boya]) if kuleli else 0
         model = float(veri.hazirlik[yi] + veri.sure[idx, yi].sum() + degisim * veri.degisim[yi])
-        kule_ek = None
-        if kuleli and y == "KOBRA_X":
-            kule_ek = bos_kule_yeri(y, [(lay.x[i], lay.y[i], lay.x[i] + lay.w[i], lay.y[i] + lay.d[i]) for i in idx])
+        kule_ek = None   # kule profildeki (ölçülen) konumunda kalır: yasak bölge böyle sınanır
         for islem in islemler:
-            d = IS / f"{y}_{'kule' if kuleli else 'tek'}_p{k}_{islem}"
+            d = is_kok / f"{y}_{'kule' if kuleli else 'tek'}_p{k}_{islem}"
             d.mkdir(parents=True, exist_ok=True)
             s = dilimle(y, islem, d, parcalar, kuleli, kule_ek)
             kayit = {"yazici": y, "kule": kuleli, "plaka": k, "tohum": tohum, "parca": len(idx), "figur": fig, "islem": islem,
@@ -189,8 +195,8 @@ def main() -> None:
                 kayit["hata_yuzde"] = round(100 * (model - s["sure_s"]) / s["sure_s"], 1)
             sonuc["plakalar"].append(kayit)
             print(json.dumps(kayit, ensure_ascii=False), flush=True)
-            CIKTI.mkdir(parents=True, exist_ok=True)
-            (CIKTI / "dogrulama.json").write_text(json.dumps(sonuc, indent=1, ensure_ascii=False), encoding="utf-8")
+            cikti.mkdir(parents=True, exist_ok=True)
+            (cikti / "dogrulama.json").write_text(json.dumps(sonuc, indent=1, ensure_ascii=False), encoding="utf-8")
 
     for y in a.yazici.split(","):
         yi = E8_YAZICILAR.index(y)
@@ -217,7 +223,7 @@ def main() -> None:
 
 
     satir = ["# E8 doğrulama — süre modeli ↔ tam plaka dilimleme", "",
-             f"R4, e8_rect en iyi GA çözümü (tohum {r['seed']}, f = {r['best_f']:.2f}). Kuleli plakada her parça ilk "
+             f"R4, {a.deney} en iyi GA çözümü (tohum {r['seed']}, f = {r['best_f']:.2f}). Kuleli plakada her parça ilk "
              "rengine boyandı; model aynı renklerle hesaplandı (`python -m tools.e8_dogrula`).", "",
              "| yazıcı | kule | parça | işlem | renk | model (sa) | slicer (sa) | hata % | değişim model / G-code |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -235,7 +241,7 @@ def main() -> None:
         satir += ["", f"Tek profilli plakalarda ortalama mutlak hata %{np.mean(hata):.1f}, en büyük %{max(hata):.1f} "
                   f"({len(hata)} dilimleme). Karışık plakada (figür + dekor) model parçaları kendi profilleriyle "
                   "toplar; slicer tek profil kullanır, iki profilin sonucu ayrı satırda."]
-    (CIKTI / "OZET.md").write_text("\n".join(satir) + "\n", encoding="utf-8")
+    (cikti / "OZET.md").write_text("\n".join(satir) + "\n", encoding="utf-8")
     print("\n".join(satir))
 
 

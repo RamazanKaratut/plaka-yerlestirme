@@ -23,10 +23,10 @@
    "cozumleyici_s": 23535.0,
    "model_degisim": 0,
    "cikis_kodu": 0,
-   "sure_s": 23710.0,
+   "sure_s": 23379.0,
    "takim_degisimi": 0,
    "katman": 150,
-   "hata_yuzde": -0.7
+   "hata_yuzde": 0.7
   },
   {
    "yazici": "CC2",
@@ -50,10 +50,10 @@
    "cozumleyici_s": 67820.6,
    "model_degisim": 295,
    "cikis_kodu": 0,
-   "sure_s": 67610.0,
+   "sure_s": 67959.0,
    "takim_degisimi": 296,
    "katman": 400,
-   "hata_yuzde": 0.3
+   "hata_yuzde": -0.2
   },
   {
    "yazici": "KOBRA_X",
@@ -75,10 +75,10 @@
    "cozumleyici_s": 21418.0,
    "model_degisim": 0,
    "cikis_kodu": 0,
-   "sure_s": 20135.0,
+   "sure_s": 20319.0,
    "takim_degisimi": 0,
    "katman": 400,
-   "hata_yuzde": 6.4
+   "hata_yuzde": 5.4
   },
   {
    "yazici": "KOBRA_X",
@@ -114,7 +114,7 @@
    "model_degisim": 904,
    "cikis_kodu": 4294967195,
    "sure_s": null,
-   "slicer_hata": "gcode path conflicts found between WipeTower and K-DIG-023_9"
+   "slicer_hata": "gcode path conflicts found between WipeTower and K-GAZ-001_15"
   },
   {
    "yazici": "KOBRA_X",
@@ -150,7 +150,7 @@
    "model_degisim": 904,
    "cikis_kodu": 4294967195,
    "sure_s": null,
-   "slicer_hata": "gcode path conflicts found between WipeTower and K-ANH-028_31"
+   "slicer_hata": "gcode path conflicts found between K-CAK-025_25 and K-CAK-009_7"
   },
   {
    "yazici": "KOBRA_X",
@@ -183,9 +183,11 @@
    "model_s": 43451.1,
    "cozumleyici_s": 44894.6,
    "model_degisim": 181,
-   "cikis_kodu": 4294967195,
-   "sure_s": null,
-   "slicer_hata": "gcode path conflicts found between WipeTower and K-ANH-034_13"
+   "cikis_kodu": 0,
+   "sure_s": 33838.0,
+   "takim_degisimi": 181,
+   "katman": 450,
+   "hata_yuzde": 28.4
   },
   {
    "yazici": "KOBRA_X",
@@ -220,7 +222,7 @@
    "model_degisim": 181,
    "cikis_kodu": 4294967195,
    "sure_s": null,
-   "slicer_hata": "gcode path conflicts found between WipeTower and K-ANH-034_14"
+   "slicer_hata": "gcode path conflicts found between WipeTower and K-FIG-035_9"
   },
   {
    "yazici": "U1",
@@ -247,10 +249,10 @@
    "cozumleyici_s": 10586.8,
    "model_degisim": 38,
    "cikis_kodu": 0,
-   "sure_s": 5178.0,
+   "sure_s": 5182.0,
    "takim_degisimi": 39,
    "katman": 104,
-   "hata_yuzde": 1.7
+   "hata_yuzde": 1.6
   },
   {
    "yazici": "U1",
@@ -276,11 +278,9 @@
    "model_s": 5264.6,
    "cozumleyici_s": 10586.8,
    "model_degisim": 38,
-   "cikis_kodu": 0,
-   "sure_s": 6419.0,
-   "takim_degisimi": 47,
-   "katman": 129,
-   "hata_yuzde": -18.0
+   "cikis_kodu": 4294967195,
+   "sure_s": null,
+   "slicer_hata": "gcode path conflicts found between K-FIG-006_3 and K-DIG-071_1"
   },
   {
    "yazici": "U1",
@@ -306,10 +306,10 @@
    "cozumleyici_s": 111398.2,
    "model_degisim": 10,
    "cikis_kodu": 0,
-   "sure_s": 67234.0,
+   "sure_s": 67311.0,
    "takim_degisimi": 12,
    "katman": 1200,
-   "hata_yuzde": 21.5
+   "hata_yuzde": 21.3
   },
   {
    "yazici": "U1",
@@ -336,7 +336,7 @@
    "model_degisim": 10,
    "cikis_kodu": 4294967195,
    "sure_s": null,
-   "slicer_hata": "gcode path conflicts found between K-DIG-070_3 and K-DIG-069_2"
+   "slicer_hata": "gcode path conflicts found between K-DIG-069_2 and K-FIG-018_1"
   }
  ]
 }

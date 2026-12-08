@@ -399,3 +399,24 @@ olabilir (gelecek çalışma).
 
 **Tohumlu GA (GA-T)**: R5'te anlamlı iyi (84,8 → 83,0, p_holm 0,02), R3'te sezgiselin değerine (15,70) ulaşıyor
 (p_holm 1e-4), R1/R2/R4'te fark yok. Tohumlamak zarar vermiyor.
+
+## 2026-12-08 — E8 adım 10b: model düzeltmeleri (v2) ve yeniden doğrulama
+
+Üç uyumsuzluk için E8 ayarlarına (`experiments/configs/e8_rect_v2.json`, `e8_poly_v2.json`) eklendi:
+`tek_profil` (Figür ve Dekor parçası aynı plakaya girmez), `destek_pay` 6 mm (figür zarfı; U1 ağaç destek ölçümü
+en çok 10,75 mm, p90 5,29 mm → `results/destek_pay/U1.json`), `kule_yasak` (renk sayısından bağımsız ölçülmüş
+kule bölgesi: Kobra X x 15–52, y 177–250; U1 x 10–56, y 215–260,5). Doğrulama slicer'ı `--arrange 0 --orient 0`
+ile çağrılıyor (önceden CLI parçaları yeniden diziyor / döndürüyordu; v1 doğrulaması da bununla yeniden koşuldu:
+tek profilde ortalama %2,1, en çok %5,4).
+
+**Doğrulama v2** (`python -m tools.e8_dogrula --deney e8_rect_v2` → `results/e8_rect_v2_dogrulama/OZET.md`;
+R4 en iyi GA, f = 104,84): 8 plakanın 8'i dilimlendi, çakışma yok (v1'de 5 plaka dilimlenemiyordu). Tüm plakalar tek
+profilli; ortalama mutlak hata %3,3, en çok %7,8 (Kobra X tek renk, küçük plaka 1,49 ↔ 1,39 sa). Renk değişimi
+model ↔ G-code 250/250, 607/607, 229/228, 126/126; yalnız Kobra X 2 renkli plakada 19 ↔ 29 (slicer kuleye fazladan
+temizleme ekliyor).
+
+**v1 ↔ v2 ana deney** (ortalama f, 30 tohum): kısıtlar yalnız karışık örnekte (R4) bağlıyor. R4: GA 107,8 → 111,3
+(+%3,2), SA 111,3 → 114,5 (+%2,8), plaka 22 → 29; poly'de GA +%2,5, SA +%1,8. R1/R2/R3/R5'te fark ≤ %1,4 (R3
+değişmedi). Sezgisel R4'te 145,6 → 140,0 (rect) / 136,4 (poly). Sonuç sıraları değişmedi: GA ≈ SA (Friedman+Holm
+fark yok), ikisi de siparişe göre gruplamadan anlamlı iyi; renk gruplamanın kazancı R4'te %10'un üzerinde kalıyor.
+Yorum: v1'in f değerleri R4'te birkaç yüzde iyimserdi (uygulanamayan karışık plakalar); raporda v2 sayıları kullanılır.
