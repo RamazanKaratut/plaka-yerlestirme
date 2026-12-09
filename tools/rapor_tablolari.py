@@ -132,9 +132,10 @@ def dogrulama() -> None:
             parca = re.match(r"(\d+)", h[2]).group(1)
             satir.append(f"{yaz} & {h[1]} & {parca} & {h[4]} & {h[5].replace('.', '{,}')} & "
                          f"{h[6].replace('.', '{,}')} & {h[7].replace('.', '{,}')} & {h[8].replace(' / ', '/')} \\\\")
-    tablo("dogrulama", "Süre modelinin doğrulanması: R4 en iyi GA çözümünün 8 plakası slicer ile dilimlendi.",
+    tablo("dogrulama", "Süre modelinin doğrulanması: R4 en iyi GA çözümünün 8 plakası dilimleyicide dilimlendi. "
+          "Süreler saat; Değişim: renk değişimi sayısı, model/G-code.",
           "tab:dogrulama", "l l r r rr r r", satir,
-          "Yazıcı & Kule & Parça & Renk & Model (sa) & Slicer (sa) & Hata \\% & Değişim")
+          "Yazıcı & Kule & Parça & Renk & Model & Slicer & Hata\\% & Değişim")
 
 
 def e8b() -> None:
