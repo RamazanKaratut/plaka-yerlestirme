@@ -1,19 +1,16 @@
 # Rapor
 
-IEEE benzeri LaTeX makale iskeleti 4. adımda buraya gelecek (Türkçe; hocanın dil tercihi beklenirken).
-Şekiller `results/*/figures/*.pdf`, tablolar `results/*/tables/*.csv` dosyalarından üretilir; elle sayı kopyalanmaz.
+Türkçe, IEEE konferans biçimi (`IEEEtran`). Bu bilgisayarda LaTeX yok; Overleaf'te derlenir.
+
+1. `python -m tools.rapor_tablolari` → `tablolar/*.tex` ve `sekiller/*.pdf` `results/` altından üretilir
+   (elle sayı kopyalanmaz; deney değişirse yeniden çalıştırın).
+2. Overleaf: bu klasörü (`makale.tex`, `kaynaklar.bib`, `tablolar/`, `sekiller/`) zip olarak yükleyin, derleyici
+   pdfLaTeX, ana dosya `makale.tex`.
+
+Metin kaynağı `docs/KARARLAR.md`. Kaynakça künyeleri teslimden önce DOI'lerinden bir kez kontrol edilmeli.
 
 ## E8 rapor notu (2026-12-09)
 
-- Sayılar **v2**'den: `results/e8_karsilastirma_v2/` (`ozet_rect.csv`, `kontrol_testleri_rect.csv`,
-  `friedman_rect.csv`, `*_poly.csv`, `seviye_testi.csv`). v1 (`results/e8_karsilastirma/`) yalnız "model
-  düzeltmesinin etkisi" paragrafında (R4'te f +%2–3, v1 uygulanamayan karışık plakalar içeriyordu).
-- Yakınsama/kutu grafikleri: `results/e8_rect_v2/figures/`, `results/e8_poly_v2/figures/`.
-- Doğrulama tablosu: `results/e8_rect_v2_dogrulama/OZET.md`; duyarlılık: `results/e8_duyarlilik/DUYARLILIK.md`
-  (v1 modeliyle, sınırlılıkta yazılı).
-- Önerilen yapı: problem tanımı → süre ölçümü (slicer CLI) → çözümleyici (renk kümesi, tek profil, kule, zarf)
-  → amaç ve ağırlıkların gerekçesi → deney (rakipler aynı GA ve bütçeyle, fark yalnız kural) → sonuçlar (gruplama,
-  çok yazıcı, GA↔SA, seviye) → doğrulama → duyarlılık → sınırlılıklar. Metin kaynağı: `docs/KARARLAR.md`
-  2026-12-07…2026-12-09 bölümleri.
-- Ana mesaj: kazanç algoritmadan çok **problem kurgusundan** (renge göre gruplama, çok yazıcı) geliyor; GA ile SA
-  arasındaki fark küçük ve örneğe bağlı.
+- Sayılar **v2**'den: `results/e8_karsilastirma_v2/`. v1 yalnız "model düzeltmesinin etkisi" için.
+- Doğrulama `results/e8_rect_v2_dogrulama/OZET.md`; duyarlılık `results/e8_duyarlilik/DUYARLILIK.md` (v1 modeliyle).
+- Ana mesaj: kazanç algoritmadan çok **problem kurgusundan** (renge göre gruplama, çok yazıcı) geliyor.

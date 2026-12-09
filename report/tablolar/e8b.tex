@@ -1,0 +1,32 @@
+% Otomatik: python -m tools.rapor_tablolari — elle düzenlemeyin
+\begin{table*}[!t]
+\centering
+\caption{Sipariş bekleme: ortak amaç $f + 0{,}05B$, $B=\sum_s (F_s/24)^2$ (gün$^2$), en uzun akış süresi $F_{\max}$ (gün), 5 günü geçen sipariş sayısı; 30 koşu ortalaması.}
+\label{tab:e8b}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll rrrrrrr}
+\toprule
+Örnek & Yöntem & $f_{\text{ortak}}$ & $B$ & $F_{\max}$ & $F{>}5$g & $Y$ & $P$ & $M$ (sa) \\
+\midrule
+R1 & E8 ($w_B{=}0$) & 126{,}1 & 1377 & 8{,}1 & 25{,}9 & 14{,}9 & 16{,}8 & 45{,}6 \\
+ & Bekleme cezalı & 120{,}8 & 1242 & 7{,}7 & 22{,}7 & 18{,}1 & 18{,}9 & 45{,}0 \\
+ & FIFO & 128{,}1 & 1143 & 6{,}9 & 24{,}8 & 24{,}4 & 53{,}0 & 45{,}5 \\
+\addlinespace
+R2 & E8 ($w_B{=}0$) & 77{,}4 & 1133 & 7{,}2 & 21{,}0 & 9{,}9 & 13{,}3 & 12{,}5 \\
+ & Bekleme cezalı & 76{,}3 & 1097 & 7{,}1 & 20{,}3 & 10{,}7 & 14{,}2 & 12{,}6 \\
+ & FIFO & 88{,}1 & 1064 & 7{,}0 & 19{,}3 & 16{,}7 & 55{,}0 & 12{,}8 \\
+\addlinespace
+R3 & E8 ($w_B{=}0$) & 43{,}0 & 542 & 7{,}2 & 8{,}8 & 8{,}0 & 13{,}6 & 8{,}5 \\
+ & Bekleme cezalı & 42{,}8 & 536 & 7{,}2 & 8{,}5 & 8{,}0 & 13{,}5 & 8{,}6 \\
+ & FIFO & 48{,}2 & 525 & 7{,}0 & 8{,}2 & 8{,}0 & 37{,}0 & 8{,}6 \\
+\addlinespace
+R4 & E8 ($w_B{=}0$) & 224{,}2 & 2259 & 10{,}5 & 32{,}0 & 27{,}1 & 28{,}6 & 90{,}6 \\
+ & Bekleme cezalı & 187{,}9 & 1428 & 9{,}4 & 21{,}9 & 35{,}0 & 30{,}1 & 91{,}5 \\
+ & FIFO & 213{,}4 & 1617 & 8{,}7 & 25{,}4 & 44{,}0 & 71{,}3 & 92{,}8 \\
+\addlinespace
+R5 & E8 ($w_B{=}0$) & 105{,}6 & 414 & 9{,}4 & 6{,}0 & 11{,}1 & 9{,}3 & 77{,}0 \\
+ & Bekleme cezalı & 104{,}5 & 385 & 9{,}0 & 5{,}9 & 12{,}0 & 10{,}0 & 76{,}8 \\
+ & FIFO & 147{,}1 & 358 & 7{,}9 & 7{,}0 & 27{,}5 & 31{,}5 & 107{,}6 \\
+\bottomrule
+\end{tabular}
+\end{table*}

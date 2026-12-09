@@ -1,0 +1,279 @@
+% Genetik algoritma ile 3B baskı plakasına parça yerleştirme ve çok yazıcılı atama
+% Overleaf: bu klasörü (makale.tex, kaynaklar.bib, tablolar/, sekiller/) zip olarak yükleyin; derleyici pdfLaTeX.
+% Tablolar ve şekiller `python -m tools.rapor_tablolari` ile results/ altından üretilir; sayıları elle değiştirmeyin.
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\Sepackage[turkish,shorthands=:!]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\shorthandoff{=}
+
+\newcommand{\tablo}[1]{\IfFileExists{tablolar/#1.tex}{\input{tablolar/#1.tex}}{}}
+
+\begin{document}
+
+\title{Eriyik Yığma Modellemeli 3B Baskıda Plaka Yerleştirme ve Çok Yazıcılı Renk Gruplamalı Atama için Genetik Algoritma}
+
+\author{\IEEEauthorblockN{Ramazan Karatut}
+\IEEEauthorblockA{Zeki Optimizasyon Teknikleri — Dönem Projesi}}
+
+\maketitle
+
+\begin{abstract}
+Küçük bir 3B baskı atölyesinin iki günlük kararını ele alıyoruz: basılacak parçaların yazıcı plakalarına
+yerleştirilmesi ve çok renkli siparişlerin üç yazıcıya dağıtılması. Birinci problemde parçaların ayak izleri en az
+plakaya yerleştirilir; kromozom parça permütasyonu ve dönme genlerinden oluşur, aşağı-sol doldurma (BLF) çözümleyicisi
+her kromozomu geçerli bir yerleşime çevirir. Genetik algoritma (GA); rastgele arama, tepe tırmanma ve tavlama
+benzetimi (SA) ile eşit değerlendirme bütçesinde, 30 bağımsız koşu ve parametrik olmayan testlerle karşılaştırılmıştır.
+Sezgiselle tohumlanmış GA sentetik örneklerde en iyi ortalama sırayı almış, ancak SA ve tepe tırmanmadan istatistiksel
+olarak ayrışmamıştır. İkinci problemde kromozoma yazıcı genleri eklenmiş, plaka süreleri yazıcıların kendi
+dilimleyicilerinden ölçülmüş ve amaç makespan, filament değişimi ve plaka sayısının ağırlıklı toplamı olarak
+kurulmuştur. Aynı rengi siparişten bağımsız aynı plakada toplamak, atölyenin bugünkü siparişe göre yöntemine göre
+amacı \%10--34 iyileştirmiş; üç yazıcıyı birlikte kullanmak tek yazıcıya göre \%46--81 kazandırmıştır. Model, tam
+plaka dilimlemesine göre ortalama \%3,3 hatayla doğrulanmıştır. Sipariş bekleme cezası eklendiğinde gerçek sipariş
+yapılı örnekte karesel bekleme \%37 azalmış, bedeli birkaç filament değişimi olmuştur. Kazancın büyük kısmı
+algoritma seçiminden değil, problemin kuruluşundan gelmektedir.
+\end{abstract}
+
+\begin{IEEEkeywords}
+genetik algoritma, iki boyutlu kutulama, yerleştirme, 3B baskı, paralel makine çizelgeleme, tavlama benzetimi
+\end{IEEEkeywords}
+
+% ------------------------------------------------------------------
+\section{Giriş}
+
+Eriyik yığma modellemesi (FDM) ile çalışan küçük atölyelerde günlük iş, gelen siparişlerin parçalarını yazıcı
+plakalarına dizmek ve plakaları yazıcılara dağıtmaktır. Bu kararlar çoğunlukla elle ve siparişe göre verilir: bir
+siparişin parçaları bir plakaya konur, plaka bir yazıcıya gönderilir. Plaka sayısı, plaka başına sabit bir hazırlık
+süresi ve atık (ısıtma, kalibrasyon, temizleme çizgisi) getirdiği için doğrudan maliyettir; çok renkli baskıda ise
+renk değişimi kulesi plakada yer kaplar ve her katta süre ekler.
+
+Bu çalışmada iki problem incelenmiştir. \emph{Problem~1} tek yazıcıda çok plakalı iki boyutlu yerleştirmedir: parçaların
+XY ayak izleri en az plakaya ve en dengeli dolulukla yerleştirilir. \emph{Problem~2} bunu üç yazıcıya genişletir:
+parçalar yazıcılara atanır, her yazıcıda aynı renk kümesindeki parçalar siparişten bağımsız aynı plakada toplanır ve
+amaç süre cinsinden ifade edilir. Katkılar şunlardır:
+\begin{itemize}
+\item Permütasyon + dönme kodlamalı, her kromozomu geçerli yerleşime çeviren bir GA ve aynı komşuluğu kullanan rakipler
+  (rastgele arama, tepe tırmanma, SA) ile eşit bütçeli, ayarı test verisinden ayrılmış bir deney düzeni.
+\item Gerçek yazıcıların dilimleyicilerinden ölçülmüş parça süreleri, kule yasak bölgeleri ve renk değişimi süreleri ile
+  kurulmuş, tam plaka dilimlemesiyle doğrulanmış bir çok yazıcılı model.
+\item Renge göre gruplamanın, yazıcı sayısının, gerçek ayak izinin ve sipariş bekleme cezasının etkisinin aynı
+  algoritma ve bütçe altında ayrıştırılması.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{İlgili Çalışmalar}
+
+İki boyutlu kutulama ve yerleştirme problemleri NP-zordur; kapsamlı bir derleme Lodi vd.~\cite{lodi2002} tarafından,
+düzensiz şekillerin geometrisi Bennell ve Oliveira~\cite{bennell2008} tarafından verilmiştir. Permütasyonu bir yerleşim
+kuralıyla çözen dolaylı kodlama, Jakobs'un~\cite{jakobs1996} GA'sından beri yaygındır; aşağı-sol (BL) ve aşağı-sol
+doldurma kuralları Chazelle~\cite{chazelle1983} ve Hopper ile Turton~\cite{hopper2001} tarafından incelenmiş, Hopper ile
+Turton GA ve SA'nın bu kodlamada basit sezgisellerden iyi olduğunu göstermiştir. Amaç fonksiyonundaki doluluk terimi
+Falkenauer'in~\cite{falkenauer1996} gruplama GA'sından alınmıştır. Yazıcı ataması, özdeş olmayan paralel makinelerde
+makespan en küçükleme problemidir~\cite{pinedo2016}; karşılaştırmada kullanılan LPT sezgiseli Graham'a~\cite{graham1969}
+dayanır. SA~\cite{kirkpatrick1983} başlangıç sıcaklığı kabul oranıyla kalibre edilmiştir~\cite{benameur2004}.
+İstatistiksel karşılaştırma Demšar~\cite{demsar2006} ile García ve Herrera'nın~\cite{garcia2008} önerilerini izler.
+
+% ------------------------------------------------------------------
+\section{Problem 1: Çok Plakalı Yerleştirme}
+
+\subsection{Tanım}
+$n$ parçanın her biri bir ayak izi (seviye~1'de sınırlayıcı dikdörtgen, seviye~2'de gerçek izdüşüm çokgeni) ve yükseklikle
+verilir. Plaka $W\times D$ boyutlu, yasak bölgeleri (yazıcının dışlanmış alanı, renk değişimi kulesi) olan bir
+dikdörtgendir. Parçalar arasında $g=3$~mm, plaka kenarı ve yasak bölgelere $m=3$~mm boşluk bırakılır. Ana plaka
+Elegoo Centauri Carbon~2 (CC2, $256\times256$~mm, sağ önde $10\times20$~mm dışlanmış alan); karşılaştırmada Anycubic
+Kobra~X ($260\times260$) ve Snapmaker U1 ($270\times270$) kullanılmıştır.
+
+\subsection{Amaç fonksiyonu}
+$N$ plaka sayısı, $u_i$ $i$. plakanın doluluk oranı olmak üzere
+\begin{equation}
+f = N + \Bigl(1 - \frac{1}{N}\sum_{i=1}^{N} u_i^2\Bigr)
+\end{equation}
+en küçüklenir. İkinci terim $[0,1)$ aralığında olduğundan plaka sayısı her zaman önceliklidir; eşit $N$'de dolu
+plakalar ve neredeyse boş bir son plaka (sonraki siparişlere yer) ödüllendirilir~\cite{falkenauer1996}. Alt sınır,
+boşluklarla büyütülmüş parça alanlarının toplamının plakanın serbest alanına oranının tavanıdır.
+
+\subsection{Kodlama ve çözümleyici}
+Kromozom bir parça permütasyonu ile parça başına dönme geninden oluşur (seviye~1'de $\{0^\circ, 90^\circ\}$, seviye~2'de
+dört yön). Çözümleyici parçaları permütasyon sırasıyla alır, açık plakaları sırayla dener ve parçayı sığdığı ilk
+plakada en alttaki, eşitlikte en soldaki konuma (aradaki boşluklar dahil) koyar; sığmazsa yeni plaka açar. Seviye~1'de
+aday konumlar mevcut parçaların sağ ve üst kenarlarının kartezyen çarpımıdır; seviye~2'de 1~mm'lik raster üzerinde
+aynı kural uygulanır. Her kromozom geçerli bir yerleşime çözülür; her en iyi çözüm, çözümleyiciden bağımsız bir
+geometri denetiminden (shapely) geçirilmiştir.
+
+\subsection{Algoritmalar}
+\emph{GA}: turnuva seçimi, permütasyonda sıra çaprazlaması (OX)~\cite{davis1985}, dönme genlerinde tek biçimli
+çaprazlama, takas mutasyonu, iki bireyli elitizm. \emph{GA-T}: başlangıç popülasyonunun bir bireyi alan-azalan sıra
+sezgiseli. \emph{HC} ve \emph{SA}: aynı rastgele başlangıç ve ortak komşuluk (olasılık $p_{\text{rot}}$ ile tek parçanın
+yönü, aksi halde permütasyonda takas/ekleme/ters çevirme); SA'da bütçeye bağlı geometrik soğutma
+$T = t_0 (t_{\text{son}}/t_0)^{\text{FE}/\text{MaxFE}}$. \emph{RS}: rastgele kromozomlar.
+
+\subsection{Deney düzeni}
+Bütçe yalnız amaç değerlendirme sayısıdır (MaxFE $=20\,000$; pilot koşuya göre seçildi); sayaç amaç fonksiyonunun
+içindedir ve elitler FE harcamaz. Her yöntem aynı 30 test tohumuyla koşulur. Parametreler, test örnekleriyle ortak
+parçası olmayan üç ayar örneği ve ayrı tohumlarla, her aileye 12 yapılandırmalık eşit ızgara bütçesiyle seçilmiştir:
+GA $k=8$, popülasyon 100, $p_m=1/n$; HC takas, $p_{\text{rot}}=0{,}1$; SA $t_0=0{,}003$, $t_{\text{son}}=10^{-5}$. Sentetik
+test kümesi üç boyut dağılımı (küçük, büyük, karışık) ve $n\in\{25,50,100,200\}$ ile 10 örnekten oluşur. Gerçek
+kümeler (R1--R5), atölyede basılan indirilmiş hazır modellerin anonimleştirilmiş ayak izleridir (120, 120, 72, 159
+ve 64 parça). İki yöntem eşli Wilcoxon işaretli sıra testi~\cite{wilcoxon1945} ve Vargha--Delaney $A_{12}$
+etki büyüklüğü~\cite{vargha2000} ile, ikiden fazla yöntem Friedman testi ve kontrole karşı Holm~\cite{holm1979}
+düzeltmeli çoklu karşılaştırma ile değerlendirilmiştir; anlamlılık düzeyi $0{,}05$'tir.
+
+\subsection{Sonuçlar}
+Tablo~\ref{tab:e1} sentetik örneklerde ortalama amaç değerlerini verir. Örnekler üzerinden Friedman testi anlamlıdır;
+ortalama sırada GA-T birinci, SA ikinci, HC üçüncüdür ve Holm düzeltmesinden sonra bu üçü arasında anlamlı fark yoktur.
+Tohumsuz GA ve RS kontrolden anlamlı olarak kötüdür. GA-T'nin üstünlüğü en çok n200-küçük örneğinde görülür: 30
+koşunun hepsi alt sınır olan 4 plakayı bulur, tohumsuz GA her koşuda 5 plakada kalır. Tohumsuz GA küçük ve orta
+örneklerde yerel aramaların gerisindedir; çeşitlilik ölçümleri $k=8$ turnuvanın popülasyonu yaklaşık 2000 FE'de
+yakınsattığını gösterir (Şekil~\ref{fig:e1}). Seçim baskısı deneyi (E4, $k=2/4/8$) bu ayarı doğrulamıştır: $k=8$ dört
+örneğin hepsinde anlamlı olarak en iyidir. 100\,000 FE'lik ek koşularda SA n200-büyük örneğinde 5 koşunun 5'inde 24
+plakaya inmiş, GA 25'te kalmıştır; bu, tohumsuz GA'nın daha yavaş yakınsadığı eğilimini destekler.
+
+\tablo{e1}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{sekiller/e1_yakinsama_n200.pdf}
+\caption{E1, n200-büyük: en iyi amaç değerinin alt sınırdan uzaklığı ($f-\text{LB}$, medyan ve çeyrekler arası).}
+\label{fig:e1}
+\end{figure}
+
+\emph{Renk değişimi kulesi (E7).} Her yazıcının kulesi kendi dilimleyicisinin komut satırı arayüzüyle ölçülmüş ve
+yasak bölge olarak eklenmiştir. Tablo~\ref{tab:e7}'de görüldüğü gibi kule, CC2'de toplam 2--3, Kobra~X'te 5, U1'de
+6--7 plaka ekler. Büyük tablada kulesiz yerleşim alanı tam kullandığından kule göreli olarak daha pahalıdır; yine de
+kuleli U1 en az plakayı kullanır (U1 $<$ Kobra~X $<$ CC2). Kule etkisi $N$ üzerinden test edilmiştir: kule serbest
+alanı küçülttüğü için doluluk oranı yapay biçimde artar ve $f$ yanıltıcı olur.
+
+\tablo{e7}
+
+\emph{Gerçek ayak izi (E9).} Tablo~\ref{tab:e9}'a göre gerçek çokgenler yalnız R3 (delikli, yuvarlak uçlu açacaklar)
+örneğinde plaka kazandırır: 6'dan 5'e, iki algoritmada da 30/30 koşuda. Diğer örneklerde plaka sayısı aynıdır;
+çokgen çözümleyici koşu süresini 3--7 kat artırır. Gerçek setlerde GA ile SA arasında plaka sayısında fark yoktur;
+doluluk teriminde SA küçük ama anlamlı biçimde iyidir.
+
+\tablo{e9}
+
+% ------------------------------------------------------------------
+\section{Problem 2: Çok Yazıcılı Renk Gruplamalı Atama}
+
+\subsection{Model}
+Siparişlerdeki parçalar üç yazıcıya (CC2, Kobra~X, U1; hepsi dört filament yuvalı) atanır, her yazıcıda plakalara
+yerleştirilir ve plakalar sıralanır. Parçaların renk sayısı kaynak dosyalardan okunmuş, renk kimlikleri 13 renkli stok
+paletinden tohumlu olarak atanmıştır. Çözümleyici, aynı renk kümesindeki parçaları siparişten bağımsız aynı plakada
+toplar; plaka başına tek işlem profili kullanılır (figür ile dekor parçaları karışmaz), çok renkli plakaya ölçülmüş kule
+yasak bölgesi ve figürlere 6~mm destek payı eklenir. Kromozom (permütasyon, dönme, iş kalemi başına yazıcı geni)
+üçlüsüdür; uygun olmayan yazıcı geni sıradaki uygun yazıcıya onarılır.
+
+Plaka süresi, parça sürelerinin toplamı, yazıcının hazırlık süresi ve renk değişimi süresinden oluşur. 243 parçanın
+her biri üç yazıcının kendi dilimleyicisinin komut satırıyla ayrı ayrı dilimlenmiştir. Değişim başına süre, aynı
+geometrinin tek renk ve dört renk dilimlenmesi arasındaki farktan ölçülmüştür (CC2 100~s, Kobra~X 56~s, takım
+değiştiricili U1 15~s). Değişim sayısı kat dilimi modeliyle hesaplanır: her kat aralığında o kata ulaşan parçaların
+renk birleşimi kadar değişim olur. Makara değişimi 180~s'dir. Amaç (saat, küçük iyi)
+\begin{equation}
+f = M + 0{,}5\,Y + 0{,}25\,P
+\end{equation}
+olup $M$ en geç biten yazıcının bitiş süresi (makespan), $Y$ operatörün filament takma sayısı, $P$ plaka sayısıdır;
+ağırlıklar operatör zahmetinin süre karşılığıdır. Önce denenen sözlük sırası ($P>Y>M$) işin tek yazıcıya yığılmasını
+ödüllendirdiği için bırakılmıştır.
+
+Rakipler aynı çözümleyicide yalnız kural değiştirilerek, aynı GA ve aynı bütçeyle optimize edilir: \emph{siparişe göre}
+(bugünkü atölye yöntemi: plaka yalnız kendi siparişinin parçalarını alır) ve \emph{tek yazıcı}. Ek olarak RS, SA
+(başlangıç kabul oranı Problem~1'deki ayarlı SA ile aynı, $\chi_0=0{,}5$, olacak biçimde kalibre edilmiş $t_0$) ve
+açgözlü bir \emph{LPT + renk} sezgiseli (renk grupları süreye göre büyükten küçüğe, en erken boşalan yazıcıya)
+karşılaştırılmıştır.
+
+\subsection{Doğrulama}
+Model, R4 örneğinin en iyi GA çözümündeki 8 plakanın parçalar çözümleyici konumlarına dizilerek dilimleyicide tam
+dilimlenmesiyle doğrulanmıştır (Tablo~\ref{tab:dogrulama}). Plakaların hepsi çakışmasız dilimlenmiş; ortalama mutlak
+süre hatası \%3,3, en büyüğü \%7,8'dir. Renk değişimi sayısı beş kuleli plakanın dördünde dilimleyiciyle $\pm1$ içinde
+tutar; Kobra~X'in iki renkli plakasında dilimleyici kuleye fazladan temizleme ekler.
+
+\tablo{dogrulama}
+
+\subsection{Sonuçlar}
+Tablo~\ref{tab:e8} ortalama amaç değerlerini verir. \emph{Renge göre gruplama}, siparişe göre gruplamadan her örnekte
+anlamlı olarak iyidir: $f$ \%10--34 düşüktür (Holm $p<10^{-7}$, $A_{12}=1$). Kazancın kaynağı plaka sayısıdır
+(\%60--76 daha az; R4'te 72'den 29'a). \emph{Üç yazıcıyı birlikte kullanmak}, işi tek yazıcıya vermekten \%46--81
+iyidir: tek yazıcı daha az plaka ve takma ister ama makespan 2--6 kat uzar; tek yazıcılar arasında sıra, renk değişimi
+süreleriyle uyumlu olarak U1, Kobra~X, CC2'dir. \emph{GA ile SA} arasındaki fark küçüktür ve örneğe bağlıdır: GA R1 ve
+R4'te, SA R5'te anlamlı olarak iyidir, farklar \%5'in altındadır. Her ikisi de RS'den ve R1, R2, R4, R5'te LPT + renk
+sezgiselinden iyidir (R4'te \%20); az renkli R3'te sezgisel biraz iyidir, sezgiselle tohumlanmış GA bu açığı kapatır.
+\emph{Seviyenin} (dikdörtgen ve gerçek ayak izi) bu problemde etkisi yoktur: plaka sayısını geometri değil renk belirler
+(alan alt sınırı 3--6 plaka iken çözümler 9--29 plaka). Şekil~\ref{fig:e8} R4'te yakınsamayı gösterir.
+
+\tablo{e8}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{sekiller/e8_yakinsama_R4.pdf}
+\caption{Çok yazıcılı atama, R4: en iyi amaç değerinin FE'ye göre değişimi.}
+\label{fig:e8}
+\end{figure}
+
+\emph{Duyarlılık.} R4'te renk gruplamasının kazancı makara değişim süresi 60--300~s, takma ağırlığı 0,25--1 ve palet
+büyüklüğü 5--13 renk aralığında anlamlı kalır (\%11--24; renk sayısı azaldıkça büyür). CC2 tek yuvalı varsayıldığında
+amaç iyileşmiştir: CC2'nin renk değişimi pahalı olduğundan onu çok renkten uzak tutmak yararlıdır ve dört yuvalı
+serbest aramada GA bunu kendiliğinden bulamamıştır.
+
+% ------------------------------------------------------------------
+\section{Sipariş Bekleme}
+
+Problem~2'nin amacı bir siparişin sona kalmasını cezalandırmaz. Her siparişe bir hazır zamanı $r_s$ (siparişin bekleme
+yaşı, eşit dağılımlı 0--7 gün) verilmiş, siparişin tamamlanma zamanı $C_s$ plakalarının en geç bitişi olarak
+tanımlanmıştır. Akış süresi $F_s = C_s + r_s$ ile
+\begin{equation}
+f_B = M + 0{,}5\,Y + 0{,}25\,P + w_B \sum_s (F_s/24)^2, \qquad w_B = 0{,}05
+\end{equation}
+en küçüklenir. Karesel terim uzun beklemeyi orantısız cezalandırır~\cite{pinedo2016}. Plakaların yazıcıdaki sırası
+yeni bir gen eklemeden permütasyondan okunur (plaka, ilk parçasının permütasyondaki konumuna göre sıralanır); bu kural
+bir pilot deneyde açgözlü takma-en-azı ve yaşa göre sıralama kurallarından iyi çıkmıştır. Rakip olarak bugünkü
+E8 ($w_B=0$) ve en eski sipariş önce (FIFO) kuralı aynı bütçeyle optimize edilmiştir.
+
+Tablo~\ref{tab:e8b}'ye göre bekleme cezası beklemeyi her örnekte anlamlı olarak azaltır. Kazanç gerçek sipariş yapılı,
+uzun kuyruklu R4'te en büyüktür: $B$ \%37 azalır, en uzun akış 10,5 günden 9,4 güne iner, 5 günü geçen sipariş 32'den
+22'ye düşer; bedeli 8 filament takma ve 1,5 plakadır, makespan değişmez. FIFO en uzun beklemeyi en kısa tutar ama renk
+gruplaması olmadığından 2--5 kat plaka kullanır ve ortak amaçta her örnekte en kötüdür. Renk gruplaması ile sipariş
+önceliği arasındaki çatışma gerçektir ama ucuz biçimde dengelenebilmektedir.
+
+\tablo{e8b}
+
+\IfFileExists{tablolar/duyarlilik.tex}{%
+\emph{Duyarlılık.} Tablo~\ref{tab:duyarlilik} bekleme ağırlığı $w_B$ ve hazır yaşı ölçeği değiştiğinde R4'teki
+sonucu verir. % DUYARLILIK_METNI
+\tablo{duyarlilik}}{}
+
+% ------------------------------------------------------------------
+\section{Tartışma ve Sınırlılıklar}
+
+İki problemde de en büyük kazanç algoritma seçiminden değil problemin kuruluşundan gelmiştir: renge göre gruplama, çok
+yazıcı ve (Problem~1'de) sezgiselle tohumlama. GA ile SA arasındaki farklar küçük ve örneğe bağlıdır; bu, aynı
+çözümleyiciyi paylaşan dolaylı kodlamalarda arama yönteminin ikinci planda kaldığı gözlemiyle
+uyumludur~\cite{hopper2001}.
+
+Sınırlılıklar: (i) Parametre ayarında seçilen değerlerin üçü de ızgaranın kenarındadır; daha iyi değer ızgara dışında
+olabilir. (ii) Plaka süresi toplama varsayımına dayanır; parçalar arası hareket ve aynı katta birlikte basmanın kazancı
+yok sayılır (doğrulama hatası \%3,3). (iii) Renk değişimi modeli, çok renkli parçanın bütün renklerinin bütün
+katlarında kullanıldığını varsayan bir üst sınırdır. (iv) Renk kimlikleri ve R1--R3, R5'te sipariş yapısı sentetiktir;
+5--6 renkli 16 parça 4 renge indirilmiştir. Hazır zamanları da sentetiktir. (v) Kule konumu ölçüm için sabitlenmiştir;
+gerçek baskıda kullanıcı kuleyi taşıyabilir. (vi) Gerçek kümelerdeki modeller lisansları gereği paylaşılmamış, yalnız
+anonim ayak izleri, ölçülmüş süreler ve renk sayıları depoya konmuştur.
+
+% ------------------------------------------------------------------
+\section{Sonuç}
+
+Plaka yerleştirmede sezgiselle tohumlanmış GA, SA ve tepe tırmanma ile birlikte en iyi grubu oluşturmuştur. Çok
+yazıcılı atamada aynı rengi siparişten bağımsız toplamak, atölyenin bugünkü yöntemine göre makespan'i
+uzatmadan önemli kazanç sağlar; sipariş bekleme cezası küçük bir bedelle uzun bekleyen siparişleri azaltır. Gelecek
+çalışma olarak yazıcı başına çok renk izni kararı, gerçek renk ve tarih bilgisi taşıyan sipariş kayıtları ve yüz
+seçimiyle (baskı yönü) üçüncü seviye yerleştirme önerilmektedir. Kod, yapılandırmalar ve sonuçlar tek komutla yeniden
+üretilebilir biçimde depodadır.
+
+\bibliographystyle{IEEEtran}
+\bibliography{kaynaklar}
+
+\end{document}

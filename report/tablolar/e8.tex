@@ -1,0 +1,19 @@
+% Otomatik: python -m tools.rapor_tablolari — elle düzenlemeyin
+\begin{table*}[!t]
+\centering
+\caption{E8: çok yazıcılı atama, ortalama $f = M + 0{,}5Y + 0{,}25P$ (saat; 30 koşu, 20\,000 FE, seviye 1). Son iki sütun: renge göre (GA) ve siparişe göre gruplamada ortalama plaka sayısı.}
+\label{tab:e8}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l rrrrrr rr}
+\toprule
+Örnek & GA & SA & RS & LPT+renk & Siparişe göre & Yalnız U1 & $P_{\text{renk}}$ & $P_{\text{sip.}}$ \\
+\midrule
+R1 & \textbf{57{,}2} & 59{,}7 & 64{,}8 & 77{,}8 & 67{,}2 & 148{,}8 & 16{,}8 & 53{,}0 \\
+R2 & 20{,}8 & \textbf{20{,}7} & 25{,}1 & 25{,}3 & 31{,}2 & 45{,}0 & 13{,}3 & 55{,}0 \\
+R3 & 15{,}9 & 15{,}9 & 17{,}2 & \textbf{15{,}7} & 21{,}8 & 31{,}0 & 13{,}6 & 37{,}0 \\
+R4 & \textbf{111{,}3} & 114{,}5 & 130{,}2 & 140{,}0 & 123{,}6 & 235{,}8 & 28{,}6 & 72{,}2 \\
+R5 & 84{,}9 & \textbf{83{,}4} & 102{,}4 & 87{,}2 & 123{,}0 & 156{,}5 & 9{,}3 & 32{,}1 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Siparişe göre ve Yalnız U1 aynı GA ve bütçeyle optimize edilir; fark yalnız gruplama/atama kuralındadır. LPT+renk tek çözümdür.
+\end{table*}
