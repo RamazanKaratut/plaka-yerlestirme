@@ -1,0 +1,105 @@
+{
+ "name": "e8b_rect",
+ "description": "E8 adım 12 ana deneyi (sipariş bekleme, karesel akış süresi): R1–R5, seviye 1, v2 ayarları, 30 test tohumu, 20 000 FE. Amaç f = M + 0,5·Y + 0,25·P + 0,05·Σ(F_s/24)² (w_bekleme pilotla: B'nin değişen kısmı M ölçeğinde). Plaka sırası perm (pilot e8b_pilot: R1 ve R4'te en iyi). Kontrol GA (bekleme + perm); rakipler: SA (aynı amaç, t0 yeni amaçla χ0 = 0,50 kalibre), GA-takma (bekleme amaçta, sıra eski açgözlü kural), GA-E8 (bugünkü E8, w_bekleme 0), GA-FIFO (siparişe göre, en eski sipariş önce, aynı amaç). Hazır zamanı tools/hazir_ata.py (0–7 gün).",
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25,
+  "tek_profil": true,
+  "destek_pay": 6.0,
+  "kule_yasak": {
+   "KOBRA_X": [
+    15.0,
+    177.0,
+    52.0,
+    250.0
+   ],
+   "U1": [
+    10.0,
+    215.0,
+    56.0,
+    260.5
+   ]
+  },
+  "w_bekleme": 0.05,
+  "sira": "perm"
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/real/R1-cakmaklik.json",
+  "instances/real/R2-anahtarlik.json",
+  "instances/real/R3-acacak.json",
+  "instances/real/R4-karisik-siparis.json",
+  "instances/real/R5-buyuk-kafa.json"
+ ],
+ "algorithms": {
+  "GA": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "SA": {
+   "algo": "simulated_annealing",
+   "tuned": "SA"
+  },
+  "GA-takma": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sira": "takma"
+   }
+  },
+  "GA-E8": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.0,
+    "sira": "takma"
+   }
+  },
+  "GA-FIFO": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "sira": "fifo"
+   }
+  }
+ },
+ "instance_params": {
+  "instances/real/R1-cakmaklik.json": {
+   "SA": {
+    "t0": 2.395187,
+    "t_end": 0.007983957
+   }
+  },
+  "instances/real/R2-anahtarlik.json": {
+   "SA": {
+    "t0": 0.821336,
+    "t_end": 0.002737788
+   }
+  },
+  "instances/real/R3-acacak.json": {
+   "SA": {
+    "t0": 0.464318,
+    "t_end": 0.001547727
+   }
+  },
+  "instances/real/R4-karisik-siparis.json": {
+   "SA": {
+    "t0": 6.017727,
+    "t_end": 0.020059091
+   }
+  },
+  "instances/real/R5-buyuk-kafa.json": {
+   "SA": {
+    "t0": 3.708846,
+    "t_end": 0.012362821
+   }
+  }
+ },
+ "trace_points": 200
+}

@@ -72,6 +72,8 @@ Ayrıntılar ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md).
 > (`tools/sure_olc.py`, `tools/renk_degisim_olc.py`), model 8/8 plakada slicer'a karşı doğrulandı (hata %3,3).
 > **Sonuç (v2, R1–R5 × 30 tohum):** renge göre gruplama siparişe göreden %10–34 iyi; üç yazıcı tek yazıcıdan
 > %46–81 iyi; GA ≈ SA (örneğe göre biri %2–4 önde); dikdörtgen ↔ gerçek ayak izi farkı yok.
+> **Sipariş bekleme (adım 12):** amaca 0,05·Σ(F_s/24)² eklenince R4'te bekleme %37 azalıyor (5 günü geçen sipariş
+> 32 → 22), bedeli 8 filament takma; FIFO en uzun beklemeyi kısaltıyor ama plaka 2–5 kat.
 > Ayrıntı ve sınırlılıklar: KARARLAR "2026-12-09 — E8 adım 11"; plan `docs/PLAN_E8.md`.
 
 ```bash
@@ -126,7 +128,7 @@ zincir orada sürdürülmeli; burada başlatılırsa sıfırdan (ama aynı sonu�
 - [x] E1 (1500 koşu), E4 seçim baskısı (360), bütçe eğilimi n200 (30): 2026-12-05 bitti; özetler `results/<deney>/OZET.md`, yorum `docs/KARARLAR.md`
 - [x] E7 plaka/yazıcı (CC2, Kobra X, U1; kulesiz ve kuleli): 5 yapılandırma, 3000 koşu, 2026-12-06 bitti; karşılaştırma `python -m tools.e7_karsilastir` → `results/e7_karsilastirma/OZET.md`
 - [x] E8 çok yazıcılı atama + renk gruplama (adım 1–11, 2026-12-09): v2 ana deney 1500 koşu, doğrulama, duyarlılık; özet `results/e8_karsilastirma_v2/OZET.md`, yorum KARARLAR 2026-12-09
-- [ ] E8 adım 12: sipariş bekleme süresi (karesel akış süresi, `docs/PLAN_E8.md`)
+- [x] E8 adım 12: sipariş bekleme (karesel akış süresi), e8b_rect 750 koşu, 2026-12-09; özet `results/e8b_rect/BEKLEME.md`
 - [x] 3. adım: gerçek setler R1–R5 (`tools/katalog.py` → `instances/real/`, `tools/gercek_setler.py`), çokgen decoder (`problem/decoder_poly.py`)
 - [x] E9 gerçek setler, seviye 1 ve 2 (`configs/e9_*.json`): 600 koşu, 2026-12-07 bitti; karşılaştırma `python -m tools.e9_karsilastir` → `results/e9_karsilastirma/OZET.md`
 - [ ] 4. adım: E1–E4 deneyleri, rapor, sunum

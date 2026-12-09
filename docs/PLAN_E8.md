@@ -19,7 +19,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - [x] 10. Doğrulama (tam dilimleme) ve duyarlılık (KARARLAR 2026-12-08 adım 10)
 - [x] 10b. Modeli slicer'a uydurma + E8 yeniden koşu (KARARLAR 2026-12-08 adım 10b, a7d8a9d)
 - [x] 11. Çözümleme, KARARLAR, README, rapor notu (KARARLAR 2026-12-09; özet `results/e8_karsilastirma_v2/`)
-- [ ] 12. Sipariş bekleme süresi: karesel akış süresi (öğrenci kararı 2026-12-08) — model + pilot bitti (perm sırası, w_B 0,05), ana deney e8b_rect koşuyor
+- [x] 12. Sipariş bekleme süresi: karesel akış süresi (KARARLAR 2026-12-09; perm sırası, w_B 0,05, e8b_rect 750 koşu)
 
 ## Öğrenci cevapları (2026-12-07)
 1. **Çokgen (seviye 2) E8'e girer.** Seviye 1 ve 2 ikisi de koşulur, E9 gibi.
@@ -154,4 +154,4 @@ kalırken kimse günlerce beklemez.
 - Sıra: adım 11'den sonra; E8 sonuçları bozulmaz (w_B = 0 varsayılan).
 
 ## Açık soru yok
-Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 12.
+Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). E8 planı bitti; isteğe bağlı: bekleme duyarlılığı (w_B, hazir_carpan).

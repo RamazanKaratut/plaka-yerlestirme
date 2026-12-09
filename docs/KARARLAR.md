@@ -494,3 +494,33 @@ makara değişimi 180 s.
 - **Ana deney** `experiments/configs/e8b_rect.json`: R1–R5 × 30 tohum, 20 000 FE; GA (kontrol), SA, GA-takma,
   GA-E8 (w_B 0; e8_rect_v2 GA ile aynı tohumlarla aynı olmalı → tutarlılık denetimi), GA-FIFO.
   Özet: `python -m tools.e8b_karsilastir e8b_rect --kontrol GA` → `results/e8b_rect/BEKLEME.md`.
+
+## 2026-12-09 — E8 adım 12: ana deney sonuçları (e8b_rect, 750 koşu)
+
+Kaynak `results/e8b_rect/BEKLEME.md` (`python -m tools.e8b_karsilastir e8b_rect --kontrol GA`); R1–R5 × 30 tohum,
+20 000 FE, ortak ölçek f = M + 0,5·Y + 0,25·P + 0,05·B. Tutarlılık: GA-E8 (w_B 0) 150 koşuda e8_rect_v2 GA ile birebir
+aynı f (fark 0,0).
+
+| örnek | B (E8 → bekleme) | en uzun akış (gün) | 5 günü geçen sipariş | takma Y | plaka P | makespan M (sa) |
+|---|---|---|---|---|---|---|
+| R1 | 1377 → 1242 (−%9,8) | 8,13 → 7,70 | 25,9 → 22,7 | 14,9 → 18,1 | 16,8 → 18,9 | 45,6 → 45,0 |
+| R2 | 1133 → 1097 (−%3,2) | 7,24 → 7,13 | 21,0 → 20,3 | 9,9 → 10,7 | 13,3 → 14,2 | 12,5 → 12,6 |
+| R3 | 542 → 536 (−%1,1) | 7,15 → 7,15 | 8,8 → 8,5 | 8,0 → 8,0 | 13,6 → 13,5 | 8,5 → 8,6 |
+| R4 | 2259 → 1428 (−%36,8) | 10,49 → 9,39 | 32,0 → 21,9 | 27,1 → 35,0 | 28,6 → 30,1 | 90,6 → 91,5 |
+| R5 | 414 → 385 (−%6,9) | 9,37 → 9,04 | 6,0 → 5,9 | 11,1 → 12,0 | 9,3 → 10,0 | 77,0 → 76,8 |
+
+1. **Bekleme cezası beklemeyi her örnekte anlamlı azaltıyor** (B, Holm p < 0,05); kazanç en çok gerçek sipariş
+   yapılı ve uzun kuyruklu R4'te (−%37, en uzun bekleme 1,1 gün kısa, 5 günü geçen sipariş −%32). Bedeli filament
+   takma (R4 +8, R1 +3) ve 1–2 plaka; makespan değişmiyor. Yani renk gruplama ↔ öncelik çatışması gerçek ama ucuz:
+   0,05 ağırlıkla bir takma ~1 gün² beklemeye değiş tokuş ediliyor. Az ve kısa siparişli R2/R3'te kazanç küçük (iş
+   zaten 9–13 saatte bitiyor, bekleme hazır yaşından geliyor).
+2. **Plaka sırasını GA'nın belirlemesi (perm) açgözlü takma sırasından iyi**: aynı amaçla GA-takma'ya göre R1–R4'te
+   anlamlı iyi (R4 f 196,4 → 187,9), R5'te fark yok. Sıra yeni gen istemeden perm'den okunuyor.
+3. **FIFO** en uzun beklemeyi en kısa tutuyor (R4 8,7 gün) ama renk gruplaması olmadığı için plaka 2–5 kat
+   (R4 71) ve ortak amaçta her örnekte en kötü (R5 %41 kötü). Saf "en eski önce" kuralı atölye için pahalı; ceza
+   terimli renk gruplaması ikisinin ortası.
+4. **GA ≈ SA**: SA R2/R4/R5'te %0,8–2,6 iyi, GA R1'de %0,9 iyi (Holm p < 0,05), R3 fark yok — E8'deki tabloyla aynı
+   (örneğe bağlı, farklar küçük).
+5. **Sınırlılık:** hazır zamanları sentetik (eşit 0–7 gün), w_B tek değer (0,05) ve pilotla; duyarlılık (w_B,
+   hazir_carpan) koşulmadı. Sezgisel referans (LPT + renk) bekleme bilmiyor; burada karşılaştırılmadı. Bekleme
+   ölçüsünde hazır yaşı da var (F = C + r): yöntemler yalnız C'yi değiştirebilir, F>3 gün sayısı bu yüzden yüksek.
