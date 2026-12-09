@@ -524,3 +524,13 @@ aynı f (fark 0,0).
 5. **Sınırlılık:** hazır zamanları sentetik (eşit 0–7 gün), w_B tek değer (0,05) ve pilotla; duyarlılık (w_B,
    hazir_carpan) koşulmadı. Sezgisel referans (LPT + renk) bekleme bilmiyor; burada karşılaştırılmadı. Bekleme
    ölçüsünde hazır yaşı da var (F = C + r): yöntemler yalnız C'yi değiştirebilir, F>3 gün sayısı bu yüzden yüksek.
+
+## 2026-12-09 — veri kaynağı (öğrenci kararı, makale öncesi)
+
+- Gerçek setler indirilmiş hazır modellerle kalır; kendi modellerimizle yeniden kurulmaz (yeniden ölçüm + 3000'i aşkın
+  koşu; sonuçların mesajı model kaynağına bağlı değil).
+- Makalede: modeller lisans nedeniyle paylaşılmaz, yalnız anonim ayak izi + ölçülmüş süre + renk sayısı repoda.
+- Sunumda modeller ve görselleri hocaya ayrıca, yalnız ona açık (liste dışı, satışa kapalı) bir sayfada gösterilir;
+  kaynak/tasarımcı bilgisi sayfada yazılır.
+- İsteğe bağlı ek: kendi şablonlarından gerçek renkli küçük set (R6) ile E8 karşılaştırması (renk kimliği
+  sınırlılığını kapatır), zaman kalırsa.
