@@ -1,0 +1,29 @@
+instance,A,B,wilcoxon_W,p,A12(A<B),etki,p_holm,sonuc
+R4-karisik-siparis,GA-w0.02,GA-w0.05,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,GA-w0.02 daha iyi
+R4-karisik-siparis,GA-w0.02,GA-w0.15,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,GA-w0.02 daha iyi
+R4-karisik-siparis,GA-w0.02,E8-c1,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c1 daha iyi
+R4-karisik-siparis,GA-w0.02,GA-c0.43,39.0,1.3966113328933716e-05,0.13777777777777778,büyük,5.586445331573486e-05,GA-c0.43 daha iyi
+R4-karisik-siparis,GA-w0.02,E8-c0.43,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c0.43 daha iyi
+R4-karisik-siparis,GA-w0.02,GA-c2,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,GA-w0.02 daha iyi
+R4-karisik-siparis,GA-w0.02,E8-c2,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c2 daha iyi
+R4-karisik-siparis,GA-w0.05,GA-w0.15,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,GA-w0.05 daha iyi
+R4-karisik-siparis,GA-w0.05,E8-c1,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c1 daha iyi
+R4-karisik-siparis,GA-w0.05,GA-c0.43,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,GA-c0.43 daha iyi
+R4-karisik-siparis,GA-w0.05,E8-c0.43,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c0.43 daha iyi
+R4-karisik-siparis,GA-w0.05,GA-c2,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,GA-w0.05 daha iyi
+R4-karisik-siparis,GA-w0.05,E8-c2,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c2 daha iyi
+R4-karisik-siparis,GA-w0.15,E8-c1,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c1 daha iyi
+R4-karisik-siparis,GA-w0.15,GA-c0.43,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,GA-c0.43 daha iyi
+R4-karisik-siparis,GA-w0.15,E8-c0.43,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c0.43 daha iyi
+R4-karisik-siparis,GA-w0.15,GA-c2,0.0,1.862645149230957e-09,0.9988888888888889,büyük,5.21540641784668e-08,GA-w0.15 daha iyi
+R4-karisik-siparis,GA-w0.15,E8-c2,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c2 daha iyi
+R4-karisik-siparis,E8-c1,GA-c0.43,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,E8-c1 daha iyi
+R4-karisik-siparis,E8-c1,E8-c0.43,,1.0,0.5,ihmal edilebilir,1.0,fark yok (p_holm>=0.05)
+R4-karisik-siparis,E8-c1,GA-c2,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,E8-c1 daha iyi
+R4-karisik-siparis,E8-c1,E8-c2,,1.0,0.5,ihmal edilebilir,1.0,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-c0.43,E8-c0.43,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c0.43 daha iyi
+R4-karisik-siparis,GA-c0.43,GA-c2,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,GA-c0.43 daha iyi
+R4-karisik-siparis,GA-c0.43,E8-c2,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c2 daha iyi
+R4-karisik-siparis,E8-c0.43,GA-c2,0.0,1.862645149230957e-09,1.0,büyük,5.21540641784668e-08,E8-c0.43 daha iyi
+R4-karisik-siparis,E8-c0.43,E8-c2,,1.0,0.5,ihmal edilebilir,1.0,fark yok (p_holm>=0.05)
+R4-karisik-siparis,GA-c2,E8-c2,0.0,1.862645149230957e-09,0.0,büyük,5.21540641784668e-08,E8-c2 daha iyi

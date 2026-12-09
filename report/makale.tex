@@ -80,6 +80,38 @@ makespan en küçükleme problemidir~\cite{pinedo2016}; karşılaştırmada kull
 dayanır. SA~\cite{kirkpatrick1983} başlangıç sıcaklığı kabul oranıyla kalibre edilmiştir~\cite{benameur2004}.
 İstatistiksel karşılaştırma Demšar~\cite{demsar2006} ile García ve Herrera'nın~\cite{garcia2008} önerilerini izler.
 
+\emph{Eklemeli üretimde yerleştirme ve çizelgeleme.} Li vd.~\cite{li2017} parçaların yapımlara gruplanıp eklemeli
+üretim makinelerine atanmasını birim maliyeti en küçükleyen bir model ve sezgisellerle ilk kez ele almış;
+Kucukkoc~\cite{kucukkoc2019} tek, özdeş ve özdeş olmayan paralel makinelerde makespan için karışık tamsayılı modeller
+vermiştir. Oh vd.~\cite{oh2020} alandaki 53 çalışmayı parça, yapım ve makine boyutlarıyla sınıflandırmış, Pinto
+vd.~\cite{pinto2024} güncel bir harita sunmuştur. Bu çalışmaların büyük kısmı toz yataklı füzyon (SLM/SLS)
+üzerinedir: yapım bir parti işleme makinesidir, süresi yükseklik ve hacimle büyür, malzeme değişimi yapımlar
+\emph{arasında} bir hazırlık süresidir. Aynı malzemeli parçaları aynı yapımda toplayan ve paralel makinelere dağıtan
+kural tabanlı GA'lar da önerilmiştir~\cite{sugianto2022}. FDM'de ise üç fark vardır: plaka süresi parçaların
+toplamıdır (gruplama süre değil plaka ve hazırlık kazandırır), renk değişimi plakanın \emph{içinde} olur ve plakada
+yer kaplayan bir kule gerektirir, değişim süresi yazıcı mimarisine göre bir büyüklük mertebesi değişir. Çok filamentli
+FDM üzerine çalışmalar daha çok takım yolu ve baskı kalitesi düzeyindedir~\cite{hergel2014}. Bilgimiz dahilinde,
+siparişten bağımsız renk gruplamasını, kule yasak bölgesini ve yazıcıya özgü ölçülmüş değişim sürelerini birlikte
+modelleyen ve dilimleyiciyle doğrulayan bir çalışma yoktur. Tablo~\ref{tab:literatur} farkları özetler.
+
+\begin{table}[!t]
+\centering
+\caption{Seçilmiş çalışmalarla karşılaştırma (özetlerden derlenmiştir).}
+\label{tab:literatur}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c c c c}
+\toprule
+Çalışma & \shortstack{Çok\\makine} & \shortstack{Malzeme/\\renk grubu} & \shortstack{Plaka içi\\değişim} & \shortstack{Ölçülmüş\\süre} \\
+\midrule
+Li vd.~\cite{li2017} & \checkmark & -- & -- & -- \\
+Kucukkoc~\cite{kucukkoc2019} & \checkmark & -- & -- & -- \\
+Sugianto, Kim~\cite{sugianto2022} & \checkmark & \checkmark & -- & -- \\
+Hergel, Lefebvre~\cite{hergel2014} & -- & -- & \checkmark & -- \\
+Bu çalışma & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % ------------------------------------------------------------------
 \section{Problem 1: Çok Plakalı Yerleştirme}
 
@@ -243,10 +275,15 @@ gruplaması olmadığından 2--5 kat plaka kullanır ve ortak amaçta her örnek
 
 \tablo{e8b}
 
-\IfFileExists{tablolar/duyarlilik.tex}{%
 \emph{Duyarlılık.} Tablo~\ref{tab:duyarlilik} bekleme ağırlığı $w_B$ ve hazır yaşı ölçeği değiştiğinde R4'teki
-sonucu verir. % DUYARLILIK_METNI
-\tablo{duyarlilik}}{}
+sonucu verir; her koşulda cezasız E8 aynı yaş ölçeğiyle yeniden koşulmuştur. Bekleme kazancı bütün koşullarda
+anlamlıdır. $w_B$ 0,02'den 0,15'e çıktığında $B$'deki azalma yalnız \%33'ten \%40'a çıkarken filament takma bedeli
+\%22'den \%43'e, plaka sayısı \%1'den \%15'e yükselir ve 0,15'te makespan da \%4 uzar; azalan getiri nedeniyle
+0,02--0,05 aralığı iyi bir uzlaşmadır (0,02'de plaka sayısı ve makespan değişmez). Siparişler yeniyken (0--3 gün)
+bekleme büyük ölçüde hizmet sırasından gelir: ceza $B$'yi yarıya indirir, 5 günü geçen sipariş sayısını \%80
+azaltır. Kuyruk eskiyken (0--14 gün) beklemenin çoğu zaten hazır yaşından gelir ve kazanç \%24'e iner.
+
+\tablo{duyarlilik}
 
 % ------------------------------------------------------------------
 \section{Tartışma ve Sınırlılıklar}

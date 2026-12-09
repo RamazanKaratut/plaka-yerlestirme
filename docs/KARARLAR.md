@@ -534,3 +534,26 @@ aynı f (fark 0,0).
   kaynak/tasarımcı bilgisi sayfada yazılır.
 - İsteğe bağlı ek: kendi şablonlarından gerçek renkli küçük set (R6) ile E8 karşılaştırması (renk kimliği
   sınırlılığını kapatır), zaman kalırsa.
+
+## 2026-12-09 — E8 adım 12 duyarlılığı (e8b_duyarlilik, 240 koşu)
+
+Kaynak `results/e8b_duyarlilik/DUYARLILIK.md` (`python -m tools.e8b_duyarlilik_ozet`); R4, GA, 30 tohum, 20 000 FE,
+perm sırası. Her yaş ölçeğinde bugünkü E8 (w_B 0, takma sırası) aynı ölçekle ayrıca koşuldu. Tutarlılık: w_B 0,05 /
+0–7 gün koşulu e8b_rect GA ile aynı (B 1428 ↔ 2259).
+
+| koşul | B | F_max | F>5g | Y | P | M |
+|---|---|---|---|---|---|---|
+| w_B 0,02 | −%33 | −%11 | −%26 | +%22 | +%1 (fark yok) | +%1 (fark yok) |
+| w_B 0,05 | −%37 | −%11 | −%32 | +%29 | +%5 | +%1 (fark yok) |
+| w_B 0,15 | −%40 | −%11 | −%33 | +%43 | +%15 | +%4 |
+| 0–3 gün | −%51 | −%7 | −%80 | +%25 | +%3 | +%2 (fark yok) |
+| 0–14 gün | −%24 | −%10 | −%15 | +%35 | +%9 | +%3 |
+
+- Bekleme kazancı her koşulda anlamlı (Holm p < 0,05). w_B'de azalan getiri: B kazancı %33 → %40, bedel (Y, P, M)
+  hızla artıyor; 0,02–0,05 uzlaşma aralığı (0,02'de P ve M değişmiyor).
+- Yaş ölçeği küçükken bekleme hizmet sırasından gelir ve ceza en etkili; eski kuyrukta B'nin çoğu hazır yaşından
+  gelir, kazanç küçülür. Makalede `tablolar/duyarlilik.tex` + paragraf (adım 12 sınırlılığındaki "duyarlılık
+  koşulmadı" maddesi kapandı).
+- Makale: "İlgili Çalışmalar" `docs/LITERATUR.md` kaynaklarıyla genişletildi (Li 2017, Kucukkoc 2019, Oh 2020, Pinto
+  2024, Sugianto–Kim, Hergel–Lefebvre) + karşılaştırma tablosu. Oh 2020 taksonomisinin kategorileri tam metin
+  okunmadan yazılmadı; tablo özetlerden derlenen 4 özellik üzerinden.

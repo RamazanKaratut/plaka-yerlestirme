@@ -1,0 +1,96 @@
+{
+ "name": "e8b_duyarlilik",
+ "description": "E8 adım 12 duyarlılığı (R4, GA, 30 test tohumu, 20 000 FE, v2 + perm sırası): bekleme ağırlığı w_B 0,02 / 0,05 / 0,15 (hazır yaşı 0–7 gün) ve hazır yaşı ölçeği hazir_carpan 3/7 (0–3 gün) / 1 / 2 (0–14 gün) (w_B 0,05). Her ölçek için bugünkü E8 (w_B 0) referansı ayrı koşulur (bekleme ölçüleri hazır yaşına bağlı).",
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25,
+  "tek_profil": true,
+  "destek_pay": 6.0,
+  "kule_yasak": {
+   "KOBRA_X": [
+    15.0,
+    177.0,
+    52.0,
+    250.0
+   ],
+   "U1": [
+    10.0,
+    215.0,
+    56.0,
+    260.5
+   ]
+  },
+  "w_bekleme": 0.05,
+  "sira": "perm"
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 30,
+ "seeds_file": "experiments/seeds.txt",
+ "instances": [
+  "instances/real/R4-karisik-siparis.json"
+ ],
+ "algorithms": {
+  "GA-w0.02": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.02
+   }
+  },
+  "GA-w0.05": {
+   "algo": "ga",
+   "tuned": "GA"
+  },
+  "GA-w0.15": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.15
+   }
+  },
+  "E8-c1": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.0,
+    "sira": "takma"
+   }
+  },
+  "GA-c0.43": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "hazir_carpan": 0.428571
+   }
+  },
+  "E8-c0.43": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.0,
+    "sira": "takma",
+    "hazir_carpan": 0.428571
+   }
+  },
+  "GA-c2": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "hazir_carpan": 2.0
+   }
+  },
+  "E8-c2": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.0,
+    "sira": "takma",
+    "hazir_carpan": 2.0
+   }
+  }
+ },
+ "trace_points": 200
+}
