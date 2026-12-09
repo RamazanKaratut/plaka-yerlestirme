@@ -471,3 +471,26 @@ makara değişimi 180 s.
 - **Sabit varsayımlar:** üç yazıcı aynı başlangıç yuvalarıyla (beyaz, siyah, ten, kırmızı), makara değişimi 180 s,
   amaç ağırlıkları (0,5 / 0,25) operatör zahmetinin süre karşılığı olarak seçildi.
 - **Sipariş bekleme süresi** amaçta yok: bir sipariş sona kalabilir → adım 12.
+
+## 2026-12-09 — E8 adım 12: sipariş bekleme (model + pilot)
+
+- **Hazır zamanı** (`python -m tools.hazir_ata`): her siparişe eşit dağılımlı 0–7 gün (tohum 20261209 + set adı),
+  örnek dosyasında `meta.siparis_hazir_saat`. Gerçek tarih yok → varsayım (sınırlılık); ölçek `hazir_carpan` ile
+  duyarlılıkta değişir. Ortalama yaş 3,1–3,7 gün.
+- **Model** (`problem/decoder_e8.py`): C_s = siparişin plakalarının en geç bitişi, F_s = C_s + r_s,
+  B = Σ (F_s/24)² gün², f = M + 0,5·Y + 0,25·P + w_B·B. Plaka sırası kuralı `sira`: takma (eski), yas (takma maliyeti
+  − w_yas × en eski siparişin yaşı), perm (plakalar ilk parçalarının perm konumuna göre; sırayı GA belirler, yeni gen
+  yok), fifo (en eski sipariş önce; FIFO rakibi = siparişe göre kip + fifo). w_B = 0 + takma iken eski E8 ile birebir
+  aynı (adım 12'den önce kaydedilen 20 değerle test). Bekleme ölçüleri her koşuda kaydedilir (B, en uzun/ortalama
+  akış, 3 ve 5 günü geçen sipariş).
+- **w_B = 0,05:** R4 sezgisel çözümünde M ≈ 115 sa, B'nin hazır yaşından gelmeyen kısmı ≈ 1600 gün² → iki terim aynı
+  ölçekte.
+- **Pilot** (`results/e8b_pilot/BEKLEME.md`; R1 + R4, 5 ayar tohumu, GA): ortak amaçta en iyi **perm** (R1 121,4,
+  R4 186,6), sonra yas (w_yas 1 / 4), takma, bugünkü E8, FIFO. R4'te bugünkü E8'e göre perm: B 2200 → 1402 (−%36),
+  en uzun akış 10,5 → 9,2 gün, 5 günü geçen sipariş 30,8 → 21,8; karşılığında Y 26 → 35, P 28 → 31, M aynı.
+  FIFO bekleme bakımından E8'den iyi ama plaka 72 (renk gruplaması yok) → ortak amaçta en kötü. Seçim: **perm**.
+- **SA** yeni amaçla aynı χ0 (0,50) ile yeniden kalibre (`tools/e8_sa_kalibre.py --e8 ... --seviye rect`,
+  `results/e8b_pilot/sa_kalibrasyon.json`; R4 t0 6,0 sa).
+- **Ana deney** `experiments/configs/e8b_rect.json`: R1–R5 × 30 tohum, 20 000 FE; GA (kontrol), SA, GA-takma,
+  GA-E8 (w_B 0; e8_rect_v2 GA ile aynı tohumlarla aynı olmalı → tutarlılık denetimi), GA-FIFO.
+  Özet: `python -m tools.e8b_karsilastir e8b_rect --kontrol GA` → `results/e8b_rect/BEKLEME.md`.

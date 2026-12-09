@@ -1,0 +1,87 @@
+{
+ "aciklama": "E8 için SA sıcaklığını, E1'de ayarlanmış SA'nın başlangıç kabul oranını koruyarak kalibre eder (yeni ayar bütçesi yok).",
+ "e1_sa": {
+  "t0": 0.003,
+  "t_end": 1e-05,
+  "move": "mixed",
+  "p_rot": 0.2
+ },
+ "e1_chi": {
+  "S-T-n050-buyuk": {
+   "kotulesen": 136,
+   "chi0": 0.30977004537611214
+  },
+  "S-T-n100-karisik": {
+   "kotulesen": 131,
+   "chi0": 0.45733878987077925
+  },
+  "S-T-n100-kucuk": {
+   "kotulesen": 109,
+   "chi0": 0.7448960711385931
+  }
+ },
+ "chi0": 0.5040016354618282,
+ "t_end_oran": 0.0033333333333333335,
+ "e8_argumanlari": {
+  "destek_pay": 6.0,
+  "tek_profil": true,
+  "kule_yasak": {
+   "KOBRA_X": [
+    15,
+    177,
+    52,
+    250
+   ],
+   "U1": [
+    10,
+    215,
+    56,
+    260.5
+   ]
+  },
+  "w_bekleme": 0.05,
+  "sira": "perm"
+ },
+ "e8": {
+  "instances/real/R1-cakmaklik.json": {
+   "rect": {
+    "t0": 2.395187,
+    "t_end": 0.007983957,
+    "kotulesen": 76,
+    "delta_medyan_sa": 1.545874653316062
+   }
+  },
+  "instances/real/R2-anahtarlik.json": {
+   "rect": {
+    "t0": 0.821336,
+    "t_end": 0.002737788,
+    "kotulesen": 67,
+    "delta_medyan_sa": 0.61162873139412
+   }
+  },
+  "instances/real/R3-acacak.json": {
+   "rect": {
+    "t0": 0.464318,
+    "t_end": 0.001547727,
+    "kotulesen": 82,
+    "delta_medyan_sa": 0.4578436469585867
+   }
+  },
+  "instances/real/R4-karisik-siparis.json": {
+   "rect": {
+    "t0": 6.017727,
+    "t_end": 0.020059091,
+    "kotulesen": 91,
+    "delta_medyan_sa": 3.5603880754555917
+   }
+  },
+  "instances/real/R5-buyuk-kafa.json": {
+   "rect": {
+    "t0": 3.708846,
+    "t_end": 0.012362821,
+    "kotulesen": 74,
+    "delta_medyan_sa": 1.8895781694566836
+   }
+  }
+ }
+}

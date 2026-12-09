@@ -57,7 +57,7 @@ def run_one_e8(job: dict) -> dict:
     from problem.problem_e8 import E8Problem
     e8 = dict(job.get("e8") or {})
     veri = load_e8(KOK / job["instance"], yuva=e8.pop("yuva", None), takma_s=e8.pop("takma_s", None),
-                   destek_pay=e8.pop("destek_pay", 0.0))
+                   destek_pay=e8.pop("destek_pay", 0.0), hazir_carpan=e8.pop("hazir_carpan", 1.0))
     problem = E8Problem(veri, job["max_fes"], job["level"], **e8)
     rng = np.random.default_rng(job["seed"])
     log: dict = {}
@@ -96,7 +96,16 @@ def run_one_e8(job: dict) -> dict:
         "best_asg": problem.best.asg.tolist(), "asg_eff": lay.asg.tolist(),
         "takma": lay.takma, "makespan_h": lay.makespan / 3600, "bitis_h": (lay.yazici_bitis / 3600).tolist(),
         "heuristic_takma": sez.takma, "heuristic_makespan_h": sez.makespan / 3600, "plakalar": lay.plakalar,
+        **bekleme_olcu(lay), **{"heuristic_" + k: v for k, v in bekleme_olcu(sez).items()},
+        "akis_gun": lay.akis_gun.round(4).tolist(),
     }
+
+
+def bekleme_olcu(lay) -> dict:
+    """Adım 12 ölçüleri: B (gün²), en uzun / ortalama akış süresi (gün), 3 ve 5 günü geçen sipariş sayısı."""
+    a = lay.akis_gun
+    return {"bekleme_B": lay.bekleme, "akis_max_gun": float(a.max()), "akis_ort_gun": float(a.mean()),
+            "akis_3gun": int((a > 3).sum()), "akis_5gun": int((a > 5).sum())}
 
 
 def run_one(job: dict) -> dict:
@@ -228,7 +237,10 @@ def collect(cfg: dict, out: Path, jobs: list[dict]) -> None:
             raise ValueError(f"{raw_path(out, j)}: kayıtlı koşu bu yapılandırmayla koşulmamış (parametre/bütçe farklı); "
                              "eski ham sonucu silin")
         skaler = {f"log_{k}": v for k, v in r["log"].items() if isinstance(v, (int, float))}
-        skaler |= {k: r[k] for k in ("takma", "makespan_h", "heuristic_takma", "heuristic_makespan_h") if k in r}
+        skaler |= {k: r[k] for k in ("takma", "makespan_h", "heuristic_takma", "heuristic_makespan_h", "bekleme_B",
+                                     "akis_max_gun", "akis_ort_gun", "akis_3gun", "akis_5gun", "heuristic_bekleme_B",
+                                     "heuristic_akis_max_gun", "heuristic_akis_ort_gun", "heuristic_akis_3gun",
+                                     "heuristic_akis_5gun") if k in r}
         if "bitis_h" in r:
             skaler |= {f"bitis_h_{y}": b for y, b in zip(("CC2", "KOBRA_X", "U1"), r["bitis_h"])}
         satir.append({k: r[k] for k in ("instance", "label", "algo", "seed_index", "seed", "max_fes", "fes", "n",

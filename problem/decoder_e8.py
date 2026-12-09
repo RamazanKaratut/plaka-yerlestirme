@@ -23,6 +23,14 @@ Amaç (ağırlıklı süre, saat; öğrenci kararı 2026-12-08): f = M + w_takma
 w_plaka 0,25 sa (operatör zahmetinin süre karşılığı; duyarlılık analizinde değişir). P plaka, Y filament takma sayısı.
 Not: önce onaylanan sözlük sırası (P > Y > M) işi tek yazıcıya yığmayı ödüllendiriyordu (aynı renkler tek yazıcıda
 daha iyi toplanır); R4'te çok yazıcılı ve yalnız-U1 çözüm aynı P'yi veriyor, M tohuma göre 2 kat oynuyordu.
+
+Adım 12 (sipariş bekleme, öğrenci kararı 2026-12-08): her siparişin hazır zamanı r_s (saat, şimdiden önce;
+``meta.siparis_hazir_saat``, tools/hazir_ata.py). Sipariş bitişi C_s = parçalarının bulunduğu plakaların en geç
+bitişi; akış süresi F_s = C_s + r_s; bekleme B = Σ_s (F_s / 24)² (gün²). Amaç f = M + w_takma·Y + w_plaka·P +
+w_bekleme·B. Plaka sırası kuralı ``sira``: "takma" (yukarıdaki açgözlü, varsayılan), "yas" (takma maliyeti −
+w_yas × plakadaki en eski siparişin yaşı), "perm" (plakalar ilk parçalarının perm konumuna göre; sırayı GA belirler),
+"fifo" (en eski sipariş önce; siparişe göre kiple FIFO rakibi). w_bekleme = 0 ve sira = "takma" iken sonuç eski E8
+ile birebir aynı; bekleme ölçüleri yine de hesaplanır.
 """
 from __future__ import annotations
 
@@ -58,6 +66,7 @@ class E8Veri:
     katman: np.ndarray                 # (n,) kat sayısı
     yazicilar: tuple[str, ...] = YAZICILAR
     yuva: dict = field(default_factory=lambda: dict(YUVA))
+    hazir: np.ndarray | None = None    # (n,) kopyanın siparişinin hazır yaşı (saat); yoksa 0
 
     @property
     def n(self) -> int:
@@ -89,8 +98,9 @@ def destek_zarfi(inst: Instance, pay: float) -> Instance:
 
 
 def load_e8(path: str | Path, sureler: str | Path | None = None, yuva: dict | None = None,
-            takma_s: float | None = None, destek_pay: float = 0.0) -> E8Veri:
-    """Örnek (renkler + siparis alanlı, tools/renk_ata.py) + sureler.json → E8 verisi. destek_pay: figür zarfı (mm)."""
+            takma_s: float | None = None, destek_pay: float = 0.0, hazir_carpan: float = 1.0) -> E8Veri:
+    """Örnek (renkler + siparis alanlı, tools/renk_ata.py) + sureler.json → E8 verisi. destek_pay: figür zarfı (mm).
+    hazir_carpan: sipariş hazır yaşlarının ölçeği (duyarlılık; 1 = tools/hazir_ata.py, 0–7 gün)."""
     path = Path(path)
     inst = destek_zarfi(load_instance(path), float(destek_pay))
     veri = json.loads(path.read_text(encoding="utf-8"))
@@ -100,6 +110,8 @@ def load_e8(path: str | Path, sureler: str | Path | None = None, yuva: dict | No
             raise ValueError(f"{inst.name}: 'renkler' yok; önce python -m tools.renk_ata")
         renk += [tuple(r) for r in p["renkler"]]
         sip += list(p["siparis"])
+    hz = veri.get("meta", {}).get("siparis_hazir_saat")
+    hazir = None if hz is None else np.array([float(hz[k]) * float(hazir_carpan) for k in sip])
     s = json.loads(Path(sureler or KOK / "instances/real/sureler.json").read_text(encoding="utf-8"))
     anahtar = list(dict.fromkeys(zip(inst.part_ids, renk)))
     idx = {k: j for j, k in enumerate(anahtar)}
@@ -110,7 +122,7 @@ def load_e8(path: str | Path, sureler: str | Path | None = None, yuva: dict | No
     return E8Veri(inst, renk, sip, kalem, anahtar, sure, np.array([s["hazirlik_s"][y] for y in YAZICILAR], float),
                   np.array([s["renk_degisim_s"][y] for y in YAZICILAR], float),
                   float(s["filament_takma_s"] if takma_s is None else takma_s), kat,
-                  yuva={**YUVA, **(yuva or {})})
+                  yuva={**YUVA, **(yuva or {})}, hazir=hazir)
 
 
 # --- plaka türü başına yerleştirici (mevcut decoder'ların durum nesneleriyle) -------------------------------------
@@ -204,6 +216,7 @@ class _Plaka8:
     siparis: str | None = None                      # mod="siparis"te plakanın siparişi
     profil: bool | None = None                      # tek_profil'de plakanın işlem profili (True = figür)
     yuvalar: tuple = ()                             # baskı anındaki yuva dizilimi
+    bitis: float = 0.0                              # yazıcıda plakanın bitiş anı (s, şimdi = 0)
 
 
 @dataclass
@@ -223,12 +236,15 @@ class E8Layout:
     makespan: float              # M (s)
     yazici_bitis: np.ndarray     # (Y,) s
     asg: np.ndarray              # onarılmış yazıcı genleri
+    bekleme: float = 0.0         # B = Σ_s (F_s / 24)², gün²
+    akis_gun: np.ndarray | None = None   # (S,) sipariş akış süresi F_s (gün), sipariş sırası ``E8Decoder.siparisler``
 
 
 class E8Decoder:
     def __init__(self, veri: E8Veri, level: str = "rect", mod: str = "renk", sabit_yazici: str | None = None,
                  w_takma: float = 0.5, w_plaka: float = 0.25, tek_profil: bool = False,
-                 kule_yasak: dict | None = None):
+                 kule_yasak: dict | None = None, w_bekleme: float = 0.0, sira: str = "takma",
+                 w_yas: float = 1.0):
         """mod="renk": renge göre gruplama (öğrencinin yöntemi). mod="siparis": bugünkü atölye yöntemi, plaka yalnız
         kendi siparişinin parçalarını alır (sipariş içinde aynı renk kuralları). sabit_yazici: tek yazıcı kıyası;
         yazıcı geni yok sayılır, her kalem o yazıcıya (uygun değilse onarımla sıradakine)."""
@@ -237,7 +253,18 @@ class E8Decoder:
         # yasak bölgesini ölçülen ayak izi birleşimiyle değiştirir (results/kule/renk_*.json).
         if mod not in ("renk", "siparis"):
             raise ValueError(f"bilinmeyen mod: {mod}")
+        if sira not in ("takma", "yas", "perm", "fifo"):
+            raise ValueError(f"bilinmeyen sira: {sira}")
+        if sira != "takma" and veri.hazir is None and sira != "perm":
+            raise ValueError(f"sira={sira} için siparis_hazir_saat gerekli (python -m tools.hazir_ata)")
         self.veri, self.level, self.mod = veri, level, mod
+        self.w_bekleme, self.sira, self.w_yas = float(w_bekleme), sira, float(w_yas)
+        self.siparisler = list(dict.fromkeys(veri.siparis))
+        sno = {s: k for k, s in enumerate(self.siparisler)}
+        self.sip_no = np.array([sno[s] for s in veri.siparis], np.int64)
+        self.hazir = np.zeros(veri.n) if veri.hazir is None else np.asarray(veri.hazir, float)
+        self.sip_hazir = np.zeros(len(self.siparisler))
+        self.sip_hazir[self.sip_no] = self.hazir
         self.w_takma, self.w_plaka = float(w_takma), float(w_plaka)
         self.sabit = None if sabit_yazici is None else veri.yazicilar.index(sabit_yazici)
         inst = veri.inst
@@ -325,6 +352,8 @@ class E8Decoder:
                 koy(i, [pl for pl in ayni if pl.kule] + [pl for pl in ayni if not pl.kule], False, C)
 
         # süreler, plaka sırası, filament takma
+        konum = np.empty(n, np.int64)
+        konum[np.asarray(perm)] = np.arange(n)
         bitis = np.zeros(len(v.yazicilar))
         takma = 0
         sirali: list[_Plaka8] = []
@@ -338,10 +367,22 @@ class E8Decoder:
             yuva = list(BASLANGIC_YUVA[:v.yuva[ad]]) + [None] * max(0, v.yuva[ad] - len(BASLANGIC_YUVA))
             son = [-1] * len(yuva)
             kalan = list(range(len(plakalar[p])))
+            yas = [float(self.hazir[pl.parca].max()) / 24.0 for pl in plakalar[p]]       # en eski sipariş (gün)
+            if self.sira == "perm":
+                kalan.sort(key=lambda q: konum[plakalar[p][q].parca].min())
+            c_takma = self.w_takma + v.takma_s / 3600.0
             t = 0
             while kalan:
                 mevcut = set(yuva)
-                j = min(kalan, key=lambda q: (len(plakalar[p][q].renk - mevcut), -plakalar[p][q].sure, q))
+                if self.sira == "takma":
+                    j = min(kalan, key=lambda q: (len(plakalar[p][q].renk - mevcut), -plakalar[p][q].sure, q))
+                elif self.sira == "yas":
+                    j = min(kalan, key=lambda q: (len(plakalar[p][q].renk - mevcut) * c_takma - self.w_yas * yas[q],
+                                                  -plakalar[p][q].sure, q))
+                elif self.sira == "fifo":
+                    j = min(kalan, key=lambda q: (-yas[q], len(plakalar[p][q].renk - mevcut), -plakalar[p][q].sure, q))
+                else:
+                    j = kalan[0]
                 kalan.remove(j)
                 pl = plakalar[p][j]
                 for c in sorted(pl.renk - mevcut):
@@ -354,6 +395,7 @@ class E8Decoder:
                 pl.yuvalar = tuple(yuva)
                 takma += len(pl.takilan)
                 bitis[p] += pl.sure + len(pl.takilan) * v.takma_s
+                pl.bitis = float(bitis[p])
                 sirali.append(pl)
                 t += 1
 
@@ -367,12 +409,16 @@ class E8Decoder:
                          self.paket[(pl.yazici, pl.kule)].cap for pl in sirali])
         P = len(sirali)
         M = float(bitis.max())
-        f = M / 3600.0 + self.w_takma * takma + self.w_plaka * P
+        C = np.zeros(len(self.siparisler))
+        np.maximum.at(C, self.sip_no, np.array([plaka_of[i].bitis for i in range(n)]) / 3600.0)
+        akis = (C + self.sip_hazir) / 24.0
+        B = float((akis ** 2).sum())
+        f = M / 3600.0 + self.w_takma * takma + self.w_plaka * P + self.w_bekleme * B
         ozet = [{"yazici": v.yazicilar[pl.yazici], "kule": pl.kule, "renkler": sorted(pl.renk),
                  "sure_s": round(pl.sure, 1), "degisim": pl.degisim, "takilan": pl.takilan, "yuvalar": list(pl.yuvalar),
-                 "parca": len(pl.parca)} for pl in sirali]
+                 "parca": len(pl.parca), "bitis_s": round(pl.bitis, 1)} for pl in sirali]
         return E8Layout(plate, yaz.astype(np.int8), px, py, wr, dr, rot_eff, P, fill, float(f), ozet, takma, M,
-                        bitis, asg)
+                        bitis, asg, B, akis)
 
     def degisim_sayisi(self, idx) -> int:
         """Kuleli plakada renk değişimi sayısı, kat dilimi modeli: her katta o kata ulaşan parçaların renk

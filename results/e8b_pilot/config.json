@@ -1,0 +1,83 @@
+{
+ "name": "e8b_pilot",
+ "description": "E8 adım 12 pilotu (sipariş bekleme): R1 + R4, seviye 1, v2 ayarları, ayarlı GA, 5 AYAR tohumu, 20 000 FE. Plaka sırası kuralı seçimi (takma / yas w_yas 1 ve 4 / perm) w_bekleme 0,05 iken; referans: bugünkü E8 (w_bekleme 0) ve FIFO (siparişe göre, en eski sipariş önce). Amaç f = M + 0,5·Y + 0,25·P + w_bekleme·Σ(F_s/24)²; hazır zamanı tools/hazir_ata.py (0–7 gün).",
+ "problem": "e8",
+ "e8": {
+  "mod": "renk",
+  "w_takma": 0.5,
+  "w_plaka": 0.25,
+  "tek_profil": true,
+  "destek_pay": 6.0,
+  "kule_yasak": {
+   "KOBRA_X": [
+    15.0,
+    177.0,
+    52.0,
+    250.0
+   ],
+   "U1": [
+    10.0,
+    215.0,
+    56.0,
+    260.5
+   ]
+  },
+  "w_bekleme": 0.05
+ },
+ "level": "rect",
+ "max_fes": 20000,
+ "n_runs": 5,
+ "seeds_file": "experiments/seeds_tuning.txt",
+ "instances": [
+  "instances/real/R1-cakmaklik.json",
+  "instances/real/R4-karisik-siparis.json"
+ ],
+ "algorithms": {
+  "GA-E8": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "w_bekleme": 0.0
+   }
+  },
+  "GA-takma": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sira": "takma"
+   }
+  },
+  "GA-yas1": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sira": "yas",
+    "w_yas": 1.0
+   }
+  },
+  "GA-yas4": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sira": "yas",
+    "w_yas": 4.0
+   }
+  },
+  "GA-perm": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "sira": "perm"
+   }
+  },
+  "GA-FIFO": {
+   "algo": "ga",
+   "tuned": "GA",
+   "e8": {
+    "mod": "siparis",
+    "sira": "fifo"
+   }
+  }
+ },
+ "trace_points": 200
+}

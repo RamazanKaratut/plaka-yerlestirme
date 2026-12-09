@@ -80,6 +80,9 @@ python -m experiments.run experiments/configs/e8_poly_v2.json --workers 15   # s
 python -m tools.e8_karsilastir --surum v2     # -> results/e8_karsilastirma_v2/OZET.md
 python -m tools.e8_dogrula --deney e8_rect_v2 # slicer doğrulaması (slicer kurulu olmalı)
 python -m tools.e8_duyarlilik_ozet            # -> results/e8_duyarlilik/DUYARLILIK.md
+python -m tools.hazir_ata                     # adım 12: sipariş hazır zamanları (örneklere yazılmış)
+python -m experiments.run experiments/configs/e8b_rect.json --workers 15   # adım 12: sipariş bekleme
+python -m tools.e8b_karsilastir e8b_rect --kontrol GA   # -> results/e8b_rect/BEKLEME.md
 ```
 
 ## Veri ve gizlilik

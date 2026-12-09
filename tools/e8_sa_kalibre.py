@@ -13,6 +13,8 @@ hazırlığı; alt sınır hesabı gibi). Çıktı: results/e8_pilot/sa_kalibras
 instance_params buradan yazılır).
 
 Kullanım: python -m tools.e8_sa_kalibre [--ornek 300]
+          python -m tools.e8_sa_kalibre --e8 '{"w_bekleme": 0.05, ...}' --seviye rect --cikti results/x.json
+          (adım 12: amaç değişince aynı χ0 ile yeniden kalibre; --e8 E8Problem argümanları + destek_pay)
 """
 from __future__ import annotations
 
@@ -70,7 +72,13 @@ def t0_bul(d: np.ndarray, chi: float) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ornek", type=int, default=300)
+    ap.add_argument("--e8", default="{}", help="E8Problem argümanları (JSON), destek_pay dahil")
+    ap.add_argument("--seviye", nargs="+", default=["rect", "poly"])
+    ap.add_argument("--cikti", default=str(CIKTI))
     a = ap.parse_args()
+    e8 = json.loads(a.e8)
+    destek = float(e8.pop("destek_pay", 0.0))
+    cikti = Path(a.cikti) if Path(a.cikti).is_absolute() else KOK / a.cikti
     ayar = json.loads((KOK / "experiments" / "tuned_params.json").read_text(encoding="utf-8"))
     sa = ayar["SA"]["params"]
     T = tohumlar()
@@ -83,20 +91,20 @@ def main() -> None:
     oran = sa["t_end"] / sa["t0"]
     print(f"E1 ayarlı SA: t0 {sa['t0']}, χ0 = {chi0:.3f}", chis)
     sonuc = {"aciklama": __doc__.split("\n\n")[0], "e1_sa": sa, "e1_chi": chis, "chi0": chi0,
-             "t_end_oran": oran, "e8": {}}
+             "t_end_oran": oran, "e8_argumanlari": json.loads(a.e8), "e8": {}}
     for s in SETLER:
-        v = load_e8(KOK / f"instances/real/{s}.json")
-        for lvl in ("rect", "poly"):
-            pr = E8Problem(v, 10**9, lvl)
+        v = load_e8(KOK / f"instances/real/{s}.json", destek_pay=destek)
+        for lvl in a.seviye:
+            pr = E8Problem(v, 10**9, lvl, **e8)
             d = deltalar(pr, sa, a.ornek, T[0])
             t0 = t0_bul(d, chi0)
             sonuc["e8"].setdefault(f"instances/real/{s}.json", {})[lvl] = {
                 "t0": round(t0, 6), "t_end": round(t0 * oran, 9), "kotulesen": int(len(d)),
                 "delta_medyan_sa": float(np.median(d))}
             print(s, lvl, sonuc["e8"][f"instances/real/{s}.json"][lvl], flush=True)
-    CIKTI.parent.mkdir(parents=True, exist_ok=True)
-    CIKTI.write_text(json.dumps(sonuc, indent=1, ensure_ascii=False), encoding="utf-8")
-    print("->", CIKTI.relative_to(KOK))
+    cikti.parent.mkdir(parents=True, exist_ok=True)
+    cikti.write_text(json.dumps(sonuc, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("->", cikti.relative_to(KOK))
 
 
 if __name__ == "__main__":

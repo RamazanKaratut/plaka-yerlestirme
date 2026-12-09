@@ -14,14 +14,16 @@ from .problem import BudgetExhausted, Chromosome
 class E8Problem:
     def __init__(self, veri: E8Veri, max_fes: int, level: str = "rect", mod: str = "renk",
                  sabit_yazici: str | None = None, w_takma: float = 0.5, w_plaka: float = 0.25,
-                 tek_profil: bool = False, kule_yasak: dict | None = None):
+                 tek_profil: bool = False, kule_yasak: dict | None = None, w_bekleme: float = 0.0,
+                 sira: str = "takma", w_yas: float = 1.0):
         if max_fes < 1:
             raise ValueError("max_fes >= 1 olmalı")
         self.veri = veri
         self.instance = veri.inst
         self.max_fes = int(max_fes)
         self.level = level
-        self.decoder = E8Decoder(veri, level, mod, sabit_yazici, w_takma, w_plaka, tek_profil, kule_yasak)
+        self.decoder = E8Decoder(veri, level, mod, sabit_yazici, w_takma, w_plaka, tek_profil, kule_yasak,
+                                 w_bekleme, sira, w_yas)
         self.n = veri.n
         self.n_rot = len(self.decoder.rotations)
         self.n_asg = len(veri.kalemler)

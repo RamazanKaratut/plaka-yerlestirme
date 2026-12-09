@@ -26,6 +26,21 @@
     "kahverengi"
    ],
    "sik_agirlik": 3.0
+  },
+  "siparis_hazir_saat": {
+   "S01": 115.8,
+   "S02": 147.9,
+   "S03": 5.3,
+   "S04": 139.3,
+   "S05": 62.7,
+   "S06": 27.5,
+   "S07": 74.9,
+   "S08": 134.7
+  },
+  "hazir": {
+   "uretici": "tools.hazir_ata",
+   "tohum": 20261209,
+   "dagilim": "esit 0-7 gun (saat)"
   }
  },
  "parts": [
