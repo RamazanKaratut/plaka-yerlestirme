@@ -40,6 +40,19 @@
   "friedman_chi2": 107.93333333333328,
   "friedman_p": 4.7351178294848765e-18
  },
+ "BRKGA": {
+  "algo": "brkga",
+  "label": "BRKGA_sp100_pe0.2_pm0.1_rho0.6",
+  "params": {
+   "pop_size": 100,
+   "pe": 0.2,
+   "pm": 0.1,
+   "rho": 0.6
+  },
+  "ortalama_sira": 1.6666666666666667,
+  "friedman_chi2": 76.15897435897432,
+  "friedman_p": 8.11960241449895e-12
+ },
  "_meta": {
   "kaynak": "results/ayar",
   "secim": "örnekler üzerinden ortalama sıra (ortalama f)",
