@@ -420,3 +420,54 @@ temizleme ekliyor).
 değişmedi). Sezgisel R4'te 145,6 → 140,0 (rect) / 136,4 (poly). Sonuç sıraları değişmedi: GA ≈ SA (Friedman+Holm
 fark yok), ikisi de siparişe göre gruplamadan anlamlı iyi; renk gruplamanın kazancı R4'te %10'un üzerinde kalıyor.
 Yorum: v1'in f değerleri R4'te birkaç yüzde iyimserdi (uygulanamayan karışık plakalar); raporda v2 sayıları kullanılır.
+
+## 2026-12-09 — E8 adım 11: sonuçların toplu hali (raporun E8 bölümü)
+
+Raporda **v2** sayıları kullanılır: `results/e8_karsilastirma_v2/OZET.md` (`python -m tools.e8_karsilastir --surum v2`;
+v1 özeti `results/e8_karsilastirma/` karşılaştırma için kalır). R1–R5 × 30 tohum, 20 000 FE,
+f = M (sa) + 0,5·Y + 0,25·P; kontrol = GA (renge göre gruplama, üç yazıcı). Eşli Wilcoxon, örnek içinde Holm, A12.
+
+**Problem (rapor için tek paragraf):** siparişlerdeki parçalar üç FDM yazıcıya (Elegoo CC2, Anycubic Kobra X,
+Snapmaker U1; hepsi 4 yuvalı) atanır, her yazıcıda plakalara yerleştirilir ve plakalar sıralanır. Kromozom =
+(permütasyon, dönme, iş kalemi başına yazıcı geni). Çözümleyici aynı renk kümesindeki parçaları siparişten bağımsız
+aynı plakada toplar; plaka başına tek işlem profili (figür ↔ dekor); kuleli plakada ölçülmüş kule yasak bölgesi;
+figürlere 6 mm destek zarfı. Süreler slicer CLI ölçümü (243 parça × 3 yazıcı), renk değişimi kat dilimi modeli,
+makara değişimi 180 s.
+
+**Bulgular:**
+1. **Renge göre gruplama, bugünkü siparişe göre gruplamadan her örnekte anlamlı iyi**: f %10–34 düşük (R4 %10,0,
+   R1 %14,8, R3 %27,0, R5 %31,0, R2 %33,5; Holm p < 1e-7, A12 = 1). Kazancın kaynağı plaka sayısı (P %60–76 az;
+   R4 72 → 29). Filament takma R1 (%15) ve R5'te (%30) anlamlı az; makespan yalnız R5'te (%28) kısa, diğerlerinde
+   fark yok.
+2. **Üç yazıcıyı birlikte kullanmak, işi tek yazıcıya vermekten %46–81 iyi.** Tek yazıcı daha az plaka ve takma
+   ister ama makespan 2–6 kat uzar. Tek yazıcılar arasında U1 > Kobra X > CC2 (renk değişimi 15 / 56 / 100 s).
+3. **GA ≈ SA.** Seviye 1'de GA R1 (%4,2) ve R4'te (%2,8) anlamlı iyi, SA R5'te (%1,8) anlamlı iyi, R2/R3 fark yok.
+   Seviye 2'de GA R1'de, SA R2 ve R5'te iyi (%2). Hangisinin önde olduğu örneğe bağlı; farklar %5'in altında.
+4. **Optimizasyonun katkısı:** GA, LPT + renk sezgiselinden R1 %26,5, R4 %20,5, R2 %17,9, R5 %2,6 iyi; R3'te
+   (az renkli, tek renkli dekor) sezgisel %1,2 iyi. Sezgiselle tohumlanmış GA-T (adım 10) R3'te bu açığı kapatıyor,
+   R5'te anlamlı iyileştiriyor, başka yerde zarar vermiyor. RS'ye göre GA %8–17 iyi.
+5. **Seviye (dikdörtgen ↔ gerçek ayak izi) etkisi yok** (15 karşılaştırmanın hepsinde Holm p ≥ 0,19). E8'de plaka
+   sayısını geometri değil renk belirliyor (alan alt sınırı 3–6 plaka, çözümler 9–29). E9'daki çokgen kazancı
+   (R3 6 → 5 plaka) renk kısıtı altında kayboluyor.
+6. **Model doğrulaması:** R4 en iyi çözümünün 8 plakası slicer'da dilimlendi (8/8), plaka süresi ortalama mutlak
+   hata %3,3 (en çok %7,8); renk değişimi sayısı 5 kuleli plakanın 4'ünde ±1 içinde
+   (250/250, 607/607, 229/228, 126/126; Kobra X 2 renk 19/29).
+7. **Duyarlılık (adım 10, R4):** gruplamanın kazancı takma süresi 60–300 s, takma ağırlığı 0,25–1 ve palet 5–13
+   renkte anlamlı kalıyor (%11–24; az renkte daha büyük). CC2'yi tek yuvalı varsaymak f'yi iyileştirdi → yazıcı
+   başına "kuleye izin" kararı gelecek çalışma.
+
+**Sınırlılıklar (raporda ayrı alt başlık):**
+- **Toplama varsayımı:** plaka süresi = parça süreleri + hazırlık + renk değişimi; parçalar arası hareket ve aynı
+  katta birlikte basmanın kazancı yok sayılır (doğrulamada hata %3,3).
+- **Kule değişimi en kötü durum:** çok renkli parçanın bütün renklerinin bütün katlarında kullanıldığı varsayılır
+  (kat dilimi modeli üst sınır). Kobra X 2 renkli plakada slicer fazladan temizleme ekliyor (19 ↔ 29 değişim).
+- **Renk ataması sentetik:** kaynak 3MF'lerde renk sayısı var, renk kimliği yok; kimlik tohumlu olarak 13 renkli
+  stok paletinden atandı (`tools/renk_ata.py`). Sipariş yapısı R4'te gerçek, R1–R3 ve R5'te sentetik.
+  5–6 renkli 16 parça 4 renge indirildi.
+- **K-GAZ-011 onarımı:** kaynak ağ kapalı değil; süresi 0,25 mm voksel ile yeniden ağlanmış kopyadan ölçüldü
+  (ayak izi değişmedi).
+- **Duyarlılık ve GA-T v1 modeliyle koşuldu** (adım 10, 10b'den önce). v1 ↔ v2 farkı R4'te f'de %2–3; göreli
+  sonuçlar (gruplama kazancı, sıralar) aynı kaldığı için yeniden koşulmadı.
+- **Sabit varsayımlar:** üç yazıcı aynı başlangıç yuvalarıyla (beyaz, siyah, ten, kırmızı), makara değişimi 180 s,
+  amaç ağırlıkları (0,5 / 0,25) operatör zahmetinin süre karşılığı olarak seçildi.
+- **Sipariş bekleme süresi** amaçta yok: bir sipariş sona kalabilir → adım 12.

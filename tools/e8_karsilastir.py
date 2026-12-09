@@ -1,6 +1,8 @@
 """E8 karşılaştırması: renge göre gruplama + çok yazıcılı atama, rakiplere karşı (gerçek setler R1–R5).
 
-Kullanım:  python -m tools.e8_karsilastir   ->  results/e8_karsilastirma/OZET.md + csv'ler
+Kullanım:  python -m tools.e8_karsilastir            ->  results/e8_karsilastirma/OZET.md + csv'ler (v1)
+           python -m tools.e8_karsilastir --surum v2 ->  results/e8_karsilastirma_v2/ (e8_rect_v2 + e8_poly_v2;
+                                                          raporda kullanılan sürüm, adım 10b)
 
 Kontrol = GA (renk, üç yazıcı). Her örnekte kontrol ile her rakip eşli Wilcoxon (aynı tohumlar), örnek içinde Holm,
 etki A12 = P(kontrol < rakip) (0,5 üstü kontrol iyi). Ölçüler: amaç f (sa) ve bileşenleri ayrı ayrı: P (plaka),
@@ -9,6 +11,7 @@ SA, GA vs GA-siparis ve seviye etkisi (GA rect vs poly). Sezgisel (LPT + renk) d
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -97,18 +100,27 @@ def seviye_testi(r: pd.DataFrame, p_: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    CIKTI.mkdir(parents=True, exist_ok=True)
-    r = yukle("e8_rect")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--surum", choices=["v1", "v2"], default="v1")
+    surum = ap.parse_args().surum
+    ek = "" if surum == "v1" else "_v2"
+    cikti = CIKTI.with_name(CIKTI.name + ek)
+    cikti.mkdir(parents=True, exist_ok=True)
+    r = yukle("e8_rect" + ek)
     if r is None:
-        raise SystemExit("results/e8_rect/runs.csv yok")
+        raise SystemExit(f"results/e8_rect{ek}/runs.csv yok")
     n_seed = r.groupby(["label", "instance"]).size()
     assert (n_seed == 30).all(), n_seed[n_seed != 30]
-    oz = ozet_tablo(r); oz.to_csv(CIKTI / "ozet_rect.csv", index=False)
-    kt = kontrol_testleri(r); kt.to_csv(CIKTI / "kontrol_testleri_rect.csv", index=False)
-    fr = friedman_tablo(r); fr.to_csv(CIKTI / "friedman_rect.csv", index=False)
-    md = ["# E8 karşılaştırması — renge göre gruplama + çok yazıcılı atama", "",
-          "Kaynak: `e8_rect` (+ `e8_poly`); R1–R5 × 30 tohum, 20 000 FE. Amaç f = M (sa) + 0,5·Y + 0,25·P.",
-          "Üretim: `python -m tools.e8_karsilastir`.", "",
+    oz = ozet_tablo(r); oz.to_csv(cikti / "ozet_rect.csv", index=False)
+    kt = kontrol_testleri(r); kt.to_csv(cikti / "kontrol_testleri_rect.csv", index=False)
+    fr = friedman_tablo(r); fr.to_csv(cikti / "friedman_rect.csv", index=False)
+    v2_not = ("v2 (adım 10b): plaka başına tek işlem profili, figür zarfı 6 mm, ölçülen kule yasak bölgesi. "
+              "Raporda bu sürüm kullanılır." if surum == "v2" else
+              "v1 (ilk model); raporda v2 kullanılır: `--surum v2`.")
+    md = [f"# E8 karşılaştırması ({surum}) — renge göre gruplama + çok yazıcılı atama", "",
+          f"Kaynak: `e8_rect{ek}` (+ `e8_poly{ek}`); R1–R5 × 30 tohum, 20 000 FE. Amaç f = M (sa) + 0,5·Y + 0,25·P.",
+          v2_not, "",
+          f"Üretim: `python -m tools.e8_karsilastir{' --surum v2' if ek else ''}`.", "",
           "## Seviye 1 ortalamaları (f, P plaka, Y filament takma, M makespan sa, yazıcı bitişleri sa)", "",
           md_tablo(oz), "",
           "## Kontrol (GA, renk, üç yazıcı) vs rakipler — eşli Wilcoxon, örnek × ölçü içinde Holm", "",
@@ -116,18 +128,18 @@ def main() -> None:
           md_tablo(kt[["instance", "rakip", "olcu", "kontrol", "rakip_ort", "fark", "fark_yuzde", "p_holm", "A12",
                        "etki", "sonuc"]]), "",
           "## Friedman (blok = tohum, amaç f), ortalama sıra", "", md_tablo(fr), ""]
-    p_ = yukle("e8_poly")
+    p_ = yukle("e8_poly" + ek)
     if p_ is not None and (p_.groupby(["label", "instance"]).size() == 30).all():
-        ozp = ozet_tablo(p_); ozp.to_csv(CIKTI / "ozet_poly.csv", index=False)
-        ktp = kontrol_testleri(p_); ktp.to_csv(CIKTI / "kontrol_testleri_poly.csv", index=False)
-        sv = seviye_testi(r, p_); sv.to_csv(CIKTI / "seviye_testi.csv", index=False)
+        ozp = ozet_tablo(p_); ozp.to_csv(cikti / "ozet_poly.csv", index=False)
+        ktp = kontrol_testleri(p_); ktp.to_csv(cikti / "kontrol_testleri_poly.csv", index=False)
+        sv = seviye_testi(r, p_); sv.to_csv(cikti / "seviye_testi.csv", index=False)
         md += ["## Seviye 2 (çokgen) ortalamaları", "", md_tablo(ozp), "",
                "## Seviye 2: kontrol (GA) vs rakipler", "",
                md_tablo(ktp[["instance", "rakip", "olcu", "kontrol", "rakip_ort", "fark", "fark_yuzde", "p_holm",
                              "A12", "etki", "sonuc"]]), "",
                "## Seviye etkisi (aynı algoritma, rect vs poly; A12 = P(çokgen < dikdörtgen))", "",
                md_tablo(sv), ""]
-    (CIKTI / "OZET.md").write_text("\n".join(md), encoding="utf-8")
+    (cikti / "OZET.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
 
 

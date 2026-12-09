@@ -1,6 +1,8 @@
-# E8 karşılaştırması — renge göre gruplama + çok yazıcılı atama
+# E8 karşılaştırması (v1) — renge göre gruplama + çok yazıcılı atama
 
 Kaynak: `e8_rect` (+ `e8_poly`); R1–R5 × 30 tohum, 20 000 FE. Amaç f = M (sa) + 0,5·Y + 0,25·P.
+v1 (ilk model); raporda v2 kullanılır: `--surum v2`.
+
 Üretim: `python -m tools.e8_karsilastir`.
 
 ## Seviye 1 ortalamaları (f, P plaka, Y filament takma, M makespan sa, yazıcı bitişleri sa)

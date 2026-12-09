@@ -18,7 +18,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - [x] 9. Deney (seviye 1 ve 2) ve koşu — 1050 + 450 koşu bitti (KARARLAR 2026-12-08 adım 9)
 - [x] 10. Doğrulama (tam dilimleme) ve duyarlılık (KARARLAR 2026-12-08 adım 10)
 - [x] 10b. Modeli slicer'a uydurma + E8 yeniden koşu (KARARLAR 2026-12-08 adım 10b, a7d8a9d)
-- [ ] 11. Çözümleme, KARARLAR, README, rapor notu
+- [x] 11. Çözümleme, KARARLAR, README, rapor notu (KARARLAR 2026-12-09; özet `results/e8_karsilastirma_v2/`)
 - [ ] 12. Sipariş bekleme süresi: karesel akış süresi (öğrenci kararı 2026-12-08)
 
 ## Öğrenci cevapları (2026-12-07)
@@ -154,4 +154,4 @@ kalırken kimse günlerce beklemez.
 - Sıra: adım 11'den sonra; E8 sonuçları bozulmaz (w_B = 0 varsayılan).
 
 ## Açık soru yok
-Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 10b → 11 → 12.
+Yuva dizilimi, palet ve makara süresi 2026-12-07 gece cevaplandı (KARARLAR). Sıradaki iş: adım 12.
