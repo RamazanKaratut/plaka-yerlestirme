@@ -358,8 +358,116 @@
     "move": "mixed",
     "p_rot": 0.2
    }
+  },
+  "BRKGA_sp50_pe0.1_pm0.1_rho0.6": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 50,
+    "pe": 0.1,
+    "pm": 0.1,
+    "rho": 0.6
+   }
+  },
+  "BRKGA_sp50_pe0.1_pm0.1_rho0.75": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 50,
+    "pe": 0.1,
+    "pm": 0.1,
+    "rho": 0.75
+   }
+  },
+  "BRKGA_sp50_pe0.2_pm0.1_rho0.6": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 50,
+    "pe": 0.2,
+    "pm": 0.1,
+    "rho": 0.6
+   }
+  },
+  "BRKGA_sp50_pe0.2_pm0.1_rho0.75": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 50,
+    "pe": 0.2,
+    "pm": 0.1,
+    "rho": 0.75
+   }
+  },
+  "BRKGA_sp50_pe0.2_pm0.2_rho0.6": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 50,
+    "pe": 0.2,
+    "pm": 0.2,
+    "rho": 0.6
+   }
+  },
+  "BRKGA_sp50_pe0.2_pm0.2_rho0.75": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 50,
+    "pe": 0.2,
+    "pm": 0.2,
+    "rho": 0.75
+   }
+  },
+  "BRKGA_sp100_pe0.1_pm0.1_rho0.6": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 100,
+    "pe": 0.1,
+    "pm": 0.1,
+    "rho": 0.6
+   }
+  },
+  "BRKGA_sp100_pe0.1_pm0.1_rho0.75": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 100,
+    "pe": 0.1,
+    "pm": 0.1,
+    "rho": 0.75
+   }
+  },
+  "BRKGA_sp100_pe0.2_pm0.1_rho0.6": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 100,
+    "pe": 0.2,
+    "pm": 0.1,
+    "rho": 0.6
+   }
+  },
+  "BRKGA_sp100_pe0.2_pm0.1_rho0.75": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 100,
+    "pe": 0.2,
+    "pm": 0.1,
+    "rho": 0.75
+   }
+  },
+  "BRKGA_sp100_pe0.2_pm0.2_rho0.6": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 100,
+    "pe": 0.2,
+    "pm": 0.2,
+    "rho": 0.6
+   }
+  },
+  "BRKGA_sp100_pe0.2_pm0.2_rho0.75": {
+   "algo": "brkga",
+   "params": {
+    "pop_size": 100,
+    "pe": 0.2,
+    "pm": 0.2,
+    "rho": 0.75
+   }
   }
  },
  "trace_points": 100,
- "description": "Eşit ayar bütçesi: GA, HC, SA için 12'şer yapılandırma × 3 ayar örneği × 5 ayar tohumu."
+ "description": "Eşit ayar bütçesi: GA, HC, SA, BRKGA için 12'şer yapılandırma × 3 ayar örneği × 5 ayar tohumu."
 }

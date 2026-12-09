@@ -48,7 +48,7 @@ def tablo(ad: str, baslik: str, etiket: str, sutun: str, satirlar: list[str], ba
 def e1() -> None:
     o = pd.read_csv(R / "e1/tables/ozet.csv")
     fr = pd.read_csv(R / "e1/tables/friedman_ornek.csv").set_index("instance")
-    alg = ["RS", "HC", "SA", "GA", "GA-T"]
+    alg = ["RS", "HC", "SA", "GA", "GA-T", "BRKGA"]
     satir = []
     for inst in ORNEK_AD:
         d = o[o.instance == inst].set_index("algo")
@@ -66,8 +66,8 @@ def e1() -> None:
         "kontrol" if pd.isna(sr.loc[a, "p_holm"]) else say(sr.loc[a, "p_holm"], 3) for a in alg) + " \\\\")
     tablo("e1", "E1: sentetik örneklerde ortalama amaç değeri $f$ (30 koşu, 20\\,000 FE, CC2). "
           "LB alt sınır, Sz.\\ alan-azalan BLF sezgiselinin plaka sayısı. Kalın: örnekteki en iyi ortalama.",
-          "tab:e1", "lrr rrrrr", satir,
-          "Örnek & LB & Sz. & RS & HC & SA & GA & GA-T", yildiz=True,
+          "tab:e1", "lrr rrrrrr", satir,
+          "Örnek & LB & Sz. & RS & HC & SA & GA & GA-T & BRKGA", yildiz=True,
           dipnot="Alt satırlar: örnekler üzerinden Friedman ortalama sırası ve kontrole (GA-T) karşı Holm düzeltmeli "
                  "$p$. n25-karışık örneğinde bütün yöntemler aynı çözümü bulur.")
 
@@ -102,7 +102,7 @@ def e9() -> None:
 
 def e8() -> None:
     d = pd.read_csv(R / "e8_karsilastirma_v2/ozet_rect.csv")
-    yon = [("GA", "GA"), ("SA", "SA"), ("RS", "RS"), ("sezgisel (LPT+renk)", "LPT+renk"),
+    yon = [("GA", "GA"), ("BRKGA", "BRKGA"), ("SA", "SA"), ("RS", "RS"), ("sezgisel (LPT+renk)", "LPT+renk"),
            ("GA-siparis", "Siparişe göre"), ("GA-tek-U1", "Yalnız U1")]
     satir = []
     for inst in ["R1", "R2", "R3", "R4", "R5"]:
@@ -116,7 +116,7 @@ def e8() -> None:
                      f"{say(x.loc['GA-siparis', 'P'], 1)} \\\\")
     tablo("e8", "E8: çok yazıcılı atama, ortalama $f = M + 0{,}5Y + 0{,}25P$ (saat; 30 koşu, 20\\,000 FE, seviye 1). "
           "Son iki sütun: renge göre (GA) ve siparişe göre gruplamada ortalama plaka sayısı.", "tab:e8",
-          "l rrrrrr rr", satir,
+          "l rrrrrrr rr", satir,
           "Örnek & " + " & ".join(a for _, a in yon) + " & $P_{\\text{renk}}$ & $P_{\\text{sip.}}$", yildiz=True,
           dipnot="Siparişe göre ve Yalnız U1 aynı GA ve bütçeyle optimize edilir; fark yalnız gruplama/atama "
                  "kuralındadır. LPT+renk tek çözümdür.")

@@ -29,8 +29,8 @@
 Küçük bir 3B baskı atölyesinin iki günlük kararını ele alıyoruz: basılacak parçaların yazıcı plakalarına
 yerleştirilmesi ve çok renkli siparişlerin üç yazıcıya dağıtılması. Birinci problemde parçaların ayak izleri en az
 plakaya yerleştirilir; kromozom parça permütasyonu ve dönme genlerinden oluşur, aşağı-sol doldurma (BLF) çözümleyicisi
-her kromozomu geçerli bir yerleşime çevirir. Genetik algoritma (GA); rastgele arama, tepe tırmanma ve tavlama
-benzetimi (SA) ile eşit değerlendirme bütçesinde, 30 bağımsız koşu ve parametrik olmayan testlerle karşılaştırılmıştır.
+her kromozomu geçerli bir yerleşime çevirir. Genetik algoritma (GA); rastgele arama, tepe tırmanma, tavlama
+benzetimi (SA) ve yanlı rastgele anahtarlı GA (BRKGA) ile eşit değerlendirme bütçesinde, 30 bağımsız koşu ve parametrik olmayan testlerle karşılaştırılmıştır.
 Sezgiselle tohumlanmış GA sentetik örneklerde en iyi ortalama sırayı almış, ancak SA ve tepe tırmanmadan istatistiksel
 olarak ayrışmamıştır. İkinci problemde kromozoma yazıcı genleri eklenmiş, plaka süreleri yazıcıların kendi
 dilimleyicilerinden ölçülmüş ve amaç makespan, filament değişimi ve plaka sayısının ağırlıklı toplamı olarak
@@ -142,7 +142,10 @@ geometri denetiminden (shapely) geçirilmiştir.
 \subsection{Algoritmalar}
 \emph{GA}: turnuva seçimi, permütasyonda sıra çaprazlaması (OX)~\cite{davis1985}, dönme genlerinde tek biçimli
 çaprazlama, takas mutasyonu, iki bireyli elitizm. \emph{GA-T}: başlangıç popülasyonunun bir bireyi alan-azalan sıra
-sezgiseli. \emph{HC} ve \emph{SA}: aynı rastgele başlangıç ve ortak komşuluk (olasılık $p_{\text{rot}}$ ile tek parçanın
+sezgiseli. \emph{BRKGA}~\cite{goncalves2011}: kromozom $[0,1)$ aralığında rastgele anahtarlardır; ilk $n$ anahtarın
+sıralanışı permütasyonu, kalanlar dönmeyi (Problem~2'de uygun yazıcı listesinden yazıcıyı) verir. Elit küme ($p_e$)
+FE harcamadan aktarılır, $p_m$ oranında yeni rastgele birey eklenir, kalanlar elit ebeveynden $\rho$ olasılıkla gen
+alan yanlı tek biçimli çaprazlamayla üretilir. \emph{HC} ve \emph{SA}: aynı rastgele başlangıç ve ortak komşuluk (olasılık $p_{\text{rot}}$ ile tek parçanın
 yönü, aksi halde permütasyonda takas/ekleme/ters çevirme); SA'da bütçeye bağlı geometrik soğutma
 $T = t_0 (t_{\text{son}}/t_0)^{\text{FE}/\text{MaxFE}}$. \emph{RS}: rastgele kromozomlar.
 
@@ -150,7 +153,7 @@ $T = t_0 (t_{\text{son}}/t_0)^{\text{FE}/\text{MaxFE}}$. \emph{RS}: rastgele kro
 Bütçe yalnız amaç değerlendirme sayısıdır (MaxFE $=20\,000$; pilot koşuya göre seçildi); sayaç amaç fonksiyonunun
 içindedir ve elitler FE harcamaz. Her yöntem aynı 30 test tohumuyla koşulur. Parametreler, test örnekleriyle ortak
 parçası olmayan üç ayar örneği ve ayrı tohumlarla, her aileye 12 yapılandırmalık eşit ızgara bütçesiyle seçilmiştir:
-GA $k=8$, popülasyon 100, $p_m=1/n$; HC takas, $p_{\text{rot}}=0{,}1$; SA $t_0=0{,}003$, $t_{\text{son}}=10^{-5}$. Sentetik
+GA $k=8$, popülasyon 100, $p_m=1/n$; HC takas, $p_{\text{rot}}=0{,}1$; SA $t_0=0{,}003$, $t_{\text{son}}=10^{-5}$; BRKGA popülasyon 100, $p_e=0{,}2$, $p_m=0{,}1$, $\rho=0{,}6$. Sentetik
 test kümesi üç boyut dağılımı (küçük, büyük, karışık) ve $n\in\{25,50,100,200\}$ ile 10 örnekten oluşur. Gerçek
 kümeler (R1--R5), atölyede basılan indirilmiş hazır modellerin anonimleştirilmiş ayak izleridir (120, 120, 72, 159
 ve 64 parça). İki yöntem eşli Wilcoxon işaretli sıra testi~\cite{wilcoxon1945} ve Vargha--Delaney $A_{12}$
@@ -160,7 +163,10 @@ düzeltmeli çoklu karşılaştırma ile değerlendirilmiştir; anlamlılık dü
 \subsection{Sonuçlar}
 Tablo~\ref{tab:e1} sentetik örneklerde ortalama amaç değerlerini verir. Örnekler üzerinden Friedman testi anlamlıdır;
 ortalama sırada GA-T birinci, SA ikinci, HC üçüncüdür ve Holm düzeltmesinden sonra bu üçü arasında anlamlı fark yoktur.
-Tohumsuz GA ve RS kontrolden anlamlı olarak kötüdür. GA-T'nin üstünlüğü en çok n200-küçük örneğinde görülür: 30
+BRKGA dördüncüdür ve kontrolden ayrışmaz ($p_{\text{Holm}}=0{,}094$); tohumsuz GA ve RS
+kontrolden anlamlı olarak kötüdür. Eşli testlerde BRKGA, tohumsuz GA'dan dört örnekte (n100-küçük ve karışık
+dağılımın üç büyük örneği) iyi, ikisinde kötüdür; GA-T'ye karşı dokuz örnekte kötüdür, birinde fark yoktur. Yani
+rastgele anahtar kodlaması tohumsuz GA'nın açığını kısmen kapatır, ama sezgisel tohumun yerini tutmaz. GA-T'nin üstünlüğü en çok n200-küçük örneğinde görülür: 30
 koşunun hepsi alt sınır olan 4 plakayı bulur, tohumsuz GA her koşuda 5 plakada kalır. Tohumsuz GA küçük ve orta
 örneklerde yerel aramaların gerisindedir; çeşitlilik ölçümleri $k=8$ turnuvanın popülasyonu yaklaşık 2000 FE'de
 yakınsattığını gösterir (Şekil~\ref{fig:e1}). Seçim baskısı deneyi (E4, $k=2/4/8$) bu ayarı doğrulamıştır: $k=8$ dört
@@ -234,7 +240,9 @@ anlamlı olarak iyidir: $f$ \%10--34 düşüktür (Holm $p<10^{-7}$, $A_{12}=1$)
 (\%60--76 daha az; R4'te 72'den 29'a). \emph{Üç yazıcıyı birlikte kullanmak}, işi tek yazıcıya vermekten \%46--81
 iyidir: tek yazıcı daha az plaka ve takma ister ama makespan 2--6 kat uzar; tek yazıcılar arasında sıra, renk değişimi
 süreleriyle uyumlu olarak U1, Kobra~X, CC2'dir. \emph{GA ile SA} arasındaki fark küçüktür ve örneğe bağlıdır: GA R1 ve
-R4'te, SA R5'te anlamlı olarak iyidir, farklar \%5'in altındadır. Her ikisi de RS'den ve R1, R2, R4, R5'te LPT + renk
+R4'te, SA R5'te anlamlı olarak iyidir, farklar \%5'in altındadır. BRKGA en büyük iki örnekte (R1, R4) en iyi ortalamayı verir ve R4'te
+GA'dan \%2,3, SA'dan \%5 iyidir; R2'de ikisinden de kötüdür, diğer örneklerde GA'dan ayrışmaz. Örnekler
+üzerinden ortalama sırada SA (1,8), GA (2,0) ve BRKGA (2,2) arasında anlamlı fark yoktur. Üç yöntem de RS'den ve R1, R2, R4, R5'te LPT + renk
 sezgiselinden iyidir (R4'te \%20); az renkli R3'te sezgisel biraz iyidir, sezgiselle tohumlanmış GA bu açığı kapatır.
 \emph{Seviyenin} (dikdörtgen ve gerçek ayak izi) bu problemde etkisi yoktur: plaka sayısını geometri değil renk belirler
 (alan alt sınırı 3--6 plaka iken çözümler 9--29 plaka). Şekil~\ref{fig:e8} R4'te yakınsamayı gösterir.
@@ -289,11 +297,12 @@ azaltır. Kuyruk eskiyken (0--14 gün) beklemenin çoğu zaten hazır yaşından
 \section{Tartışma ve Sınırlılıklar}
 
 İki problemde de en büyük kazanç algoritma seçiminden değil problemin kuruluşundan gelmiştir: renge göre gruplama, çok
-yazıcı ve (Problem~1'de) sezgiselle tohumlama. GA ile SA arasındaki farklar küçük ve örneğe bağlıdır; bu, aynı
+yazıcı ve (Problem~1'de) sezgiselle tohumlama. GA, SA ve güçlü bir kombinatoryal rakip olarak eklenen BRKGA arasındaki farklar küçük ve
+örneğe bağlıdır; bu, aynı
 çözümleyiciyi paylaşan dolaylı kodlamalarda arama yönteminin ikinci planda kaldığı gözlemiyle
 uyumludur~\cite{hopper2001}.
 
-Sınırlılıklar: (i) Parametre ayarında seçilen değerlerin üçü de ızgaranın kenarındadır; daha iyi değer ızgara dışında
+Sınırlılıklar: (i) Parametre ayarında dört yöntem ailesinin hepsinde seçilen değerler ızgaranın kenarındadır; daha iyi değer ızgara dışında
 olabilir. (ii) Plaka süresi toplama varsayımına dayanır; parçalar arası hareket ve aynı katta birlikte basmanın kazancı
 yok sayılır (doğrulama hatası \%3,3). (iii) Renk değişimi modeli, çok renkli parçanın bütün renklerinin bütün
 katlarında kullanıldığını varsayan bir üst sınırdır. (iv) Renk kimlikleri ve R1--R3, R5'te sipariş yapısı sentetiktir;
@@ -304,7 +313,8 @@ anonim ayak izleri, ölçülmüş süreler ve renk sayıları depoya konmuştur.
 % ------------------------------------------------------------------
 \section{Sonuç}
 
-Plaka yerleştirmede sezgiselle tohumlanmış GA, SA ve tepe tırmanma ile birlikte en iyi grubu oluşturmuştur. Çok
+Plaka yerleştirmede sezgiselle tohumlanmış GA, SA ve tepe tırmanma ile birlikte en iyi grubu oluşturmuş; BRKGA
+tohumsuz GA'yı geçmiş ama bu gruba girmemiştir. Çok
 yazıcılı atamada aynı rengi siparişten bağımsız toplamak, atölyenin bugünkü yöntemine göre makespan'i
 uzatmadan önemli kazanç sağlar; sipariş bekleme cezası küçük bir bedelle uzun bekleyen siparişleri azaltır. Gelecek
 çalışma olarak yazıcı başına çok renk izni kararı, gerçek renk ve tarih bilgisi taşıyan sipariş kayıtları ve yüz

@@ -557,3 +557,8 @@ perm sırası. Her yaş ölçeğinde bugünkü E8 (w_B 0, takma sırası) aynı 
 - Makale: "İlgili Çalışmalar" `docs/LITERATUR.md` kaynaklarıyla genişletildi (Li 2017, Kucukkoc 2019, Oh 2020, Pinto
   2024, Sugianto–Kim, Hergel–Lefebvre) + karşılaştırma tablosu. Oh 2020 taksonomisinin kategorileri tam metin
   okunmadan yazılmadı; tablo özetlerden derlenen 4 özellik üzerinden.
+
+## BRKGA sonuçları (2026-12-09)
+- E1 (10 sentetik örnek): örnekler üzerinden ortalama sıra 3,6 (GA-T 1,8 / SA 2,4 / HC 3,1 / GA 4,1 / RS 6). Kontrol GA-T'den ayrışmaz (p_holm 0,094). Eşli testte tohumsuz GA'dan 4 örnekte iyi, 2'de kötü; GA-T'ye karşı 9 örnekte kötü.
+- E8 (R1–R5): ortalama sıra SA 1,8 / GA 2,0 / BRKGA 2,2, anlamlı fark yok. R1 ve R4'te en iyi ortalama (R4: GA'dan %2,3, SA'dan %5 iyi), R2'de ikisinden kötü.
+- Sonuç: rastgele anahtar kodlaması sezgisel tohumun yerini tutmuyor; "algoritma ikinci planda" bulgusu güçlü rakiple de korunuyor. Makaleye eklendi.

@@ -1,6 +1,6 @@
 {
  "name": "e1",
- "description": "E1 ana karşılaştırma: RS, HC, SA, GA, tohumlu GA (GA-T); ayarlı parametreler (experiments/tuned_params.json); 30 test tohumu; MaxFEs 20 000 (pilot sonrası onaylandı). Gerçek setler 3. adımda eklenir.",
+ "description": "E1 ana karşılaştırma: RS, HC, SA, GA, tohumlu GA (GA-T); ayarlı parametreler (experiments/tuned_params.json); 30 test tohumu; MaxFEs 20 000 (pilot sonrası onaylandı). Gerçek setler 3. adımda eklenir. 2026-12-09: güçlü rakip BRKGA eklendi (aynı ayar bütçesi, tuned_params.json).",
  "level": "rect",
  "max_fes": 20000,
  "n_runs": 30,
@@ -39,6 +39,10 @@
    "params": {
     "seed_heuristic": true
    }
+  },
+  "BRKGA": {
+   "algo": "brkga",
+   "tuned": "BRKGA"
   }
  },
  "trace_points": 200
