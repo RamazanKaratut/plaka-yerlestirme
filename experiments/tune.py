@@ -41,6 +41,11 @@ IZGARA = {
                              for m, r in itertools.product(("swap", "insert", "inversion", "mixed"), (0.1, 0.2, 0.4))]),
     "SA": ("simulated_annealing", [{"t0": t0, "t_end": te, "move": "mixed", "p_rot": 0.2}
                                    for t0, te in itertools.product((0.1, 0.03, 0.01, 0.003), (1e-3, 1e-4, 1e-5))]),
+    # 2026-12-09 yayın hazırlığı: güçlü rakip BRKGA, aynı ayar bütçesi (12 yapılandırma), Gonçalves & Resende 2011
+    # önerilen aralıklar (pe 0,10–0,25, pm 0,10–0,30, rho 0,5–0,8)
+    "BRKGA": ("brkga", [{"pop_size": sp, "pe": pe, "pm": pmu, "rho": rho}
+                        for sp, (pe, pmu), rho in itertools.product((50, 100), ((0.1, 0.1), (0.2, 0.1), (0.2, 0.2)),
+                                                                    (0.6, 0.75))]),
 }
 
 
@@ -51,6 +56,8 @@ def etiket(aile: str, p: dict) -> str:
         return f"HC_{p['move']}_r{p['p_rot']:g}"
     if aile == "SA":
         return f"SA_t0-{p['t0']:g}_te-{p['t_end']:g}"
+    if aile == "BRKGA":
+        return f"BRKGA_sp{p['pop_size']}_pe{p['pe']:g}_pm{p['pm']:g}_rho{p['rho']:g}"
     raise ValueError(aile)
 
 
@@ -62,7 +69,7 @@ def config() -> dict:
     return {"name": "ayar", "analysis": "tuning", "level": "rect", "max_fes": MAX_FES, "n_runs": N_RUNS,
             "seeds_file": "experiments/seeds_tuning.txt", "instances": AYAR_ORNEKLERI, "algorithms": algos,
             "trace_points": 100,
-            "description": "Eşit ayar bütçesi: GA, HC, SA için 12'şer yapılandırma × 3 ayar örneği × 5 ayar tohumu."}
+            "description": "Eşit ayar bütçesi: GA, HC, SA, BRKGA için 12'şer yapılandırma × 3 ayar örneği × 5 ayar tohumu."}
 
 
 def select(out: Path) -> dict:

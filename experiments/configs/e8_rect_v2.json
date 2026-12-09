@@ -1,6 +1,6 @@
 {
  "name": "e8_rect_v2",
- "description": "E8 v2 (adım 10b, doğrulama bulgularıyla): plaka başına tek işlem profili (figür ↔ dekor ayrı), figür zarfı 6 mm (Yula-Figur kenar/ağaç desteği; results/destek_pay), kule yasak bölgesi ölçülen ayak izi birleşimi (Kobra X, U1; results/kule/renk_*.json). Gerisi e8_rect ile aynı (SA t0 aynı). E8 seviye 1: renge göre gruplama (GA, SA, RS) + rakipler aynı GA ve bütçeyle: siparişe göre (bugünkü yöntem), tek yazıcı (CC2 / Kobra X / U1). Amaç f = makespan (sa) + 0,5·filament takma + 0,25·plaka. 30 test tohumu, MaxFEs 20 000 (pilot: GA 20k'da duruyor). SA sıcaklığı E1 kabul oranıyla örnek başına kalibre (tools/e8_sa_kalibre.py).",
+ "description": "E8 v2 (adım 10b, doğrulama bulgularıyla): plaka başına tek işlem profili (figür ↔ dekor ayrı), figür zarfı 6 mm (Yula-Figur kenar/ağaç desteği; results/destek_pay), kule yasak bölgesi ölçülen ayak izi birleşimi (Kobra X, U1; results/kule/renk_*.json). Gerisi e8_rect ile aynı (SA t0 aynı). E8 seviye 1: renge göre gruplama (GA, SA, RS) + rakipler aynı GA ve bütçeyle: siparişe göre (bugünkü yöntem), tek yazıcı (CC2 / Kobra X / U1). Amaç f = makespan (sa) + 0,5·filament takma + 0,25·plaka. 30 test tohumu, MaxFEs 20 000 (pilot: GA 20k'da duruyor). SA sıcaklığı E1 kabul oranıyla örnek başına kalibre (tools/e8_sa_kalibre.py). 2026-12-09: güçlü rakip BRKGA eklendi (aynı ayar bütçesi, tuned_params.json).",
  "problem": "e8",
  "e8": {
   "mod": "renk",
@@ -73,6 +73,10 @@
    "e8": {
     "sabit_yazici": "U1"
    }
+  },
+  "BRKGA": {
+   "algo": "brkga",
+   "tuned": "BRKGA"
   }
  },
  "instance_params": {
