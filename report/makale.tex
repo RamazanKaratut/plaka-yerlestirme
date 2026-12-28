@@ -1,6 +1,7 @@
 % Genetik algoritma ile 3B baskı plakasına parça yerleştirme ve çok yazıcılı atama
 % Overleaf: bu klasörü (makale.tex, kaynaklar.bib, tablolar/, sekiller/) zip olarak yükleyin; derleyici pdfLaTeX.
-% Tablolar ve şekiller `python -m tools.rapor_tablolari` ile results/ altından üretilir; sayıları elle değiştirmeyin.
+% Tablolar `python -m tools.rapor_tablolari`, şekiller `python -m tools.rapor_sekilleri` ile results/ altından
+% üretilir; sayıları elle değiştirmeyin.
 \documentclass[conference,a4paper]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -10,7 +11,18 @@
 \usepackage{booktabs}
 \usepackage{cite}
 \usepackage{url}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
 \usepackage[hidelinks]{hyperref}
+
+% IEEEtran başlıkları küçük büyük harfle dizer; bu yazı tipinde "i" noktasız I olur (GIRIŞ). Türkçe için düz yazı.
+\AtBeginDocument{\DeclareRobustCommand{\scshape}{}}
+\floatname{algorithm}{Algoritma}
+\algrenewcommand\algorithmicrequire{\textbf{Girdi:}}
+\algrenewcommand\algorithmicensure{\textbf{Çıktı:}}
+\algrenewcommand\algorithmicwhile{}
+\algrenewcommand\algorithmicdo{\textbf{iken}}
+\algrenewcommand\algorithmicreturn{\textbf{döndür}}
 
 \newcommand{\tablo}[1]{\IfFileExists{tablolar/#1.tex}{\input{tablolar/#1.tex}}{}}
 
@@ -32,7 +44,8 @@ plakaya yerleştirilir; kromozom parça permütasyonu ve dönme genlerinden olu�
 her kromozomu geçerli bir yerleşime çevirir. Genetik algoritma (GA); rastgele arama, tepe tırmanma, tavlama
 benzetimi (SA) ve yanlı rastgele anahtarlı GA (BRKGA) ile eşit değerlendirme bütçesinde, 30 bağımsız koşu ve parametrik olmayan testlerle karşılaştırılmıştır.
 Sezgiselle tohumlanmış GA sentetik örneklerde en iyi ortalama sırayı almış, ancak SA ve tepe tırmanmadan istatistiksel
-olarak ayrışmamıştır. İkinci problemde kromozoma yazıcı genleri eklenmiş, plaka süreleri yazıcıların kendi
+olarak ayrışmamıştır. Gerçek ürün setlerinde büyükten küçüğe dizme sezgiseli plaka sayısı bakımından çoğunlukla
+yeterlidir; gerçek ayak izi yalnız kutusunu az dolduran parçalarda bir plaka kazandırır. İkinci problemde kromozoma yazıcı genleri eklenmiş, plaka süreleri yazıcıların kendi
 dilimleyicilerinden ölçülmüş ve amaç makespan, filament değişimi ve plaka sayısının ağırlıklı toplamı olarak
 kurulmuştur. Aynı rengi siparişten bağımsız aynı plakada toplamak, atölyenin bugünkü siparişe göre yöntemine göre
 amacı \%10--34 iyileştirmiş; üç yazıcıyı birlikte kullanmak tek yazıcıya göre \%46--81 kazandırmıştır. Model, tam
@@ -67,8 +80,16 @@ amaç süre cinsinden ifade edilir. Katkılar şunlardır:
   algoritma ve bütçe altında ayrıştırılması.
 \end{itemize}
 
+Makalenin kalanı şöyle düzenlenmiştir: Bölüm~\ref{sec:ilgili} ilgili çalışmaları, Bölüm~\ref{sec:p1} yerleştirme
+problemini, algoritmaları ve deney düzenini, Bölüm~\ref{sec:p2} çok yazıcılı atamayı, Bölüm~\ref{sec:bekleme} sipariş
+beklemesini verir; Bölüm~\ref{sec:tartisma} bulguları ve sınırlılıkları tartışır. Tablo~\ref{tab:deneyler} yapılan
+deneyleri özetler.
+
+\tablo{deneyler}
+
 % ------------------------------------------------------------------
 \section{İlgili Çalışmalar}
+\label{sec:ilgili}
 
 İki boyutlu kutulama ve yerleştirme problemleri NP-zordur; kapsamlı bir derleme Lodi vd.~\cite{lodi2002} tarafından,
 düzensiz şekillerin geometrisi Bennell ve Oliveira~\cite{bennell2008} tarafından verilmiştir. Permütasyonu bir yerleşim
@@ -114,6 +135,7 @@ Bu çalışma & \checkmark & \checkmark & \checkmark & \checkmark \\
 
 % ------------------------------------------------------------------
 \section{Problem 1: Çok Plakalı Yerleştirme}
+\label{sec:p1}
 
 \subsection{Tanım}
 $n$ parçanın her biri bir ayak izi (seviye~1'de sınırlayıcı dikdörtgen, seviye~2'de gerçek izdüşüm çokgeni) ve yükseklikle
@@ -140,7 +162,7 @@ aynı kural uygulanır. Her kromozom geçerli bir yerleşime çözülür; her en
 geometri denetiminden (shapely) geçirilmiştir.
 
 \subsection{Algoritmalar}
-\emph{GA}: turnuva seçimi, permütasyonda sıra çaprazlaması (OX)~\cite{davis1985}, dönme genlerinde tek biçimli
+\emph{GA} (Algoritma~\ref{alg:ga}): turnuva seçimi, permütasyonda sıra çaprazlaması (OX)~\cite{davis1985}, dönme genlerinde tek biçimli
 çaprazlama, takas mutasyonu, iki bireyli elitizm. \emph{GA-T}: başlangıç popülasyonunun bir bireyi alan-azalan sıra
 sezgiseli. \emph{BRKGA}~\cite{goncalves2011}: kromozom $[0,1)$ aralığında rastgele anahtarlardır; ilk $n$ anahtarın
 sıralanışı permütasyonu, kalanlar dönmeyi (Problem~2'de uygun yazıcı listesinden yazıcıyı) verir. Elit küme ($p_e$)
@@ -148,6 +170,32 @@ FE harcamadan aktarılır, $p_m$ oranında yeni rastgele birey eklenir, kalanlar
 alan yanlı tek biçimli çaprazlamayla üretilir. \emph{HC} ve \emph{SA}: aynı rastgele başlangıç ve ortak komşuluk (olasılık $p_{\text{rot}}$ ile tek parçanın
 yönü, aksi halde permütasyonda takas/ekleme/ters çevirme); SA'da bütçeye bağlı geometrik soğutma
 $T = t_0 (t_{\text{son}}/t_0)^{\text{FE}/\text{MaxFE}}$. \emph{RS}: rastgele kromozomlar.
+Referans \emph{sezgisel}, atölyedeki ``büyükten küçüğe diz'' alışkanlığının karşılığıdır: parçalar azalan alan sırasıyla,
+uzun kenarları $x$ yönünde aynı çözümleyiciye verilir; tek çözümdür, bütçesi yoktur.
+
+\begin{algorithm}[!t]
+\caption{GA ve GA-T}
+\label{alg:ga}
+\footnotesize
+\begin{algorithmic}[1]
+\Require parçalar, plaka, popülasyon $S$, turnuva $k$, $p_c$, $p_m$, elit sayısı $e$, MaxFE
+\Ensure bulunan en iyi kromozom
+\State $P \gets S$ rastgele kromozom (permütasyon $\pi$, dönme $r$)
+\State GA-T ise: $P_1 \gets$ alan-azalan sıra sezgiseli
+\State $P$'yi çöz ve değerlendir \Comment{$S$ FE}
+\While{FE $<$ MaxFE}
+  \State $P' \gets$ $P$ içindeki en iyi $e$ birey \Comment{0 FE}
+  \While{$|P'| < S$}
+    \State $a, b \gets$ iki ayrı $k$'lı turnuvanın kazananları
+    \State $p_c$ olasılıkla: $\pi$'ye OX, $r$'ye tek biçimli çaprazlama; yoksa kopya
+    \State gen başına $p_m$: $\pi$'de takas, $r$'de yeni yön
+    \State yavruları BLF ile çöz, değerlendir, $P'$ kümesine ekle \Comment{1'er FE}
+  \EndWhile
+  \State $P \gets P'$
+\EndWhile
+\State \Return görülen en iyi kromozom
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Deney düzeni}
 Bütçe yalnız amaç değerlendirme sayısıdır (MaxFE $=20\,000$; pilot koşuya göre seçildi); sayaç amaç fonksiyonunun
@@ -158,29 +206,75 @@ test kümesi üç boyut dağılımı (küçük, büyük, karışık) ve $n\in\{2
 kümeler (R1--R5), atölyede basılan indirilmiş hazır modellerin anonimleştirilmiş ayak izleridir (120, 120, 72, 159
 ve 64 parça). İki yöntem eşli Wilcoxon işaretli sıra testi~\cite{wilcoxon1945} ve Vargha--Delaney $A_{12}$
 etki büyüklüğü~\cite{vargha2000} ile, ikiden fazla yöntem Friedman testi ve kontrole karşı Holm~\cite{holm1979}
-düzeltmeli çoklu karşılaştırma ile değerlendirilmiştir; anlamlılık düzeyi $0{,}05$'tir.
+düzeltmeli çoklu karşılaştırma ile değerlendirilmiştir; anlamlılık düzeyi $0{,}05$'tir. Koşuların normal dağıldığı
+varsayılamadığı için $t$-testi kullanılmamıştır: Şekil~\ref{fig:e1kutu}'de görüldüğü gibi son $f$ değerleri plaka
+sayısına göre iki öbekte toplanabilmektedir. Eşitlikler, kayan nokta gürültüsünden etkilenmemesi için değerler dokuz
+ondalığa yuvarlandıktan sonra belirlenir.
 
 \subsection{Sonuçlar}
-Tablo~\ref{tab:e1} sentetik örneklerde ortalama amaç değerlerini verir. Örnekler üzerinden Friedman testi anlamlıdır;
-ortalama sırada GA-T birinci, SA ikinci, HC üçüncüdür ve Holm düzeltmesinden sonra bu üçü arasında anlamlı fark yoktur.
-BRKGA dördüncüdür ve kontrolden ayrışmaz ($p_{\text{Holm}}=0{,}094$); tohumsuz GA ve RS
-kontrolden anlamlı olarak kötüdür. Eşli testlerde BRKGA, tohumsuz GA'dan dört örnekte (n100-küçük ve karışık
-dağılımın üç büyük örneği) iyi, ikisinde kötüdür; GA-T'ye karşı dokuz örnekte kötüdür, birinde fark yoktur. Yani
-rastgele anahtar kodlaması tohumsuz GA'nın açığını kısmen kapatır, ama sezgisel tohumun yerini tutmaz. GA-T'nin üstünlüğü en çok n200-küçük örneğinde görülür: 30
-koşunun hepsi alt sınır olan 4 plakayı bulur, tohumsuz GA her koşuda 5 plakada kalır. Tohumsuz GA küçük ve orta
-örneklerde yerel aramaların gerisindedir; çeşitlilik ölçümleri $k=8$ turnuvanın popülasyonu yaklaşık 2000 FE'de
-yakınsattığını gösterir (Şekil~\ref{fig:e1}). Seçim baskısı deneyi (E4, $k=2/4/8$) bu ayarı doğrulamıştır: $k=8$ dört
-örneğin hepsinde anlamlı olarak en iyidir. 100\,000 FE'lik ek koşularda SA n200-büyük örneğinde 5 koşunun 5'inde 24
-plakaya inmiş, GA 25'te kalmıştır; bu, tohumsuz GA'nın daha yavaş yakınsadığı eğilimini destekler.
+\emph{Algoritma karşılaştırması (E1).} Tablo~\ref{tab:e1} sentetik örneklerde ortalama amaç değerlerini,
+Tablo~\ref{tab:e1testler} GA-T'nin rakiplerine karşı örnek başına testlerini verir; bütün dağılım özetleri
+Ek'teki Tablo~\ref{tab:e1ayrinti}'dedir. Örnekler üzerinden Friedman testi anlamlıdır ($\chi^2=30{,}0$, $p<0{,}001$).
+Ortalama sırada GA-T birinci (1,85), SA ikinci (2,45), HC üçüncüdür (3,15); Holm düzeltmesinden sonra bu üçü arasında
+anlamlı fark yoktur. BRKGA dördüncüdür ve kontrolden ayrışmaz ($p_{\text{Holm}}=0{,}094$); tohumsuz GA
+($p_{\text{Holm}}=0{,}024$) ve RS kontrolden anlamlı olarak kötüdür.
 
 \tablo{e1}
+\tablo{e1_testler}
 
-\begin{figure}[!t]
+Örnek başına testler daha ayrıntılı bir tablo verir. GA-T, SA'yı on örneğin altısında, HC'yi altısında geçer; buna
+karşılık n25-büyük'te ikisine, n50-büyük ve n100-büyük'te HC'ye yenilir. Bu üç örnekte parça az ve büyüktür ve sezgisel
+tohum zayıftır (n100-büyük'te 14 plaka, alt sınır 11). Tohum GA'ya zarar vermez, GA-T burada da tohumsuz GA'dan kötü
+değildir; ama yerel arama plaka sayısını düşüren çözümü daha sık bulur (HC 30 koşunun 8'inde 12 plaka, GA-T yalnız
+1'inde). Parça sayısı
+arttıkça tohumun değeri artar: n200-küçük'te GA-T 30 koşunun hepsinde alt sınır olan 4 plakayı bulur, tohumsuz GA her
+koşuda 5 plakada kalır; n200-büyük'te GA-T koşuların 14'ünde 24 plakaya iner, SA hiçbirinde inemez. Tohumsuz GA, SA'dan
+sekiz örnekte anlamlı olarak kötüdür. BRKGA, tohumsuz GA'dan dört örnekte iyi, ikisinde kötüdür: rastgele anahtar
+kodlaması açığı kısmen kapatır ama sezgisel tohumun yerini tutmaz. Şekil~\ref{fig:e1} yakınsamayı,
+Şekil~\ref{fig:e1kutu} koşuların dağılımını gösterir.
+
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\columnwidth]{sekiller/e1_yakinsama_n200.pdf}
-\caption{E1, n200-büyük: en iyi amaç değerinin alt sınırdan uzaklığı ($f-\text{LB}$, medyan ve çeyrekler arası).}
+\includegraphics[width=\textwidth]{sekiller/e1_yakinsama.pdf}
+\caption{E1 yakınsaması: en iyi amaç değerinin alt sınırdan uzaklığı ($f-\text{LB}$, logaritmik), 30 koşunun ortalaması;
+gölge çeyrekler arası aralıktır. n100-karışık'ta eksen, ilk birkaç yüz FE'deki düşüş dışarıda kalacak biçimde
+kesilmiştir.}
 \label{fig:e1}
-\end{figure}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{sekiller/e1_kutu.pdf}
+\caption{E1: son en iyi $f$ değerlerinin 30 koşudaki dağılımı (her nokta bir koşu; noktalı yatay çizgi sezgisel).
+Dikey sıçramalar bir plakalık farktır.}
+\label{fig:e1kutu}
+\end{figure*}
+
+\emph{Seçim baskısı ve çeşitlilik (E4).} Tablo~\ref{tab:e4} ve Şekil~\ref{fig:e4} turnuva büyüklüğünün etkisini gösterir.
+$k=8$ dört örneğin hepsinde $k=2$ ve $k=4$'ten anlamlı olarak iyidir. Yakınsama ve çeşitlilik birlikte okunduğunda
+neden görülür: $k=2$'de permütasyonlar arasındaki ortalama Hamming uzaklığı bütçe boyunca 0,96'nın altına inmez;
+popülasyon hiç yoğunlaşmaz ve arama rastgele aramaya yaklaşır. $k=8$'de uzaklık 2000 FE'de yaklaşık 0,5'e, 5000 FE'de
+0,3 dolayına iner ve 0,2--0,3 dolayında dengelenir. Buna rağmen popülasyon tek bir çözüme çökmez: farklı yerleşim
+oranı ortalama 0,94'ün üstünde kalır, çünkü birbirine yakın permütasyonlar bile farklı yerleşimlere çözülür. Yani bu bütçede sorun erken
+yakınsama değil, yetersiz yoğunlaşmadır; seçilen değerin ayar ızgarasının kenarında olması da daha güçlü seçimin
+denenmeye değer olduğunu gösterir.
+
+\tablo{e4}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{sekiller/e4_secim.pdf}
+\caption{E4, n100-büyük: turnuva büyüklüğü $k$'ye göre (a) yakınsama, (b) genotip çeşitliliği (permütasyonların ortalama
+ikili Hamming uzaklığı), (c) fenotip çeşitliliği (popülasyondaki farklı yerleşim oranı). Ortalama ve çeyrekler arası
+aralık, 30 koşu.}
+\label{fig:e4}
+\end{figure*}
+
+\emph{Bütçe.} Bütçe beş katına çıkarıldığında (Tablo~\ref{tab:butce}) SA n200-büyük'te 5 koşunun 5'inde 24 plakaya iner,
+tohumsuz GA 25'te kalır; n200-küçük'te ikisi de 4 plakayı bulmaya başlar. 20\,000 FE'deki sıralama bu nedenle büyük
+örneklerde bütçeye bağlıdır; koşu sayısı (5) istatistiksel bir sonuç için azdır ve yalnız eğilim olarak verilmiştir.
+
+\tablo{butce}
 
 \emph{Renk değişimi kulesi (E7).} Her yazıcının kulesi kendi dilimleyicisinin komut satırı arayüzüyle ölçülmüş ve
 yasak bölge olarak eklenmiştir. Tablo~\ref{tab:e7}'de görüldüğü gibi kule, CC2'de toplam 2--3, Kobra~X'te 5, U1'de
@@ -190,15 +284,28 @@ alanı küçülttüğü için doluluk oranı yapay biçimde artar ve $f$ yanılt
 
 \tablo{e7}
 
-\emph{Gerçek ayak izi (E9).} Tablo~\ref{tab:e9}'a göre gerçek çokgenler yalnız R3 (delikli, yuvarlak uçlu açacaklar)
-örneğinde plaka kazandırır: 6'dan 5'e, iki algoritmada da 30/30 koşuda. Diğer örneklerde plaka sayısı aynıdır;
-çokgen çözümleyici koşu süresini 3--7 kat artırır. Gerçek setlerde GA ile SA arasında plaka sayısında fark yoktur;
-doluluk teriminde SA küçük ama anlamlı biçimde iyidir.
+\emph{Gerçek ürün setleri (E9).} Tablo~\ref{tab:e9} beş gerçek seti iki seviyede verir. Dikdörtgen seviyesinde GA ve SA,
+büyükten küçüğe dizme sezgiselinin plaka sayısını \emph{azaltmaz}: R2, R4 ve R5'te sezgisel zaten alt sınırdadır, yani
+plaka sayısı en iyidir; R1 ve R3'te bir plakalık açık kapanmamıştır. Arama burada yalnız doluluk terimini iyileştirir.
+Kazanç, gerçek ayak izi kullanıldığında ve parça şekli buna izin verdiğinde ortaya çıkar: delikli, girintili R3
+açacaklarında sezgisel 6 plakada kalırken GA ve SA 30 koşunun hepsinde 5 plaka bulur (Şekil~\ref{fig:r3}). R3'te ayak
+izleri sınırlayıcı kutularının toplam alanının yalnız \%55'ini kaplar; diğer setlerde bu oran \%68--80'dir ve seviye
+farkı plaka sayısını değiştirmez. Çokgen çözümleyici koşu süresini 3--7 kat artırır. GA ile SA arasında plaka sayısında fark yoktur; doluluk teriminde SA küçük ama
+anlamlı biçimde iyidir.
 
 \tablo{e9}
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{sekiller/r3_yerlesim.pdf}
+\caption{R3 (72 açacak) için en iyi GA yerleşimleri: üstte sınırlayıcı dikdörtgenlerle 6, altta gerçek ayak izleriyle 5
+plaka. Başlıklar plaka no ve gerçek ayak izi alanıyla doluluk; sağ öndeki gri kutu CC2'nin dışlanmış alanıdır.}
+\label{fig:r3}
+\end{figure*}
+
 % ------------------------------------------------------------------
 \section{Problem 2: Çok Yazıcılı Renk Gruplamalı Atama}
+\label{sec:p2}
 
 \subsection{Model}
 Siparişlerdeki parçalar üç yazıcıya (CC2, Kobra~X, U1; hepsi dört filament yuvalı) atanır, her yazıcıda plakalara
@@ -237,7 +344,9 @@ tutar; Kobra~X'in iki renkli plakasında dilimleyici kuleye fazladan temizleme e
 \subsection{Sonuçlar}
 Tablo~\ref{tab:e8} ortalama amaç değerlerini verir. \emph{Renge göre gruplama}, siparişe göre gruplamadan her örnekte
 anlamlı olarak iyidir: $f$ \%10--34 düşüktür (Holm $p<10^{-7}$, $A_{12}=1$). Kazancın kaynağı plaka sayısıdır
-(\%60--76 daha az; R4'te 72'den 29'a). \emph{Üç yazıcıyı birlikte kullanmak}, işi tek yazıcıya vermekten \%46--81
+(\%60--76 daha az; R4'te 72'den 29'a); makespan R1--R4'te pek değişmez
+(Şekil~\ref{fig:cizelge}) ve kazanılan, operatörün plaka değiştirme ve hazırlama emeğidir; R5'te makespan da 107 saatten
+77 saate iner. \emph{Üç yazıcıyı birlikte kullanmak}, işi tek yazıcıya vermekten \%46--81
 iyidir: tek yazıcı daha az plaka ve takma ister ama makespan 2--6 kat uzar; tek yazıcılar arasında sıra, renk değişimi
 süreleriyle uyumlu olarak U1, Kobra~X, CC2'dir. \emph{GA ile SA} arasındaki fark küçüktür ve örneğe bağlıdır: GA R1 ve
 R4'te, SA R5'te anlamlı olarak iyidir, farklar \%5'in altındadır. BRKGA en büyük iki örnekte (R1, R4) en iyi ortalamayı verir ve R4'te
@@ -252,8 +361,17 @@ sezgiselinden iyidir (R4'te \%20); az renkli R3'te sezgisel biraz iyidir, sezgis
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{sekiller/e8_yakinsama_R4.pdf}
-\caption{Çok yazıcılı atama, R4: en iyi amaç değerinin FE'ye göre değişimi.}
+\caption{Çok yazıcılı atama, R4: en iyi amaç değeri (30 koşu ortalaması, gölge çeyrekler arası). Tek yazıcı seçenekleri
+($f=236$--$586$) ölçek dışında kaldığı için çizilmemiştir.}
 \label{fig:e8}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{sekiller/e8_cizelge_R4.pdf}
+\caption{R4'te 30 koşunun en iyi çözümünün zaman çizelgesi: her kutu bir plaka. Üstte plakalar siparişe göre, altta renge
+göre doldurulmuştur; bitiş süreleri yakın, plaka sayısı 72'ye karşı 30'dur.}
+\label{fig:cizelge}
 \end{figure}
 
 \emph{Duyarlılık.} R4'te renk gruplamasının kazancı makara değişim süresi 60--300~s, takma ağırlığı 0,25--1 ve palet
@@ -263,6 +381,7 @@ serbest aramada GA bunu kendiliğinden bulamamıştır.
 
 % ------------------------------------------------------------------
 \section{Sipariş Bekleme}
+\label{sec:bekleme}
 
 Problem~2'nin amacı bir siparişin sona kalmasını cezalandırmaz. Her siparişe bir hazır zamanı $r_s$ (siparişin bekleme
 yaşı, eşit dağılımlı 0--7 gün) verilmiş, siparişin tamamlanma zamanı $C_s$ plakalarının en geç bitişi olarak
@@ -295,6 +414,7 @@ azaltır. Kuyruk eskiyken (0--14 gün) beklemenin çoğu zaten hazır yaşından
 
 % ------------------------------------------------------------------
 \section{Tartışma ve Sınırlılıklar}
+\label{sec:tartisma}
 
 İki problemde de en büyük kazanç algoritma seçiminden değil problemin kuruluşundan gelmiştir: renge göre gruplama, çok
 yazıcı ve (Problem~1'de) sezgiselle tohumlama. GA, SA ve güçlü bir kombinatoryal rakip olarak eklenen BRKGA arasındaki farklar küçük ve
@@ -302,24 +422,40 @@ yazıcı ve (Problem~1'de) sezgiselle tohumlama. GA, SA ve güçlü bir kombinat
 çözümleyiciyi paylaşan dolaylı kodlamalarda arama yönteminin ikinci planda kaldığı gözlemiyle
 uyumludur~\cite{hopper2001}.
 
+\emph{Metasezgisel ne zaman gereklidir?} Küçük parçalı ve karışık örneklerde büyükten küçüğe dizmek alt sınıra ulaşır;
+arama plaka kazandırmaz. Arama şu durumlarda işe yarar: plaka başına az sayıda büyük parça düştüğünde (GA-T ile
+n100-büyük'te 14 plaka yerine 12--13, n200-büyük'te 26 yerine 24--25), parçalar kutularını doldurmadığında (R3) ve amaç
+yalnız geometri olmadığında. Problem~2'de renk, yazıcı ve sıra
+kararları birbirine bağlıdır ve R4'te GA açgözlü sezgiselden \%20 iyidir. Atölye açısından pratik sonuç şudur: tek renkli,
+tek yazıcılı günlük işte sezgisel yeterlidir; çok renkli ve çok yazıcılı kuyrukta arama değer katar.
+
 Sınırlılıklar: (i) Parametre ayarında dört yöntem ailesinin hepsinde seçilen değerler ızgaranın kenarındadır; daha iyi değer ızgara dışında
 olabilir. (ii) Plaka süresi toplama varsayımına dayanır; parçalar arası hareket ve aynı katta birlikte basmanın kazancı
 yok sayılır (doğrulama hatası \%3,3). (iii) Renk değişimi modeli, çok renkli parçanın bütün renklerinin bütün
 katlarında kullanıldığını varsayan bir üst sınırdır. (iv) Renk kimlikleri ve R1--R3, R5'te sipariş yapısı sentetiktir;
 5--6 renkli 16 parça 4 renge indirilmiştir. Hazır zamanları da sentetiktir. (v) Kule konumu ölçüm için sabitlenmiştir;
 gerçek baskıda kullanıcı kuleyi taşıyabilir. (vi) Gerçek kümelerdeki modeller lisansları gereği paylaşılmamış, yalnız
-anonim ayak izleri, ölçülmüş süreler ve renk sayıları depoya konmuştur.
+anonim ayak izleri, ölçülmüş süreler ve renk sayıları depoya konmuştur. (vii) Yerleştirme iki boyutludur: parçalar üst
+üste konmaz, yükseklik yalnız kısıttır; çokgen seviyesi 1~mm'lik raster çözünürlüğüyle sınırlıdır.
 
 % ------------------------------------------------------------------
 \section{Sonuç}
 
 Plaka yerleştirmede sezgiselle tohumlanmış GA, SA ve tepe tırmanma ile birlikte en iyi grubu oluşturmuş; BRKGA
-tohumsuz GA'yı geçmiş ama bu gruba girmemiştir. Çok
+ortalama sırada tohumsuz GA'nın önünde yer almış ama GA-T'ye karşı dokuz örnekte geride kalmıştır. Büyükten küçüğe dizme
+sezgiseli gerçek setlerin çoğunda plaka sayısı bakımından zaten yeterlidir. Çok
 yazıcılı atamada aynı rengi siparişten bağımsız toplamak, atölyenin bugünkü yöntemine göre makespan'i
 uzatmadan önemli kazanç sağlar; sipariş bekleme cezası küçük bir bedelle uzun bekleyen siparişleri azaltır. Gelecek
 çalışma olarak yazıcı başına çok renk izni kararı, gerçek renk ve tarih bilgisi taşıyan sipariş kayıtları ve yüz
 seçimiyle (baskı yönü) üçüncü seviye yerleştirme önerilmektedir. Kod, yapılandırmalar ve sonuçlar tek komutla yeniden
 üretilebilir biçimde depodadır.
+
+\section*{Ek: E1 Ayrıntılı Sonuçları}
+
+Tablo~\ref{tab:e1ayrinti}, E1'deki 1800 koşunun dağılım özetini verir. Her deneyin bütün testleri ve grafikleri depoda
+\texttt{results/} altındadır.
+
+\tablo{e1_ayrinti}
 
 \bibliographystyle{IEEEtran}
 \bibliography{kaynaklar}

@@ -20,7 +20,7 @@ from .stats import (a12, a12_magnitude, describe, friedman, holm, posthoc_vs_con
 
 # Renk varlığı izler, sırayı değil: her algoritmanın rengi bütün grafiklerde sabittir (doğrulanmış kategorik palet).
 SABIT_RENK = {"GA": "#257de0", "RS": "#f47230", "HC": "#00b894", "SA": "#f2a600", "GA-T": "#6a4ce2",
-              "GA-k2": "#008a17", "GA-k4": "#ec4647", "GA-k8": "#ee7fac"}
+              "BRKGA": "#ee7fac", "GA-k2": "#008a17", "GA-k4": "#ec4647", "GA-k8": "#ee7fac"}
 YEDEK = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 METIN, METIN2, IZGARA = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 

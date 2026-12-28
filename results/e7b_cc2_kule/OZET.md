@@ -37,7 +37,7 @@ p_holm: aynı örnekteki bütün ikili karşılaştırmalar üzerinden Holm düz
 | S-R-n050-buyuk | GA | SA | 38 | 1.218e-05 | 0.1367 | büyük | 1.218e-05 | SA daha iyi |
 | S-R-n100-buyuk | GA | SA | 2 | 5.588e-09 | 0.03556 | büyük | 5.588e-09 | SA daha iyi |
 | S-R-n200-buyuk | GA | SA | 21 | 8.326e-07 | 0.08556 | büyük | 8.326e-07 | SA daha iyi |
-| S-R-n025-karisik | GA | SA | nan | 1 | 0.4744 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | GA | SA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
 | S-R-n050-karisik | GA | SA | 158 | 0.1294 | 0.4156 | küçük | 0.1294 | fark yok (p_holm>=0.05) |
 | S-R-n100-karisik | GA | SA | 196 | 0.4645 | 0.46 | ihmal edilebilir | 0.4645 | fark yok (p_holm>=0.05) |
 | S-R-n200-karisik | GA | SA | 39 | 1.397e-05 | 0.1456 | büyük | 1.397e-05 | SA daha iyi |

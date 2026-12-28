@@ -161,21 +161,21 @@ p_holm: aynı örnekteki bütün ikili karşılaştırmalar üzerinden Holm düz
 | S-R-n200-buyuk | GA | GA-T | 1 | 3.725e-09 | 0.01333 | büyük | 3.725e-08 | GA-T daha iyi |
 | S-R-n200-buyuk | GA | BRKGA | 145 | 0.07324 | 0.6278 | küçük | 0.1465 | fark yok (p_holm>=0.05) |
 | S-R-n200-buyuk | GA-T | BRKGA | 7 | 3.539e-08 | 0.9456 | büyük | 3.185e-07 | GA-T daha iyi |
-| S-R-n025-karisik | RS | HC | nan | 1 | 0.03 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | RS | SA | nan | 1 | 0.3928 | küçük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | RS | GA | nan | 1 | 0.1367 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | RS | GA-T | nan | 1 | 0.19 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | RS | BRKGA | nan | 1 | 0.04333 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | HC | SA | nan | 1 | 0.9339 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | HC | GA | nan | 1 | 0.6333 | küçük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | HC | GA-T | nan | 1 | 0.7 | orta | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | HC | BRKGA | nan | 1 | 0.5167 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | SA | GA | nan | 1 | 0.195 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | SA | GA-T | nan | 1 | 0.2594 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | SA | BRKGA | nan | 1 | 0.08222 | büyük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | GA | GA-T | nan | 1 | 0.5667 | küçük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | GA | BRKGA | nan | 1 | 0.3833 | küçük | 1 | fark yok (p_holm>=0.05) |
-| S-R-n025-karisik | GA-T | BRKGA | nan | 1 | 0.3167 | orta | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | RS | HC | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | RS | SA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | RS | GA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | RS | GA-T | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | RS | BRKGA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | HC | SA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | HC | GA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | HC | GA-T | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | HC | BRKGA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | SA | GA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | SA | GA-T | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | SA | BRKGA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | GA | GA-T | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | GA | BRKGA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
+| S-R-n025-karisik | GA-T | BRKGA | nan | 1 | 0.5 | ihmal edilebilir | 1 | fark yok (p_holm>=0.05) |
 | S-R-n050-karisik | RS | HC | 0 | 1.863e-09 | 0 | büyük | 2.794e-08 | HC daha iyi |
 | S-R-n050-karisik | RS | SA | 0 | 1.863e-09 | 0 | büyük | 2.794e-08 | SA daha iyi |
 | S-R-n050-karisik | RS | GA | 0 | 1.863e-09 | 0.006667 | büyük | 2.794e-08 | GA daha iyi |
@@ -232,20 +232,20 @@ p_holm: aynı örnekteki bütün ikili karşılaştırmalar üzerinden Holm düz
 | S-R-n050-buyuk | 112 | 1.519e-22 | 30 | 6 | 1.533 | 2.167 | 4.2 | 2.967 | 4.133 |
 | S-R-n100-buyuk | 105.9 | 3.003e-21 | 30 | 6 | 1.833 | 2.133 | 4.267 | 2.733 | 4.033 |
 | S-R-n200-buyuk | 112.9 | 1.02e-22 | 30 | 6 | 2.233 | 2.833 | 4.1 | 1.533 | 4.3 |
-| S-R-n025-karisik | nan | 1 | 30 | 5.133 | 2.25 | 4.8 | 3.05 | 3.417 | 2.35 |
+| S-R-n025-karisik | nan | 1 | 30 | 3.5 | 3.5 | 3.5 | 3.5 | 3.5 | 3.5 |
 | S-R-n050-karisik | 114.3 | 5.133e-23 | 30 | 6 | 3.6 | 2.667 | 4.533 | 1.267 | 2.933 |
 | S-R-n100-karisik | 129.3 | 3.296e-26 | 30 | 6 | 4.4 | 3.133 | 4.1 | 1 | 2.367 |
 | S-R-n200-karisik | 131.2 | 1.312e-26 | 30 | 5.967 | 4.3 | 3.2 | 4.3 | 1 | 2.233 |
 
 ## Örnekler üzerinden Friedman + Holm (bloklar = örnekler, değer = ortalama f)
 
-χ² = 32.970, p = 3.82e-06, 10 örnek; kontrol = en iyi ortalama sıra (GA-T).
+χ² = 30.016, p = 1.46e-05, 10 örnek; kontrol = en iyi ortalama sıra (GA-T).
 
 | algo | ortalama_sira | z | p | p_holm | sonuc |
 |---|---|---|---|---|---|
-| GA-T | 1.8 | nan | nan | nan | kontrol |
-| SA | 2.4 | 0.7171 | 0.4733 | 0.4733 | fark yok (p_holm>=0.05) |
-| HC | 3.1 | 1.554 | 0.1202 | 0.2405 | fark yok (p_holm>=0.05) |
-| BRKGA | 3.6 | 2.151 | 0.03144 | 0.09433 | fark yok (p_holm>=0.05) |
-| GA | 4.1 | 2.749 | 0.005977 | 0.02391 | kontrolden kötü |
-| RS | 6 | 5.02 | 5.168e-07 | 2.584e-06 | kontrolden kötü |
+| GA-T | 1.85 | nan | nan | nan | kontrol |
+| SA | 2.45 | 0.7171 | 0.4733 | 0.4733 | fark yok (p_holm>=0.05) |
+| HC | 3.15 | 1.554 | 0.1202 | 0.2405 | fark yok (p_holm>=0.05) |
+| BRKGA | 3.65 | 2.151 | 0.03144 | 0.09433 | fark yok (p_holm>=0.05) |
+| GA | 4.15 | 2.749 | 0.005977 | 0.02391 | kontrolden kötü |
+| RS | 5.75 | 4.661 | 3.141e-06 | 1.57e-05 | kontrolden kötü |

@@ -1,4 +1,4 @@
-"""Makale tabloları ve şekilleri: results/ altındaki özetlerden report/tablolar/*.tex ve report/sekiller/*.pdf üretir.
+"""Makale tabloları: results/ altındaki özetlerden report/tablolar/*.tex üretir (şekiller: tools.rapor_sekilleri).
 
 Kullanım:  python -m tools.rapor_tablolari
 Elle sayı kopyalanmaz; deney yeniden koşulursa bu betik yeniden çalıştırılır. Ondalık ayırıcı virgül (Türkçe).
@@ -6,7 +6,6 @@ Elle sayı kopyalanmaz; deney yeniden koşulursa bu betik yeniden çalıştırı
 from __future__ import annotations
 
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -15,7 +14,6 @@ import pandas as pd
 KOK = Path(__file__).resolve().parents[1]
 R = KOK / "results"
 TAB = KOK / "report" / "tablolar"
-SEK = KOK / "report" / "sekiller"
 
 ORNEK_AD = {"S-R-n025-buyuk": "n25-büyük", "S-R-n025-karisik": "n25-karışık", "S-R-n050-buyuk": "n50-büyük",
             "S-R-n050-karisik": "n50-karışık", "S-R-n100-buyuk": "n100-büyük", "S-R-n100-karisik": "n100-karışık",
@@ -63,13 +61,135 @@ def e1() -> None:
     satir.append("\\midrule")
     satir.append("Ort. sıra & & & " + " & ".join(say(sr.loc[a, "ortalama_sira"], 2) for a in alg) + " \\\\")
     satir.append("$p_{\\text{Holm}}$ & & & " + " & ".join(
-        "kontrol" if pd.isna(sr.loc[a, "p_holm"]) else say(sr.loc[a, "p_holm"], 3) for a in alg) + " \\\\")
+        "kontrol" if pd.isna(sr.loc[a, "p_holm"]) else "$<0{,}001$" if sr.loc[a, "p_holm"] < 0.001
+        else say(sr.loc[a, "p_holm"], 3) for a in alg) + " \\\\")
     tablo("e1", "E1: sentetik örneklerde ortalama amaç değeri $f$ (30 koşu, 20\\,000 FE, CC2). "
           "LB alt sınır, Sz.\\ alan-azalan BLF sezgiselinin plaka sayısı. Kalın: örnekteki en iyi ortalama.",
           "tab:e1", "lrr rrrrrr", satir,
           "Örnek & LB & Sz. & RS & HC & SA & GA & GA-T & BRKGA", yildiz=True,
           dipnot="Alt satırlar: örnekler üzerinden Friedman ortalama sırası ve kontrole (GA-T) karşı Holm düzeltmeli "
                  "$p$. n25-karışık örneğinde bütün yöntemler aynı çözümü bulur.")
+
+
+def deneyler() -> None:
+    """Deney özeti; koşu sayıları runs.csv'lerden sayılır."""
+    liste = [("Ayar", "Parametre seçimi", ["ayar"]), ("E1", "Hangi algoritma daha iyi?", ["e1"]),
+             ("E4", "Seçim baskısı ve çeşitlilik", ["e4_secim_baskisi"]), ("Bütçe", "100\\,000 FE eğilimi", ["uzun_n200"]),
+             ("E7", "Yazıcı ve renk kulesi etkisi", ["e7a_u1", "e7a_kobra_x", "e7b_cc2_kule", "e7b_kobra_x_kule",
+                                                     "e7b_u1_kule"]),
+             ("E9", "Gerçek setler, gerçek ayak izi", ["e9_rect", "e9_poly"]),
+             ("E8", "Renge göre gruplama, çok yazıcı", ["e8_rect_v2", "e8_poly_v2"]),
+             ("E8-D", "E8 duyarlılığı", ["e8_duyarlilik", "e8_palet", "e8_gat"]),
+             ("E8b", "Sipariş bekleme ve duyarlılığı", ["e8b_rect", "e8b_duyarlilik"])]
+    satir, top = [], 0
+    for ad, soru, kl in liste:
+        d = [pd.read_csv(R / k / "runs.csv") for k in kl]
+        n = sum(len(x) for x in d); top += n
+        inst = len({i for x in d for i in x.instance})
+        satir.append(f"{ad} & {soru} & {inst} & {d[0].seed.nunique()} & {n} \\\\")
+    satir += ["\\midrule", f"Toplam & & & & {top} \\\\"]
+    tablo("deneyler", "Deneylerin özeti.", "tab:deneyler", "ll rrr", satir, "Deney & Soru & Örnek & Tohum & Koşu")
+
+
+def e1_ayrinti() -> None:
+    """Ek tablo: örnek × algoritma, ortalama ± std, medyan, en iyi, en kötü, plaka sayısı."""
+    o = pd.read_csv(R / "e1/tables/ozet.csv")
+    satir = []
+    for no, inst in enumerate(ORNEK_AD):
+        d = o[o.instance == inst].set_index("algo")
+        alg = ["RS", "HC", "SA", "GA", "GA-T", "BRKGA"]
+        if d.loc[alg, "f_worst"].max() - d.loc[alg, "f_best"].min() < 1e-9:
+            gruplar = [("hepsi", alg[0])]                       # bütün koşular aynı değer: tek satır
+        else:
+            gruplar = [(a, a) for a in alg]
+        if no:
+            satir.append("\\addlinespace[2pt]")
+        for k, (ad, a) in enumerate(gruplar):
+            r = d.loc[a]
+            std = 0.0 if ad == "hepsi" else r.f_std
+            satir.append(f"{ORNEK_AD[inst] if k == 0 else ''} & {ad} & {say(r.f_mean, 3)} $\\pm$ {say(std, 3)} & "
+                         f"{say(r.f_median, 3)} & {say(r.f_best, 3)} & {say(r.f_worst, 3)} & {say(r.N_mean, 2)} & "
+                         f"{int(r.N_best)}--{int(r.N_worst)} & {say(r.sure_s_mean, 0)} \\\\")
+    tablo("e1_ayrinti", "E1 ayrıntısı: 30 koşunun son $f$ değerleri, plaka sayısı $N$ ve koşu başına ortalama süre.",
+          "tab:e1ayrinti", "ll rrrr rrr", satir,
+          "Örnek & Yöntem & ortalama $\\pm$ std & medyan & en iyi & en kötü & ort.\\ $N$ & $N$ aralığı & süre (s)",
+          yildiz=True, dipnot="Süreler 15 koşu aynı anda çalışırken ölçülmüştür; yöntemler arasında yalnız kabaca "
+                              "karşılaştırılabilir.")
+
+
+def e1_testler() -> None:
+    """GA-T'nin (kontrol) her rakibe karşı eşli testi: A12 ve anlamlılık yönü."""
+    t = pd.read_csv(R / "e1/tables/testler.csv")
+    rakip = ["RS", "HC", "SA", "GA", "BRKGA"]
+    satir, sayac = [], {a: [0, 0, 0] for a in rakip}
+    for inst, ad in ORNEK_AD.items():
+        d = t[t.instance == inst]
+        hucre = []
+        for a in rakip:
+            x = d[((d.A == a) & (d.B == "GA-T")) | ((d.A == "GA-T") & (d.B == a))].iloc[0]
+            e = x["A12(A<B)"] if x.A == "GA-T" else 1 - x["A12(A<B)"]          # P(GA-T < rakip)
+            if x.p_holm >= 0.05:
+                isaret, j = "=", 1
+            elif e > 0.5:
+                isaret, j = "+", 0
+            else:
+                isaret, j = "-", 2
+            sayac[a][j] += 1
+            p = "<0{,}001" if x.p_holm < 0.001 else say(x.p_holm, 3)
+            hucre.append(f"{say(e, 2)} & ${p}$ & ${isaret}$")
+        satir.append(f"{ad} & " + " & ".join(hucre) + " \\\\")
+    satir.append("\\midrule")
+    satir.append("$+$/$=$/$-$ & " + " & ".join("\\multicolumn{3}{c}{" + "/".join(map(str, sayac[a])) + "}" for a in rakip)
+                 + " \\\\")
+    ust = "& " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{a}}}" for a in rakip) + " \\\\\n"
+    ust += "".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(rakip))) + "\n"
+    tablo("e1_testler", "E1: GA-T'nin rakiplere karşı örnek başına eşli Wilcoxon testi (30 ortak tohum).",
+          "tab:e1testler", "l " + " ".join(["rrc"] * len(rakip)), satir,
+          ust + "Örnek & " + " & ".join(["$A_{12}$ & $p_{\\text{Holm}}$ & "] * len(rakip)), yildiz=True,
+          dipnot="$A_{12}=P(f_{\\text{GA-T}}<f_{\\text{rakip}})$; 0,5'in üstü GA-T lehinedir. $+$: GA-T anlamlı olarak "
+                 "iyi, $-$: anlamlı olarak kötü, $=$: fark yok ($p_{\\text{Holm}}\\geq 0{,}05$; örnek içinde 15 çift "
+                 "üzerinden Holm).")
+
+
+def e4() -> None:
+    o = pd.read_csv(R / "e4_secim_baskisi/tables/ozet.csv")
+    fr = pd.read_csv(R / "e4_secim_baskisi/tables/friedman_ornek.csv").set_index("instance")
+    dv = pd.read_csv(R / "e4_secim_baskisi/diversity.csv.gz")
+    satir = []
+    for inst in dict.fromkeys(o.instance):
+        for k in (2, 4, 8):
+            r = o[(o.instance == inst) & (o.algo == f"GA-k{k}")].iloc[0]
+            d = dv[(dv.instance == inst) & (dv.label == f"GA-k{k}")]
+            son = d[d.fes == d.fes.max()]
+            m = f"{say(r.f_mean, 3)} $\\pm$ {say(r.f_std, 3)}"
+            satir.append(f"{ORNEK_AD[inst] if k == 2 else ''} & {k} & " + (f"\\textbf{{{m}}}" if k == 8 else m)
+                         + f" & {say(r.N_mean, 2)} & {say(fr.loc[inst, f'sira_GA-k{k}'], 2)} & "
+                         f"{say(son.div_perm.mean(), 2)} & {say(son.fen_benzersiz.mean(), 2)} \\\\")
+        satir.append("\\addlinespace[2pt]")
+    tablo("e4", "E4: turnuva büyüklüğü $k$'nin etkisi (30 koşu). Son iki sütun bütçe sonundaki çeşitliliktir.",
+          "tab:e4", "lr r r r rr", satir[:-1],
+          "Örnek & $k$ & $f$ & $N$ & sıra & genotip & fenotip",
+          dipnot="Sıra: tohumlar üzerinden Friedman ortalama sırası (her örnekte $p<10^{-8}$). Genotip: permütasyonların "
+                 "ortalama ikili Hamming uzaklığı; fenotip: popülasyondaki farklı yerleşim oranı.")
+    if (fr.p >= 1e-8).any():
+        raise RuntimeError("e4 dipnotundaki p sınırı artık doğru değil")
+
+
+def butce() -> None:
+    """Bütçe eğilimi: aynı 5 tohumda 20 000 ve 100 000 FE."""
+    u, k = pd.read_csv(R / "uzun_n200/runs.csv"), pd.read_csv(R / "e1/runs.csv")
+    satir = []
+    for inst in ["S-R-n200-kucuk", "S-R-n200-buyuk", "S-R-n200-karisik"]:
+        for a in ("GA", "SA"):
+            x = u[(u.instance == inst) & (u.label == a)]
+            y = k[(k.instance == inst) & (k.label == a) & k.seed.isin(x.seed)]
+            if len(x) != len(y):
+                raise RuntimeError(f"tohumlar eşleşmiyor: {inst} {a}")
+            satir.append(f"{ORNEK_AD[inst] if a == 'GA' else ''} & {a} & {say(y.best_f.mean(), 3)} & {say(y.n_plates.mean(), 1)} & "
+                         f"{say(x.best_f.mean(), 3)} & {say(x.n_plates.mean(), 1)} \\\\")
+    tablo("butce", f"Bütçenin etkisi: aynı {x.seed.nunique()} tohumda 20\\,000 ve 100\\,000 FE.", "tab:butce", "ll rr rr", satir,
+          "& & \\multicolumn{2}{c}{20\\,000 FE} & \\multicolumn{2}{c}{100\\,000 FE} \\\\\n"
+          "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\nÖrnek & & $f$ & $N$ & $f$ & $N$")
 
 
 def e7() -> None:
@@ -88,16 +208,27 @@ def e7() -> None:
 
 
 def e9() -> None:
-    d = pd.read_csv(R / "e9_karsilastirma/plaka_sayisi.csv")
+    """Gerçek setler: LB, sezgisel, GA ve SA plaka sayısı ve ortalama doluluk; iki seviye."""
+    o = {sv: pd.read_csv(R / f"e9_{sv}/tables/ozet.csv").set_index(["instance", "algo"]) for sv in ("rect", "poly")}
+    ham = {sv: pd.read_csv(R / f"e9_{sv}/runs.csv") for sv in ("rect", "poly")}
     satir = []
     for inst, ad in GERCEK_AD.items():
-        x = d[d.instance == inst].set_index(["seviye", "label"])["mean"]
-        satir.append(f"{ad} & {say(x[('dikdortgen', 'GA')], 1)} & {say(x[('dikdortgen', 'SA')], 1)} & "
-                     f"{say(x[('cokgen', 'GA')], 1)} & {say(x[('cokgen', 'SA')], 1)} \\\\")
-    tablo("e9", "E9: gerçek setlerde ortalama plaka sayısı, sınırlayıcı dikdörtgen (seviye 1) ve gerçek ayak izi "
-          "(seviye 2); CC2, 30 koşu.", "tab:e9", "l rr rr", satir,
-          "& \\multicolumn{2}{c}{Dikdörtgen} & \\multicolumn{2}{c}{Çokgen} \\\\\n"
-          "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\nÖrnek & GA & SA & GA & SA")
+        h = []
+        for sv in ("rect", "poly"):
+            r = ham[sv][(ham[sv].instance == inst)]
+            g, s_ = o[sv].loc[(inst, "GA")], o[sv].loc[(inst, "SA")]
+            x = r[r.label == "GA"]
+            dol = 100 * (1 - x.empty_area_mm2 / (x.n_plates * x.capacity_mm2)).mean()
+            h.append(f"{int(g.LB)} & {int(g.sezgisel_N)} & {say(g.N_mean, 0)} & {say(s_.N_mean, 0)} & {say(dol, 0)}")
+            if g.N_best != g.N_worst or s_.N_best != s_.N_worst:
+                raise RuntimeError(f"{inst} {sv}: plaka sayısı koşular arasında değişiyor, tabloyu ondalıklı yaz")
+        satir.append(f"{ad} & {int(ham['rect'][ham['rect'].instance == inst].n.iloc[0])} & " + " & ".join(h) + " \\\\")
+    tablo("e9", "E9: gerçek ürün setlerinde plaka sayısı (CC2). LB alt sınır, Sz.\\ büyükten küçüğe yerleştirme "
+          "sezgiseli, \\%: GA çözümünde ortalama plaka doluluğu.", "tab:e9", "lr rrrrr rrrrr", satir,
+          "& & \\multicolumn{5}{c}{Dikdörtgen (seviye 1)} & \\multicolumn{5}{c}{Gerçek ayak izi (seviye 2)} \\\\\n"
+          "\\cmidrule(lr){3-7}\\cmidrule(lr){8-12}\nÖrnek & $n$ & LB & Sz. & GA & SA & \\% & LB & Sz. & GA & SA & \\%",
+          yildiz=True, dipnot="GA ve SA'da 30 koşunun hepsi aynı plaka sayısını verir. Doluluk iki seviyede de gerçek ayak "
+                              "izi alanıyla hesaplanır; bu yüzden plaka sayısı aynıysa doluluk da aynıdır.")
 
 
 def e8() -> None:
@@ -175,22 +306,10 @@ def duyarlilik() -> None:
           dipnot="$^{\\dagger}$ Holm düzeltmeli eşli Wilcoxon ile anlamlı değil ($p \\geq 0{,}05$).")
 
 
-def sekiller() -> None:
-    for kaynak, hedef in [("e1/figures/yakinsama_S-R-n200-buyuk.pdf", "e1_yakinsama_n200.pdf"),
-                          ("e1/figures/cesitlilik_S-R-n200-buyuk.pdf", "e1_cesitlilik_n200.pdf"),
-                          ("e8_rect_v2/figures/yakinsama_R4-karisik-siparis.pdf", "e8_yakinsama_R4.pdf"),
-                          ("e8b_rect/figures/kutu_R4-karisik-siparis.pdf", "e8b_kutu_R4.pdf")]:
-        k = R / kaynak
-        if k.exists():
-            shutil.copy(k, SEK / hedef)
-        else:
-            print("şekil yok:", kaynak)
-
-
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    TAB.mkdir(parents=True, exist_ok=True); SEK.mkdir(parents=True, exist_ok=True)
-    for f in (e1, e7, e9, e8, dogrulama, e8b, duyarlilik, sekiller):
+    TAB.mkdir(parents=True, exist_ok=True)
+    for f in (deneyler, e1, e1_ayrinti, e1_testler, e4, butce, e7, e9, e8, dogrulama, e8b, duyarlilik):
         f()
     print("tablolar:", sorted(p.name for p in TAB.glob("*.tex")))
 

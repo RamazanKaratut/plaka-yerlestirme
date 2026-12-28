@@ -1,13 +1,13 @@
 # Rapor
 
-Türkçe, IEEE konferans biçimi (`IEEEtran`). Bu bilgisayarda LaTeX yok; Overleaf'te derlenir.
+Türkçe, IEEE konferans biçimi (`IEEEtran`), 10 sayfa: [makale.pdf](makale.pdf).
 
-1. `python -m tools.rapor_tablolari` → `tablolar/*.tex` ve `sekiller/*.pdf` `results/` altından üretilir
+1. `python -m tools.rapor_tablolari` → `tablolar/*.tex`; `python -m tools.rapor_sekilleri` → `sekiller/*.pdf`
    (elle sayı kopyalanmaz; deney değişirse yeniden çalıştırın).
-2. Overleaf: bu klasörü (`makale.tex`, `kaynaklar.bib`, `tablolar/`, `sekiller/`) zip olarak yükleyin, derleyici
-   pdfLaTeX, ana dosya `makale.tex`.
+2. Derleme: `pdflatex makale && bibtex makale && pdflatex makale && pdflatex makale` (MiKTeX/TeX Live) ya da bu klasörü
+   Overleaf'e zip olarak yükleyin (pdfLaTeX, ana dosya `makale.tex`).
 
-Metin kaynağı `docs/KARARLAR.md`. Kaynakça künyeleri teslimden önce DOI'lerinden bir kez kontrol edilmeli.
+Metin kaynağı `docs/KARARLAR.md`. Kaynakça künyeleri 2026-12-28'de Crossref/yayıncı kayıtlarından kontrol edildi.
 
 ## E8 rapor notu (2026-12-09)
 

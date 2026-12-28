@@ -1,7 +1,7 @@
 import numpy as np
 
 from experiments.run import convergence_grid
-from experiments.stats import a12, a12_magnitude, describe, wilcoxon
+from experiments.stats import a12, a12_magnitude, describe, friedman, ranks_min, wilcoxon
 
 
 def test_a12_extremes_and_symmetry():
@@ -35,3 +35,14 @@ def test_describe():
 def test_convergence_grid_is_best_so_far_step():
     g, b = convergence_grid([(1, 5.0), (10, 4.0), (50, 3.5)], 100, 100)
     assert b[g == 1][0] == 5.0 and b[g == 9][0] == 5.0 and b[g == 10][0] == 4.0 and b[g == 100][0] == 3.5
+
+
+def test_kayan_nokta_gurultusu_esitliktir():
+    """Aynı çözümün f'si toplama sırasına göre 1e-16 oynayabilir; testler ve sıralar bunu fark saymamalı."""
+    a = np.full(30, 1.394552146857977)
+    b = np.where(np.arange(30) % 2, 1.394552146857977, 1.3945521468579773)
+    assert a12(a, b) == 0.5 and a12(b, a) == 0.5
+    assert wilcoxon(a, b)[1] == 1.0
+    M = np.column_stack([a, b, b[::-1]])
+    assert np.allclose(ranks_min(M), 2.0)
+    assert friedman(M)[1] == 1.0

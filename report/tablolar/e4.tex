@@ -1,0 +1,29 @@
+% Otomatik: python -m tools.rapor_tablolari — elle düzenlemeyin
+\begin{table}[!t]
+\centering
+\caption{E4: turnuva büyüklüğü $k$'nin etkisi (30 koşu). Son iki sütun bütçe sonundaki çeşitliliktir.}
+\label{tab:e4}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lr r r r rr}
+\toprule
+Örnek & $k$ & $f$ & $N$ & sıra & genotip & fenotip \\
+\midrule
+n50-büyük & 2 & 7{,}394 $\pm$ 0{,}004 & 7{,}00 & 2{,}87 & 0{,}97 & 0{,}99 \\
+ & 4 & 7{,}384 $\pm$ 0{,}008 & 7{,}00 & 2{,}10 & 0{,}89 & 0{,}99 \\
+ & 8 & \textbf{7{,}366 $\pm$ 0{,}009} & 7{,}00 & 1{,}03 & 0{,}30 & 0{,}96 \\
+\addlinespace[2pt]
+n100-büyük & 2 & 13{,}421 $\pm$ 0{,}268 & 13{,}07 & 2{,}90 & 0{,}98 & 0{,}99 \\
+ & 4 & 13{,}344 $\pm$ 0{,}003 & 13{,}00 & 2{,}00 & 0{,}88 & 0{,}99 \\
+ & 8 & \textbf{13{,}332 $\pm$ 0{,}008} & 13{,}00 & 1{,}10 & 0{,}21 & 0{,}96 \\
+\addlinespace[2pt]
+n100-karışık & 2 & 6{,}327 $\pm$ 0{,}002 & 6{,}00 & 2{,}93 & 0{,}98 & 0{,}99 \\
+ & 4 & 6{,}318 $\pm$ 0{,}005 & 6{,}00 & 1{,}77 & 0{,}74 & 0{,}99 \\
+ & 8 & \textbf{6{,}314 $\pm$ 0{,}004} & 6{,}00 & 1{,}30 & 0{,}24 & 0{,}97 \\
+\addlinespace[2pt]
+n200-karışık & 2 & 11{,}045 $\pm$ 0{,}483 & 10{,}73 & 2{,}97 & 0{,}98 & 0{,}99 \\
+ & 4 & 10{,}257 $\pm$ 0{,}001 & 10{,}00 & 1{,}83 & 0{,}80 & 0{,}99 \\
+ & 8 & \textbf{10{,}256 $\pm$ 0{,}001} & 10{,}00 & 1{,}20 & 0{,}20 & 0{,}97 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Sıra: tohumlar üzerinden Friedman ortalama sırası (her örnekte $p<10^{-8}$). Genotip: permütasyonların ortalama ikili Hamming uzaklığı; fenotip: popülasyondaki farklı yerleşim oranı.
+\end{table}

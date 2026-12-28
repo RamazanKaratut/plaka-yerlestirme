@@ -562,3 +562,18 @@ perm sırası. Her yaş ölçeğinde bugünkü E8 (w_B 0, takma sırası) aynı 
 - E1 (10 sentetik örnek): örnekler üzerinden ortalama sıra 3,6 (GA-T 1,8 / SA 2,4 / HC 3,1 / GA 4,1 / RS 6). Kontrol GA-T'den ayrışmaz (p_holm 0,094). Eşli testte tohumsuz GA'dan 4 örnekte iyi, 2'de kötü; GA-T'ye karşı 9 örnekte kötü.
 - E8 (R1–R5): ortalama sıra SA 1,8 / GA 2,0 / BRKGA 2,2, anlamlı fark yok. R1 ve R4'te en iyi ortalama (R4: GA'dan %2,3, SA'dan %5 iyi), R2'de ikisinden kötü.
 - Sonuç: rastgele anahtar kodlaması sezgisel tohumun yerini tutmuyor; "algoritma ikinci planda" bulgusu güçlü rakiple de korunuyor. Makaleye eklendi.
+
+## 2026-12-28 — Rapor genişletildi (6 → 10 sayfa) ve eşitlik düzeltmesi
+
+- **Eşitlik hatası:** S-R-n025-karisik'te bütün yöntemler aynı çözümü bulur, ama f toplama sırasına göre 1e-16 oynadığı
+  için A12 ve ortalama sıralar bunu fark sayıyordu. `experiments/stats.py` değerleri artık 9 ondalığa yuvarlıyor (test
+  eklendi). Bütün deneyler yeniden denetlendi: hiçbir testin sonucu ve ayar seçimi değişmedi; yalnız E1 ortalama sıraları
+  kaydı (GA-T 1,80 → 1,85, SA 2,40 → 2,45, HC 3,10 → 3,15, BRKGA 3,60 → 3,65, GA 4,10 → 4,15, RS 6,00 → 5,75).
+- **Makalede düzeltilen ifadeler:** Şekil 1 ortalama çiziyordu, altyazı "medyan" diyordu. "Popülasyon ~2000 FE'de
+  yakınsıyor" yanlıştı: ortalama Hamming 2000 FE'de ~0,5, 5000 FE'de ~0,3, sonra 0,2–0,3. Renge göre gruplamada makespan
+  R5'te de iyileşiyor (107 → 77 saat).
+- **Eklenenler:** sözde kod, deney özeti, GA-T'nin örnek başına testleri, E4 tablosu ve çeşitlilik şekli, bütçe tablosu,
+  gerçek setlerde alt sınır / sezgisel / doluluk, R3 yerleşimi, R4 zaman çizelgesi, E1 ayrıntı eki.
+- **Dürüst sonuç:** gerçek setlerin dikdörtgen seviyesinde GA/SA, büyükten küçüğe dizme sezgiselinin plaka sayısını
+  azaltmıyor (R2, R4, R5'te sezgisel zaten alt sınırda). Kazanç R3'ün gerçek ayak izinde (kutusunun %55'i dolu; öteki
+  setlerde %68–80) ve Problem 2'de.

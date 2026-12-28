@@ -1,0 +1,21 @@
+% Otomatik: python -m tools.rapor_tablolari — elle düzenlemeyin
+\begin{table}[!t]
+\centering
+\caption{Bütçenin etkisi: aynı 5 tohumda 20\,000 ve 100\,000 FE.}
+\label{tab:butce}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll rr rr}
+\toprule
+& & \multicolumn{2}{c}{20\,000 FE} & \multicolumn{2}{c}{100\,000 FE} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Örnek & & $f$ & $N$ & $f$ & $N$ \\
+\midrule
+n200-küçük & GA & 5{,}512 & 5{,}0 & 5{,}057 & 4{,}6 \\
+ & SA & 5{,}513 & 5{,}0 & 4{,}604 & 4{,}2 \\
+n200-büyük & GA & 25{,}314 & 25{,}0 & 25{,}300 & 25{,}0 \\
+ & SA & 25{,}304 & 25{,}0 & 24{,}257 & 24{,}0 \\
+n200-karışık & GA & 10{,}255 & 10{,}0 & 10{,}253 & 10{,}0 \\
+ & SA & 10{,}253 & 10{,}0 & 10{,}250 & 10{,}0 \\
+\bottomrule
+\end{tabular}
+\end{table}

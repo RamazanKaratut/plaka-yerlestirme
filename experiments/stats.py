@@ -13,6 +13,15 @@ import numpy as np
 from scipy import stats as sps
 
 
+ONDALIK = 9
+
+
+def _yuvarla(x) -> np.ndarray:
+    """Kayan nokta gürültüsünü eşitlik sayar. Aynı yerleşimin f'si toplama sırasına göre 1e-16 oynar; yuvarlanmazsa
+    A12 ve sıralar eşit koşulları farklı görür (S-R-n025-karisik'te görüldü, 2026-12-28)."""
+    return np.round(np.asarray(x, float), ONDALIK)
+
+
 def describe(x) -> dict:
     x = np.asarray(x, float)
     return {"n": int(x.size), "mean": float(x.mean()), "std": float(x.std(ddof=1)) if x.size > 1 else 0.0,
@@ -21,7 +30,7 @@ def describe(x) -> dict:
 
 def wilcoxon(a, b) -> tuple[float, float]:
     """Eşleşmiş iki örnek (aynı tohum sırasıyla). Bütün farklar sıfırsa (istatistik tanımsız) p = 1."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
+    a, b = _yuvarla(a), _yuvarla(b)
     if a.shape != b.shape:
         raise ValueError("eşleşmiş örnekler aynı uzunlukta olmalı")
     if np.allclose(a - b, 0.0, atol=1e-12, rtol=0.0):
@@ -31,7 +40,7 @@ def wilcoxon(a, b) -> tuple[float, float]:
 
 
 def a12(a, b) -> float:
-    a, b = np.asarray(a, float), np.asarray(b, float)
+    a, b = _yuvarla(a), _yuvarla(b)
     kucuk = (a[:, None] < b[None, :]).sum()
     esit = (a[:, None] == b[None, :]).sum()
     return float((kucuk + 0.5 * esit) / (a.size * b.size))
@@ -51,12 +60,12 @@ def a12_magnitude(v: float) -> str:
 
 def ranks_min(M) -> np.ndarray:
     """M: (blok, algoritma). Her blokta küçük değer 1. sıra; eşitlikte ortalama sıra."""
-    return sps.rankdata(np.asarray(M, float), axis=1, method="average")
+    return sps.rankdata(_yuvarla(M), axis=1, method="average")
 
 
 def friedman(M) -> tuple[float, float]:
     """M: (blok, algoritma), k ≥ 3. Bütün bloklarda bütün algoritmalar eşitse istatistik tanımsız -> (nan, 1)."""
-    M = np.asarray(M, float)
+    M = _yuvarla(M)
     if M.ndim != 2 or M.shape[1] < 3 or M.shape[0] < 2:
         raise ValueError("Friedman için en az 2 blok ve 3 algoritma gerekir")
     if np.all(np.isclose(M, M[:, :1], atol=1e-12, rtol=0.0)):

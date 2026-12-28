@@ -1,20 +1,21 @@
 % Otomatik: python -m tools.rapor_tablolari — elle düzenlemeyin
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{E9: gerçek setlerde ortalama plaka sayısı, sınırlayıcı dikdörtgen (seviye 1) ve gerçek ayak izi (seviye 2); CC2, 30 koşu.}
+\caption{E9: gerçek ürün setlerinde plaka sayısı (CC2). LB alt sınır, Sz.\ büyükten küçüğe yerleştirme sezgiseli, \%: GA çözümünde ortalama plaka doluluğu.}
 \label{tab:e9}
 \footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{l rr rr}
+\begin{tabular}{lr rrrrr rrrrr}
 \toprule
-& \multicolumn{2}{c}{Dikdörtgen} & \multicolumn{2}{c}{Çokgen} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Örnek & GA & SA & GA & SA \\
+& & \multicolumn{5}{c}{Dikdörtgen (seviye 1)} & \multicolumn{5}{c}{Gerçek ayak izi (seviye 2)} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Örnek & $n$ & LB & Sz. & GA & SA & \% & LB & Sz. & GA & SA & \% \\
 \midrule
-R1 çakmaklık & 4{,}0 & 4{,}0 & 4{,}0 & 4{,}0 \\
-R2 anahtarlık & 4{,}0 & 4{,}0 & 4{,}0 & 4{,}0 \\
-R3 açacak & 6{,}0 & 6{,}0 & 5{,}0 & 5{,}0 \\
-R4 karışık sipariş & 7{,}0 & 7{,}0 & 7{,}0 & 7{,}0 \\
-R5 büyük kafa & 3{,}0 & 3{,}0 & 3{,}0 & 3{,}0 \\
+R1 çakmaklık & 120 & 3 & 4 & 4 & 4 & 50 & 3 & 4 & 4 & 4 & 50 \\
+R2 anahtarlık & 120 & 4 & 4 & 4 & 4 & 54 & 3 & 4 & 4 & 4 & 54 \\
+R3 açacak & 72 & 5 & 6 & 6 & 6 & 41 & 4 & 6 & 5 & 5 & 49 \\
+R4 karışık sipariş & 159 & 7 & 7 & 7 & 7 & 65 & 6 & 7 & 7 & 7 & 65 \\
+R5 büyük kafa & 64 & 3 & 3 & 3 & 3 & 50 & 2 & 3 & 3 & 3 & 50 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\par\smallskip\footnotesize GA ve SA'da 30 koşunun hepsi aynı plaka sayısını verir. Doluluk iki seviyede de gerçek ayak izi alanıyla hesaplanır; bu yüzden plaka sayısı aynıysa doluluk da aynıdır.
+\end{table*}
