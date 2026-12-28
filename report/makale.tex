@@ -32,8 +32,12 @@
 
 \title{Eriyik Yığma Modellemeli 3B Baskıda Plaka Yerleştirme ve Çok Yazıcılı Renk Gruplamalı Atama için Genetik Algoritma}
 
+% Öğrenci numarası depoda yoktur; yalnız basılacak kopyada (git dışı kapak_ozel.tex) eklenir, bkz. report/README.md
+\newcommand{\ogrencino}{}
+\ifdefined\baski\input{kapak_ozel.tex}\fi
 \author{\IEEEauthorblockN{Ramazan Karatut}
-\IEEEauthorblockA{Zeki Optimizasyon Teknikleri — Dönem Projesi}}
+\IEEEauthorblockA{\ogrencino Kayseri Üniversitesi, Yüksek Lisans Programı\\
+Zeki Optimizasyon Teknikleri --- Dönem Projesi, 2026--2027 Güz}}
 
 \maketitle
 
@@ -449,6 +453,13 @@ uzatmadan önemli kazanç sağlar; sipariş bekleme cezası küçük bir bedelle
 çalışma olarak yazıcı başına çok renk izni kararı, gerçek renk ve tarih bilgisi taşıyan sipariş kayıtları ve yüz
 seçimiyle (baskı yönü) üçüncü seviye yerleştirme önerilmektedir. Kod, yapılandırmalar ve sonuçlar tek komutla yeniden
 üretilebilir biçimde depodadır.
+
+\section*{Yapay Zekâ Kullanım Beyanı}
+
+Bu çalışmada Anthropic'in Claude modeli (Claude Code aracıyla) kullanılmıştır: programın ve testlerin yazılmasında,
+deneylerin yürütülmesinde, tablo ve şekillerin üretilmesinde, kaynak taramasında ve metnin yazımında. Problemin seçimi,
+atölye verisi ve varsayımları, renge göre gruplama ve çok yazıcıya atama fikri ile amaç fonksiyonu ve kapsam kararları
+yazara aittir. İçeriğin sorumluluğu yazardadır.
 
 \section*{Ek: E1 Ayrıntılı Sonuçları}
 

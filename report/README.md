@@ -7,6 +7,9 @@ Türkçe, IEEE konferans biçimi (`IEEEtran`), 10 sayfa: [makale.pdf](makale.pdf
 2. Derleme: `pdflatex makale && bibtex makale && pdflatex makale && pdflatex makale` (MiKTeX/TeX Live) ya da bu klasörü
    Overleaf'e zip olarak yükleyin (pdfLaTeX, ana dosya `makale.tex`).
 
+Basılacak kopya (öğrenci numaralı kapak, git dışı): `kapak_ozel.tex` içine `\renewcommand{\ogrencino}{Öğrenci No: ...\\}`
+yazılır, sonra `pdflatex -jobname=makale_baski "\def\baski{}\input{makale}"` (bibtex `makale_baski` ile aynı döngü).
+
 Metin kaynağı `docs/KARARLAR.md`. Kaynakça künyeleri 2026-12-28'de Crossref/yayıncı kayıtlarından kontrol edildi.
 
 ## E8 rapor notu (2026-12-09)

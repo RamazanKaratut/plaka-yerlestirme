@@ -28,6 +28,9 @@ karşılaştırılır. Toplam 9780 koşu.
 ![R4 çizelgesi](docs/sekiller/e8_cizelge_R4.png)
 *R4'ün en iyi çözümleri: plakaları siparişe göre doldurmak 72, renge göre doldurmak 30 plaka.*
 
+**Yapay zekâ kullanımı:** kod, deneylerin yürütülmesi, şekiller ve metin yazımında Claude (Claude Code) kullanıldı;
+ayrıntılı beyan raporun sonundadır.
+
 ## Kurulum
 
 ```bash
