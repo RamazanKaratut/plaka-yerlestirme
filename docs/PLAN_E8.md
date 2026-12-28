@@ -6,7 +6,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 ## Durum (2026-12-08)
 
 - [x] Parça × yazıcı baskı süresi: `tools/sure_olc.py` → `instances/real/sureler.json` (243 × 3, hazırlık dahil;
-  c56d81e).
+  48aacc0).
 - [x] 1. Renk değişimi süresi (kule) + filament takma süresi: CC2 100,3 s, Kobra X 55,5 s, U1 15,1 s; takma 180 s
 - [x] 2. Renk kimliği (hangi parça hangi filament): `tools/renk_ata.py`, R1–R5'e `renkler` + `siparis`
 - [x] 3. Süre ve amaç modeli (amaç ağırlıklı süreye değişti, kule kat dilimi modeli; KARARLAR 2026-12-08)
@@ -17,7 +17,7 @@ Tasarım kararları `docs/KARARLAR.md`'de: "2026-12-07 — E8 tasarım kararlar�
 - [x] 8. Bütçe pilotu (20 000 FE)
 - [x] 9. Deney (seviye 1 ve 2) ve koşu — 1050 + 450 koşu bitti (KARARLAR 2026-12-08 adım 9)
 - [x] 10. Doğrulama (tam dilimleme) ve duyarlılık (KARARLAR 2026-12-08 adım 10)
-- [x] 10b. Modeli slicer'a uydurma + E8 yeniden koşu (KARARLAR 2026-12-08 adım 10b, a7d8a9d)
+- [x] 10b. Modeli slicer'a uydurma + E8 yeniden koşu (KARARLAR 2026-12-08 adım 10b, aebd6a1)
 - [x] 11. Çözümleme, KARARLAR, README, rapor notu (KARARLAR 2026-12-09; özet `results/e8_karsilastirma_v2/`)
 - [x] 12. Sipariş bekleme süresi: karesel akış süresi (KARARLAR 2026-12-09; perm sırası, w_B 0,05, e8b_rect 750 koşu)
 
