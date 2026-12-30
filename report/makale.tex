@@ -52,8 +52,8 @@ Sezgiselle tohumlanmış GA sentetik örneklerde en iyi ortalama sırayı almı�
 olarak ayrışmamıştır. Gerçek ürün setlerinde büyükten küçüğe dizme sezgiseli plaka sayısı bakımından çoğunlukla
 yeterlidir; gerçek ayak izi yalnız kutusunu az dolduran parçalarda bir plaka kazandırır. İkinci problemde kromozoma yazıcı genleri eklenmiş, plaka süreleri yazıcıların kendi
 dilimleyicilerinden ölçülmüş ve amaç makespan, filament değişimi ve plaka sayısının ağırlıklı toplamı olarak
-kurulmuştur. Aynı rengi siparişten bağımsız aynı plakada toplamak, atölyenin bugünkü siparişe göre yöntemine göre
-amacı \%10--34 iyileştirmiş; üç yazıcıyı birlikte kullanmak tek yazıcıya göre \%46--81 kazandırmıştır. Model, tam
+kurulmuştur. Bu bileşik amaçta, aynı rengi siparişten bağımsız aynı plakada toplamak atölyenin bugünkü siparişe göre
+yöntemine göre \%10--34, üç yazıcıyı birlikte kullanmak en iyi tek yazıcıya (U1) göre \%46--62 iyileşme sağlamıştır. Model, tam
 plaka dilimlemesine göre ortalama \%3,3 hatayla doğrulanmıştır. Sipariş bekleme cezası eklendiğinde gerçek sipariş
 yapılı örnekte karesel bekleme \%37 azalmış, bedeli birkaç filament değişimi olmuştur. Kazancın büyük kısmı
 algoritma seçiminden değil, problemin kuruluşundan gelmektedir.
@@ -351,9 +351,10 @@ Tablo~\ref{tab:e8} ortalama amaç değerlerini verir. \emph{Renge göre gruplama
 anlamlı olarak iyidir: $f$ \%10--34 düşüktür (Holm $p<10^{-7}$, $A_{12}=1$). Kazancın kaynağı plaka sayısıdır
 (\%60--76 daha az; R4'te 72'den 29'a); makespan R1--R4'te pek değişmez
 (Şekil~\ref{fig:cizelge}) ve kazanılan, operatörün plaka değiştirme ve hazırlama emeğidir; R5'te makespan da 107 saatten
-77 saate iner. \emph{Üç yazıcıyı birlikte kullanmak}, işi tek yazıcıya vermekten \%46--81
-iyidir: tek yazıcı daha az plaka ve takma ister ama makespan 2--6 kat uzar; tek yazıcılar arasında sıra, renk değişimi
-süreleriyle uyumlu olarak U1, Kobra~X, CC2'dir. \emph{GA ile SA} arasındaki fark küçüktür ve örneğe bağlıdır: GA R1 ve
+77 saate iner. \emph{Üç yazıcıyı birlikte kullanmak}, bileşik amaç $f$'yi her örnekte en iyi tek yazıcı olan U1'e göre
+\%46--62, Kobra~X'e göre \%51--73, CC2'ye göre \%52--81 düşürür. Bu oranlar süre kazancı değildir; yalnız makespan'e
+bakıldığında kazanç U1'e göre \%49--68'dir. Tek yazıcı genellikle daha az plaka ve takma ister ama makespan 2--6 kat
+uzar; tek yazıcılar arasındaki sıra (U1, Kobra~X, CC2) renk değişimi süreleriyle uyumludur. \emph{GA ile SA} arasındaki fark küçüktür ve örneğe bağlıdır: GA R1 ve
 R4'te, SA R5'te anlamlı olarak iyidir, farklar \%5'in altındadır. BRKGA en büyük iki örnekte (R1, R4) en iyi ortalamayı verir ve R4'te
 GA'dan \%2,3, SA'dan \%5 iyidir; R2'de ikisinden de kötüdür, diğer örneklerde GA'dan ayrışmaz. Örnekler
 üzerinden ortalama sırada SA (1,8), GA (2,0) ve BRKGA (2,2) arasında anlamlı fark yoktur. Üç yöntem de RS'den ve R1, R2, R4, R5'te LPT + renk

@@ -16,7 +16,7 @@ karşılaştırılır. Toplam 9780 koşu.
 | Hangi algoritma daha iyi? (E1, 10 örnek) | Ortalama sıra: GA-T 1,85 · SA 2,45 · HC 3,15 · BRKGA 3,65 · GA 4,15 · RS 5,75. SA, HC ve BRKGA, GA-T'den anlamlı olarak ayrışmıyor; tohumsuz GA ve RS anlamlı olarak kötü (Friedman + Holm). | [OZET](results/e1/OZET.md) |
 | Seçim baskısı? (E4, k = 2/4/8) | k = 8 her örnekte en iyi. k = 2'de popülasyon hiç yoğunlaşmıyor. | [OZET](results/e4_secim_baskisi/OZET.md) |
 | Gerçek ürünlerde işe yarıyor mu? (E9, R1–R5) | Büyükten küçüğe dizmek çoğu sette zaten yeterli. Gerçek ayak izi yalnız açacaklarda plaka kazandırıyor (6 → 5, 30/30 koşu). | [OZET](results/e9_karsilastirma/OZET.md) |
-| Çok yazıcı + renk gruplama? (E8) | Renge göre gruplama siparişe göreden %10–34, üç yazıcı tek yazıcıdan %46–81 iyi. Süre modeli dilimleyiciye karşı %3,3 hatalı. | [OZET](results/e8_karsilastirma_v2/OZET.md) |
+| Çok yazıcı + renk gruplama? (E8) | Bileşik amaçta (f = M + 0,5·Y + 0,25·P; süre kazancı değil) renge göre gruplama siparişe göreden %10–34, üç yazıcı en iyi tek yazıcıdan (U1) %46–62 iyi. Süre modeli dilimleyiciye karşı %3,3 hatalı. | [OZET](results/e8_karsilastirma_v2/OZET.md) |
 | Bekleyen siparişler? (E8b) | Bekleme cezası R4'te karesel beklemeyi %37 azaltıyor, bedeli 8 filament takma. | [BEKLEME](results/e8b_rect/BEKLEME.md) |
 
 ![E1 yakınsama](docs/sekiller/e1_yakinsama.png)
@@ -99,8 +99,8 @@ Ayrıntılar ve gerekçeler: [docs/KARARLAR.md](docs/KARARLAR.md).
 > **Kromozom:** permütasyon + dönme + iş kalemi başına yazıcı geni. **Amaç (saat, küçük iyi):**
 > f = M + 0,5·Y + 0,25·P (M makespan, Y filament takma, P plaka). Süreler slicer CLI ile ölçüldü
 > (`tools/sure_olc.py`, `tools/renk_degisim_olc.py`), model 8/8 plakada slicer'a karşı doğrulandı (hata %3,3).
-> **Sonuç (v2, R1–R5 × 30 tohum):** renge göre gruplama siparişe göreden %10–34 iyi; üç yazıcı tek yazıcıdan
-> %46–81 iyi; GA ≈ SA (örneğe göre biri %2–4 önde); dikdörtgen ↔ gerçek ayak izi farkı yok.
+> **Sonuç (v2, R1–R5 × 30 tohum):** f'de renge göre gruplama siparişe göreden %10–34 iyi; üç yazıcı en iyi tek yazıcıdan
+> (U1) %46–62, tek CC2'den %52–81 iyi (yalnız makespan'de U1'e göre %49–68); GA ≈ SA (örneğe göre biri %2–4 önde); dikdörtgen ↔ gerçek ayak izi farkı yok.
 > **Sipariş bekleme (adım 12):** amaca 0,05·Σ(F_s/24)² eklenince R4'te bekleme %37 azalıyor (5 günü geçen sipariş
 > 32 → 22), bedeli 8 filament takma; FIFO en uzun beklemeyi kısaltıyor ama plaka 2–5 kat.
 > Ayrıntı ve sınırlılıklar: KARARLAR "2026-12-09 — E8 adım 11"; plan `docs/PLAN_E8.md`.

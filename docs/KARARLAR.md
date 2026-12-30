@@ -439,7 +439,9 @@ makara değişimi 180 s.
    R1 %14,8, R3 %27,0, R5 %31,0, R2 %33,5; Holm p < 1e-7, A12 = 1). Kazancın kaynağı plaka sayısı (P %60–76 az;
    R4 72 → 29). Filament takma R1 (%15) ve R5'te (%30) anlamlı az; makespan yalnız R5'te (%28) kısa, diğerlerinde
    fark yok.
-2. **Üç yazıcıyı birlikte kullanmak, işi tek yazıcıya vermekten %46–81 iyi.** Tek yazıcı daha az plaka ve takma
+2. **Üç yazıcıyı birlikte kullanmak, bileşik amaç f'de en iyi tek yazıcıdan (U1) %46–62 iyi** (Kobra X'ten %51–73,
+   CC2'den %52–81). Bu süre kazancı değildir; yalnız makespan'de U1'e göre %49–68. (2026-12-30 düzeltmesi: önce
+   "tek yazıcıdan %46–81" yazıyordu, ölçü ve rakip belirtilmemişti.) Tek yazıcı genellikle daha az plaka ve takma
    ister ama makespan 2–6 kat uzar. Tek yazıcılar arasında U1 > Kobra X > CC2 (renk değişimi 15 / 56 / 100 s).
 3. **GA ≈ SA.** Seviye 1'de GA R1 (%4,2) ve R4'te (%2,8) anlamlı iyi, SA R5'te (%1,8) anlamlı iyi, R2/R3 fark yok.
    Seviye 2'de GA R1'de, SA R2 ve R5'te iyi (%2). Hangisinin önde olduğu örneğe bağlı; farklar %5'in altında.
